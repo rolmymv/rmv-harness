@@ -50,26 +50,14 @@ Regla: elegir persistencia pesando los slices que CONSUMEN datos (ANT-05), no so
 
 ## 4. Superficie de riesgo — STRIDE local-first (rmv-security) · GATE: PASA con observaciones
 
-Modelo de confianza: app local-first sin cuenta ni backend → perímetro = dispositivo/almacenamiento local. Spoofing/Elevation/Repudiation **fuera de alcance** del MVP.
+> El threat model completo, los controles CA-SEC-1..6 y el **registro de hallazgos abiertos**
+> (con estado y criterio de cierre) viven en su artefacto propio:
+> [threat-model.md](threat-model.md). Esa es la fuente de verdad que revisan los gates de Apply/Verify.
 
-| # | STRIDE | Hallazgo | Severidad |
-|---|---|---|---|
-| R1 | Info Disclosure (reposo) | Datos financieros sin cifrar en storage local | **Alto** |
-| R2 | Info Disclosure (backups) | Backups automáticos del SO exfiltran el store | Medio |
-| R3 | Tampering/Injection (nota) | Nota libre → XSS/CSV/SQLi si se renderiza en WebView o se exporta | Medio (escala a Alto) |
-| R4 | Tampering (monto) | Monto sin validación robusta (negativo, no numérico, float binario) | Medio |
-| R5 | Info Disclosure (inter-app) | Clipboard, screenshots, teclados de terceros | Bajo |
-| R6 | DoS local | Nota sin límite de longitud | Bajo |
-
-**Sin hallazgos críticos.** Condición de no-regresión: si Design introduce WebView o exportación, R3 escala a Alto y exige saneamiento antes de Apply.
-
-### Controles propuestos como criterios de aceptación de seguridad (para Spec)
-- **CA-SEC-1** Almacenamiento cifrado en reposo (Keystore/EncryptedSharedPreferences/SQLCipher · Keychain/Data Protection).
-- **CA-SEC-2** Validación de monto: entero positivo (0 decimales), rango razonable, sin float binario.
-- **CA-SEC-3** Saneamiento + longitud de nota; sin interpretación HTML; neutralización CSV para futura exportación.
-- **CA-SEC-4** Exclusión/control de backups del SO para el store sensible.
-- **CA-SEC-5** Cero secretos en código + secret-scan pre-commit.
-- **CA-SEC-6** Declarar alcance negativo (Spoofing/Elevation/Repudiation fuera de MVP) para evitar sobre-ingeniería.
+Resumen: app local-first sin cuenta ni backend → perímetro = dispositivo. **Sin hallazgos críticos.**
+Hallazgo central abierto: **R1 — datos financieros sin cifrar en reposo (Alto)**, a cerrar con
+CA-SEC-1 **antes de Apply**. Otros abiertos: R2 backups (Medio), R3 inyección en nota (Medio,
+condicional), R4 validación de monto (Medio), R6 longitud de nota (Bajo). R5 inter-app: aceptado para MVP.
 
 ## 5. Criterios de aceptación refinados (listos para Spec)
 
