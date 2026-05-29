@@ -67,11 +67,19 @@ Seguridad shift-left: participa en cada fase. / Security shift-left in every pha
 | Explore | rmv-requirements | rmv-architect, rmv-security | superficie de riesgo |
 | Propose | rmv-orchestrator | rmv-architect, rmv-cloud-architect | — |
 | Spec | rmv-requirements | rmv-qa | seguridad como criterios de aceptación |
-| Design | rmv-architect + rmv-cloud-architect | rmv-security, rmv-devops | threat model (STRIDE) + pipeline |
+| Design | rmv-architect + rmv-cloud-architect | rmv-security, rmv-devops | threat model (STRIDE) + pipeline + confirmación de stack (greenfield) |
 | Tasks | rmv-orchestrator | rmv-testing | tareas de seguridad inyectadas |
 | Apply | rmv-developer | rmv-testing, rmv-documentation, rmv-vcs | secret-scan + SAST pre-commit |
 | Verify | rmv-qa + rmv-code-review + rmv-security | rmv-testing | SAST/DAST/SCA · no push a main |
 | Release/Archive | rmv-devops + rmv-release | rmv-documentation, rmv-vcs | supply-chain + sign-off · tag/changelog |
+
+> ES: **Gate de stack (greenfield).** Si el proyecto no tiene stack que detectar, la fase Design
+> NO asume tecnología: `rmv-architect` propone un stack coherente por capa (UI, estado, persistencia,
+> testing, empaquetado) con un ADR por decisión y lo CONFIRMA con el humano en un único gate antes
+> del design doc. Sigue siendo gate obligatorio en modo automático.
+> EN: **Stack gate (greenfield).** If the project has no stack to detect, Design does NOT assume
+> technology: `rmv-architect` proposes a coherent per-layer stack with one ADR per decision and
+> CONFIRMS it with the human in a single gate before the design doc. Mandatory even in automatic mode.
 
 ## Memoria por rebanadas / Sliced memory
 

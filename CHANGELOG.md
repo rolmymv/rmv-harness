@@ -15,8 +15,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/); versionado [S
   fase se persiste en engram y se materializa como `.md` versionable en `{project}/docs/sdd/`
   (ver [docs/HARNESS.md](docs/HARNESS.md), sección «Almacén de artefactos»).
 - Esquema de versionado **SemVer** del harness (`VERSION` + este `CHANGELOG.md`).
-- Primeros artefactos SDD del proyecto de prueba **AntsExpenses** (`AntsExpense/docs/sdd/charter.md`,
-  `AntsExpense/docs/sdd/backlog.md`).
+- Primeros artefactos SDD del proyecto de prueba **AntsExpenses** (`charter.md`, `backlog.md`,
+  `ant-01-captura-gasto/explore.md`).
+- Gate de **confirmación de stack en greenfield**: en proyectos sin stack existente, `rmv-architect`
+  propone un stack coherente por capa (con ADRs) y lo confirma con el humano antes del design doc
+  (`.claude/skills/rmv-architect/SKILL.md` + `docs/HARNESS.md`).
 
 ## [0.1.0] - 2026-05-29
 
