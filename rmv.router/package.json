@@ -1,0 +1,17 @@
+{
+  "name": "rmv-model-router",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ES: Router MCP que rutea cada rol RMV a su proveedor LLM. | EN: MCP router that routes each RMV role to its LLM provider.",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "yaml": "^2.5.0",
+    "zod": "^3.23.0"
+  }
+}

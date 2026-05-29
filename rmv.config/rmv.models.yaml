@@ -1,0 +1,89 @@
+# ============================================================================
+# ES: Bindings de modelo por rol del harness RMV.
+#     Cada agente apunta a su propio proveedor/modelo. SIN secretos: solo
+#     se referencian nombres de variables de entorno (api_key_env).
+# EN: Per-role model bindings for the RMV harness.
+#     Each agent points to its own provider/model. NO secrets here: only
+#     environment-variable names are referenced (api_key_env).
+# ============================================================================
+
+# ES: Valores por defecto si un rol no especifica algo.
+# EN: Fallback values when a role omits a field.
+defaults:
+  provider: claude
+  model: claude-sonnet-4-6
+  params:
+    temperature: 0.2
+    max_tokens: 4096
+
+# ES: Catálogo de proveedores soportados y cómo alcanzarlos.
+# EN: Catalog of supported providers and how to reach them.
+providers:
+  claude:
+    # ES: API de Anthropic (Messages). EN: Anthropic Messages API.
+    endpoint: https://api.anthropic.com/v1/messages
+    api_key_env: ANTHROPIC_API_KEY
+    kind: anthropic
+  ollama:
+    # ES: Ollama local, sin API key. EN: Local Ollama, no API key.
+    endpoint: http://localhost:11434/api/chat
+    api_key_env: null
+    kind: ollama
+  deepseek:
+    # ES: DeepSeek, compatible con el esquema OpenAI. EN: DeepSeek, OpenAI-compatible schema.
+    endpoint: https://api.deepseek.com/v1/chat/completions
+    api_key_env: DEEPSEEK_API_KEY
+    kind: openai-compatible
+  openai-compatible:
+    # ES: Genérico para futuros proveedores OpenAI-compatibles. EN: Generic future OpenAI-compatible providers.
+    endpoint: ${OPENAI_COMPAT_ENDPOINT}
+    api_key_env: OPENAI_COMPAT_API_KEY
+    kind: openai-compatible
+
+# ============================================================================
+# ES: Asignación rol -> proveedor + modelo. Todo reconfigurable acá.
+# EN: Role -> provider + model assignment. Fully reconfigurable here.
+# ============================================================================
+roles:
+  rmv-orchestrator:
+    provider: claude
+    model: claude-opus-4-7        # ES: coordina y decide / EN: coordinates and decides
+  rmv-backlog:
+    provider: claude
+    model: claude-sonnet-4-6
+  rmv-requirements:
+    provider: claude
+    model: claude-sonnet-4-6
+  rmv-architect:
+    provider: claude
+    model: claude-opus-4-7        # ES: decisiones arquitectónicas / EN: architectural decisions
+  rmv-cloud-architect:
+    provider: claude
+    model: claude-opus-4-7
+  rmv-security:
+    provider: claude
+    model: claude-opus-4-7        # ES: gatekeeper DevSecOps / EN: DevSecOps gatekeeper
+  rmv-developer:
+    provider: deepseek            # ES: ejemplo de LLM no-Claude / EN: example non-Claude LLM
+    model: deepseek-chat
+  rmv-testing:
+    provider: claude
+    model: claude-sonnet-4-6
+  rmv-qa:
+    provider: claude
+    model: claude-sonnet-4-6
+  rmv-devops:
+    provider: claude
+    model: claude-sonnet-4-6
+  rmv-vcs:
+    provider: claude              # ES: ejecuta git por Bash (debe ser Claude) / EN: runs git via Bash (must be Claude)
+    model: claude-sonnet-4-6
+  rmv-code-review:
+    provider: claude
+    model: claude-sonnet-4-6
+  rmv-documentation:
+    provider: ollama              # ES: ejemplo Ollama+Gemma / EN: Ollama+Gemma example
+    model: gemma4:latest
+  rmv-release:
+    provider: claude
+    model: claude-haiku-4-5-20251001

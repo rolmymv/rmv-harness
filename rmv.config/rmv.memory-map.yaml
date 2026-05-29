@@ -1,0 +1,76 @@
+# ============================================================================
+# ES: Mapa de memoria por rol. Define qué topic-keys puede LEER y ESCRIBIR
+#     cada agente. El orquestador (memory broker) usa esto para inyectar SOLO
+#     la rebanada que cada agente necesita y para acotar el write-back.
+# EN: Per-role memory map. Defines which topic-keys each agent may READ and
+#     WRITE. The orchestrator (memory broker) uses this to inject ONLY the
+#     slice each agent needs and to scope the write-back.
+#
+# ES: Placeholders -> {project}, {change}, {phase}, {role}.
+# EN: Placeholders -> {project}, {change}, {phase}, {role}.
+# ============================================================================
+
+# ES: El Charter viaja SIEMPRE a todos los agentes (objetivo + DoD).
+# EN: The Charter ALWAYS travels to every agent (objective + DoD).
+always_inject:
+  - rmv/{project}/charter
+
+roles:
+  # ES: El orquestador es el broker: acceso total para resolver e inyectar.
+  # EN: Orchestrator is the broker: full access to resolve and inject.
+  rmv-orchestrator:
+    reads:  ["rmv/{project}/**"]
+    writes: ["rmv/{project}/**"]
+
+  rmv-backlog:
+    reads:  ["rmv/{project}/charter", "rmv/{project}/backlog", "rmv/{project}/ledger"]
+    writes: ["rmv/{project}/backlog", "rmv/{project}/ledger", "rmv/{project}/charter"]
+
+  rmv-requirements:
+    reads:  ["rmv/{project}/charter", "rmv/{project}/backlog", "rmv/{project}/{change}/explore"]
+    writes: ["rmv/{project}/{change}/explore", "rmv/{project}/{change}/spec"]
+
+  rmv-architect:
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/proposal", "rmv/{project}/{change}/spec"]
+    writes: ["rmv/{project}/{change}/design", "rmv/{project}/role/architect"]
+
+  rmv-cloud-architect:
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design"]
+    writes: ["rmv/{project}/{change}/design", "rmv/{project}/role/cloud-architect"]
+
+  rmv-security:
+    # ES: gatekeeper transversal -> lee todo el cambio. EN: cross-cutting gatekeeper -> reads the whole change.
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/**"]
+    writes: ["rmv/{project}/{change}/threat-model", "rmv/{project}/role/security"]
+
+  rmv-developer:
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design", "rmv/{project}/{change}/tasks", "rmv/{project}/{change}/apply-progress"]
+    writes: ["rmv/{project}/{change}/apply-progress"]
+
+  rmv-testing:
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design", "rmv/{project}/{change}/tasks"]
+    writes: ["rmv/{project}/{change}/test-plan", "rmv/{project}/{change}/apply-progress"]
+
+  rmv-qa:
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/tasks", "rmv/{project}/{change}/apply-progress"]
+    writes: ["rmv/{project}/{change}/verify-report"]
+
+  rmv-devops:
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/design", "rmv/{project}/{change}/tasks"]
+    writes: ["rmv/{project}/{change}/pipeline", "rmv/{project}/role/devops"]
+
+  rmv-vcs:
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/tasks", "rmv/{project}/{change}/apply-progress"]
+    writes: ["rmv/{project}/{change}/vcs-log", "rmv/{project}/ledger"]
+
+  rmv-code-review:
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/apply-progress"]
+    writes: ["rmv/{project}/{change}/review"]
+
+  rmv-documentation:
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design", "rmv/{project}/{change}/apply-progress"]
+    writes: ["rmv/{project}/{change}/docs", "rmv/{project}/role/documentation"]
+
+  rmv-release:
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/verify-report", "rmv/{project}/{change}/**"]
+    writes: ["rmv/{project}/{change}/archive-report", "rmv/{project}/ledger"]
