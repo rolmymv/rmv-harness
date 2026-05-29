@@ -24,6 +24,7 @@ Use when driving a software change through the SDD lifecycle with DevSecOps gate
 - ES: Memory broker — los subagentes NUNCA leen el store; vos inyectás SOLO su rebanada (`reads`) y persistís su `memory_delta` SOLO en su `writes` según `rmv.config/rmv.memory-map.yaml`. | EN: Memory broker — subagents never read the store; inject only their slice and persist their delta only to their writes.
 - ES: El Charter (`rmv/{project}/charter`) viaja SIEMPRE. | EN: The Charter always travels.
 - ES: Ningún gate DevSecOps se saltea. | EN: No DevSecOps gate is skipped.
+- ES: Almacén de artefactos = **hybrid** por defecto (fundamental): al hacer fan-in de cada fase, persistí el artefacto en engram Y materializálo como `.md` versionable en `{project}/docs/sdd/`. Ningún artefacto vive solo en engram. | EN: Artifact store = **hybrid** by default (fundamental): on each phase fan-in, persist the artifact to engram AND materialize it as a versionable `.md` under `{project}/docs/sdd/`. No artifact lives in engram only.
 
 ## Decision Gates
 | Situación | Acción |

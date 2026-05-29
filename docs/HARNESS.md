@@ -86,6 +86,21 @@ rmv/{project}/{change}/{phase}   # artefactos por fase / per-phase artifacts
 rmv/{project}/role/{role}        # conocimiento por rol / per-role knowledge
 ```
 
+## Almacén de artefactos / Artifact store
+
+ES: El modo de almacén de artefactos del harness es **hybrid** por defecto y de forma
+**fundamental**: cada artefacto de fase se persiste en **engram** (recuperación entre
+sesiones y rebanada por rol) Y se materializa como **archivo `.md` versionable** bajo
+`{project}/docs/sdd/`. / EN: The harness artifact-store mode is **hybrid** by default and
+**fundamentally**: every phase artifact is persisted to **engram** (cross-session recovery
+and per-role slice) AND materialized as a versionable **`.md` file** under `{project}/docs/sdd/`.
+
+- ES: engram da continuidad y la rebanada por rol; los archivos dan traza revisable en git/PR.
+  EN: engram provides continuity and per-role slices; files provide a reviewable git/PR trace.
+- ES: Ningún artefacto vive solo en engram. EN: No artifact lives in engram only.
+- ES: El orquestador (broker) escribe ambos destinos al hacer fan-in de cada fase.
+  EN: The orchestrator (broker) writes both targets on each phase fan-in.
+
 ## Contrato de resultado / Result contract
 
 Cada agente devuelve / Each agent returns:
