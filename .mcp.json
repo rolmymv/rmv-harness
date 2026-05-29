@@ -1,0 +1,9 @@
+{
+  "//": "ES: Registro del router de modelos RMV como servidor MCP. | EN: Registers the RMV model router as an MCP server.",
+  "mcpServers": {
+    "rmv-model-router": {
+      "command": "node",
+      "args": ["rmv.router/server.mjs"]
+    }
+  }
+}

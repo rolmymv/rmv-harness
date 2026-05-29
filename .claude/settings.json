@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(node --test)",
+      "Bash(node --check server.mjs)",
+      "Bash(node -e \"import\\('./config.mjs'\\).then\\(m=>{const b=m.listBindings\\(\\); console.log\\('roles:', b.length\\); console.log\\('no-claude:', b.filter\\(x=>x.kind!=='anthropic'\\).map\\(x=>x.role\\).join\\(', '\\)\\)}\\)\")",
+      "Edit(/.claude/skills/rmv-orchestrator/**)",
+      "Edit(/.claude/skills/rmv-backlog/**)",
+      "Edit(/.claude/skills/rmv-requirements/**)"
+    ]
+  }
+}

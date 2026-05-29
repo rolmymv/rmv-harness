@@ -1,0 +1,7 @@
+# ES: Dependencias y secretos: nunca al repo. | EN: Dependencies and secrets: never in the repo.
+node_modules/
+.env
+*.log
+
+# ES: Artefactos generados. | EN: Generated artifacts.
+*.docx
