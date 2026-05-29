@@ -20,6 +20,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/); versionado [S
 - Gate de **confirmación de stack en greenfield**: en proyectos sin stack existente, `rmv-architect`
   propone un stack coherente por capa (con ADRs) y lo confirma con el humano antes del design doc
   (`.claude/skills/rmv-architect/SKILL.md` + `docs/HARNESS.md`).
+- **Registro de hallazgos de seguridad** como estándar: el threat model es artefacto propio con
+  hallazgos abiertos (severidad/estado/criterio de cierre/fase límite); los gates de Apply/Verify lo
+  leen y un hallazgo abierto **crítico o alto** bloquea el avance. Umbral de bloqueo elevado de
+  «solo crítico» a «crítico o alto» (`.claude/skills/rmv-security/SKILL.md` + `docs/HARNESS.md`).
 
 ## [0.1.0] - 2026-05-29
 

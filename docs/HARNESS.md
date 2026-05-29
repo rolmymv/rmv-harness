@@ -69,8 +69,8 @@ Seguridad shift-left: participa en cada fase. / Security shift-left in every pha
 | Spec | rmv-requirements | rmv-qa | seguridad como criterios de aceptación |
 | Design | rmv-architect + rmv-cloud-architect | rmv-security, rmv-devops | threat model (STRIDE) + pipeline + confirmación de stack (greenfield) |
 | Tasks | rmv-orchestrator | rmv-testing | tareas de seguridad inyectadas |
-| Apply | rmv-developer | rmv-testing, rmv-documentation, rmv-vcs | secret-scan + SAST pre-commit |
-| Verify | rmv-qa + rmv-code-review + rmv-security | rmv-testing | SAST/DAST/SCA · no push a main |
+| Apply | rmv-developer | rmv-testing, rmv-documentation, rmv-vcs | secret-scan + SAST pre-commit + registro de hallazgos (sin crítico/alto abierto) |
+| Verify | rmv-qa + rmv-code-review + rmv-security | rmv-testing | SAST/DAST/SCA · registro de hallazgos cerrado · no push a main |
 | Release/Archive | rmv-devops + rmv-release | rmv-documentation, rmv-vcs | supply-chain + sign-off · tag/changelog |
 
 > ES: **Gate de stack (greenfield).** Si el proyecto no tiene stack que detectar, la fase Design
@@ -80,6 +80,15 @@ Seguridad shift-left: participa en cada fase. / Security shift-left in every pha
 > EN: **Stack gate (greenfield).** If the project has no stack to detect, Design does NOT assume
 > technology: `rmv-architect` proposes a coherent per-layer stack with one ADR per decision and
 > CONFIRMS it with the human in a single gate before the design doc. Mandatory even in automatic mode.
+
+> ES: **Registro de hallazgos de seguridad.** El threat model de cada cambio es un artefacto propio
+> (`{change}/threat-model`; en hybrid, su propio `.md`) con un registro de hallazgos abiertos: severidad,
+> estado, criterio de cierre y fase límite. Los gates de **Apply** y **Verify** leen ese registro; un
+> hallazgo abierto **crítico o alto** bloquea el avance hasta su cierre o aceptación formal documentada.
+> EN: **Security findings register.** Each change's threat model is its own artifact
+> (`{change}/threat-model`; its own `.md` in hybrid) with an open-findings register: severity, status,
+> closure criterion and deadline phase. **Apply** and **Verify** gates read it; an open **critical or
+> high** finding blocks progress until closed or formally accepted.
 
 ## Memoria por rebanadas / Sliced memory
 
