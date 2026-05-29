@@ -89,3 +89,45 @@ obligatorio.
 | R6 | Bajo | ABIERTO | límite de nota | Apply |
 
 > Umbral reconfirmado: hallazgo abierto **crítico o alto** bloquea Apply/Verify. "PLAN DEFINIDO" deja pasar Design pero exige los AC verdes como salida de Apply/Verify.
+
+---
+
+## Actualización stack Node/TS (supera el mecanismo SQLCipher/PRAGMA)
+
+Por el cambio de toolchain (no hay MSVC para SQLCipher nativo), el cifrado at-rest se realiza
+**a nivel de aplicación con AES-256-GCM** (`node:crypto`) sobre los campos sensibles, NO con
+cifrado transparente de página. Esto **redefine algunos criterios**:
+
+- **Mecanismo:** los campos sensibles (`nota`; `monto` según política) se almacenan como
+  BLOB = `IV(12) || authTag(16) || ciphertext`. Clave de 32 bytes derivada con `scrypt` desde
+  `SecureKeyProvider` (env `RMV_DB_KEY` o keystore del SO), **nunca hardcodeada**.
+- **AC-R1-3 (redefinido):** ya NO aplica "abrir el `.db` falla por completo". Ahora:
+  *los campos sensibles se almacenan como ciphertext; leer la fila cruda (sin la clave) NO revela
+  el dato, y el descifrado sin la clave correcta falla por el authTag de GCM.*
+- **Límite documentado:** metadatos/índices (`id`, `fecha_hora`, `categoria_id`, `moneda`,
+  nombres de tabla, conteo de filas) quedan **en claro**. Plan: migrar a SQLCipher cuando haya
+  toolchain nativo (el puerto `ExpenseRepository` no cambia).
+- **AC-R1-1/2/4/6** se mantienen (clave solo en secure storage/env; nunca en logs/código;
+  CSPRNG 256-bit; rotación = re-cifrar filas con clave nueva, la vieja deja de descifrar).
+- **AC-SAN-1 (redefinido):** "Drift parametrizado" → *consultas parametrizadas de `node:sqlite`
+  (prepared statements), sin interpolación de strings en SQL*.
+
+Estos son los criterios que los tests de integración de **PR3** deben verificar para cerrar R1.
+
+### Cierre de R1 (PR3) — ✅ CERRADO
+
+PR3 (Infraestructura) implementó `SqliteExpenseRepository` con AES-256-GCM y verificó los criterios
+con **19 tests de integración verdes** (105/105 en la suite). Estados finales:
+
+| ID | Estado final | Evidencia |
+|----|--------------|-----------|
+| R1 (cifrado en reposo) | **CERRADO** | AC-R1-3a/b/c verdes (campos como ciphertext; clave incorrecta falla por authTag GCM) |
+| R-ARCH-1 (gestión de clave) | **CERRADO** | `EnvSecureKeyProvider` (scrypt desde `RMV_DB_KEY`); AC-R1-4 verde |
+| AC-SAN-1 (parametrización) | **CERRADO** | prepared statements de `node:sqlite`; AC-SAN-1/1b verdes |
+| AC-R1-6 (rotación) | **CERRADO** | `rotateKey()`: clave vieja deja de descifrar, nueva descifra |
+| R4 (validación monto) | CERRADO en dominio (PR1) | `Monto` int>0; RD-3 round-trip exacto |
+
+**Pendiente (no bloqueante de Apply, sí de Release):** R2/CA-SEC-4 (exclusión de backups del SO) y
+R6 (límite de nota — ya cubierto en dominio). CA-SEC-4 aplica a empaquetado de plataforma, se
+retoma con la entrega real. El umbral de bloqueo (crítico/alto abierto) **ya no aplica**: no quedan
+hallazgos crítico/alto ABIERTOS para el alcance implementado (núcleo + CLI).
