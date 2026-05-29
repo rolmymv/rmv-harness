@@ -57,3 +57,35 @@ Repudiation — no hay autenticación, roles ni multiusuario que los justifiquen
 Si la fase Design incorpora **render de la nota en WebView/HTML** o **exportación de datos
 (CSV/PDF/compartir)**, R3 escala a **Alto** y pasa a ser bloqueante de Apply: exige escape/saneamiento
 obligatorio.
+
+---
+
+## Actualización Design — Gestión de clave de cifrado (cierre de R1)
+
+**Decisión:** el cifrado at-rest = **calidad de la gestión de la clave**, no el `PRAGMA key` por sí solo.
+
+**Ciclo de vida de la clave (Drift + SQLite3MultipleCiphers):**
+- **Generación:** CSPRNG, 256 bits, una sola vez al primer arranque; raw key hex (no passphrase/KDF); nunca derivada de constante/deviceId.
+- **Almacenamiento:** `flutter_secure_storage`. iOS Keychain `first_unlock_this_device` + `synchronizable=false` (no exportable). Android `encryptedSharedPreferences=true` + Keystore (no exportable).
+- **Recuperación:** leída en arranque; vive solo en memoria. Caso "DB existe sin clave" = irrecuperable por diseño (evento de seguridad + re-init limpia).
+- **Rotación:** `PRAGMA rekey`, orden **rekey-then-store**; conservar la clave vieja hasta confirmar.
+
+**Criterios verificables de cierre (R1/CA-SEC-1):** AC-R1-1 clave solo en secure storage · AC-R1-2 nunca en logs/código · AC-R1-3 abrir `.db` sin clave falla (header cifrado) · AC-R1-4 CSPRNG 256-bit, claves distintas por install · AC-R1-5 flags correctos y no exportable · AC-R1-6 `rekey` reencripta (nueva OK, vieja falla).
+
+**CA-SEC-3 (nota):** AC-SAN-1 Drift parametrizado (sin concatenación SQL) · AC-SAN-2 escape/límite/normalización Unicode, sin WebView sin sanitizar.
+**CA-SEC-4 (backups):** AC-BKP-1 Android `allowBackup=false` + `dataExtractionRules` excluye DB · AC-BKP-2 iOS `NSURLIsExcludedFromBackupKey` en `.db/-wal/-shm`.
+
+### Registro de hallazgos abiertos (actualizado en Design)
+
+| ID | Severidad | Estado | Criterio de cierre | Cerrar antes de |
+|----|-----------|--------|--------------------|-----------------|
+| R1 | Alto | **PLAN DEFINIDO** | AC-R1-1..6 verdes | Verify |
+| R-ARCH-1 | Alto | **PLAN DEFINIDO** | implementación conforme + AC-R1-* verdes | Verify |
+| CA-SEC-1 | (bloqueante) | **BLOQUEA Apply** | AC-R1-1..6 | Apply |
+| R2 | Medio | ABIERTO | CA-SEC-4 (AC-BKP-1/2) | Release |
+| R3 | Medio | ABIERTO (condicional) | CA-SEC-3 (AC-SAN-1/2) | Apply (si WebView/export) |
+| R4 | Medio | ABIERTO | CA-SEC-2 (Monto int, ADR-06) | Apply |
+| R5 | Bajo | ACEPTADO (MVP) | — | — |
+| R6 | Bajo | ABIERTO | límite de nota | Apply |
+
+> Umbral reconfirmado: hallazgo abierto **crítico o alto** bloquea Apply/Verify. "PLAN DEFINIDO" deja pasar Design pero exige los AC verdes como salida de Apply/Verify.
