@@ -1,0 +1,16 @@
+{
+  "name": "ants-expense",
+  "version": "0.1.0",
+  "description": "AntsExpense — captura de gasto hormiga (Node/TS, Hexagonal)",
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/expense_capture/domain/monto.test.ts test/expense_capture/domain/nota.test.ts test/expense_capture/domain/note-sanitizer.test.ts test/expense_capture/domain/other-vos.test.ts test/expense_capture/domain/expense.test.ts",
+    "test:cov": "node --experimental-strip-types --test --experimental-test-coverage --test-coverage-include=src/expense_capture/domain test/expense_capture/domain/monto.test.ts test/expense_capture/domain/nota.test.ts test/expense_capture/domain/note-sanitizer.test.ts test/expense_capture/domain/other-vos.test.ts test/expense_capture/domain/expense.test.ts",
+    "test:domain": "node --experimental-strip-types --test test/expense_capture/domain/monto.test.ts test/expense_capture/domain/nota.test.ts test/expense_capture/domain/note-sanitizer.test.ts test/expense_capture/domain/other-vos.test.ts test/expense_capture/domain/expense.test.ts",
+    "test:domain:cov": "node --experimental-strip-types --test --experimental-test-coverage --test-coverage-include=src/expense_capture/domain test/expense_capture/domain/monto.test.ts test/expense_capture/domain/nota.test.ts test/expense_capture/domain/note-sanitizer.test.ts test/expense_capture/domain/other-vos.test.ts test/expense_capture/domain/expense.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
