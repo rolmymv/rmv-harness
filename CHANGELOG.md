@@ -25,6 +25,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/); versionado [S
   leen y un hallazgo abierto **crítico o alto** bloquea el avance. Umbral de bloqueo elevado de
   «solo crítico» a «crítico o alto» (`.claude/skills/rmv-security/SKILL.md` + `docs/HARNESS.md`).
 
+### Fixed / Corregido
+- El adaptador Ollama del router usa **timeout explícito y configurable** (`AbortSignal.timeout`,
+  default 10 min, override `binding.params.timeout_ms`): evita `fetch failed` en generaciones
+  largas de modelos locales (`rmv.router/adapters/ollama.mjs` + tests).
+
 ## [0.1.0] - 2026-05-29
 
 ### Added / Agregado

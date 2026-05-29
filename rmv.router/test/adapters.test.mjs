@@ -23,12 +23,12 @@ function fakeFetch(jsonBody, ok = true, status = 200) {
   });
 }
 
-test("resolveBinding mapea rmv-developer a deepseek (openai-compatible)", () => {
+test("resolveBinding mapea rmv-developer a ollama", () => {
+  // ES: rmv-developer fue reconfigurado a ollama/gemma4 en esta branch.
+  // EN: rmv-developer was reconfigured to ollama/gemma4 in this branch.
   const b = resolveBinding("rmv-developer");
-  assert.equal(b.provider, "deepseek");
-  assert.equal(b.kind, "openai-compatible");
-  assert.equal(b.model, "deepseek-chat");
-  assert.equal(b.apiKeyEnv, "DEEPSEEK_API_KEY");
+  assert.equal(b.provider, "ollama");
+  assert.equal(b.kind, "ollama");
 });
 
 test("resolveBinding mapea rmv-documentation a ollama", () => {
@@ -88,4 +88,85 @@ test("adaptador propaga error HTTP no-ok", async () => {
 test("loadModelsConfig expone 14 roles", () => {
   const cfg = loadModelsConfig();
   assert.equal(Object.keys(cfg.roles).length, 14);
+});
+
+// ============================================================================
+// ES: Tests de timeout para el adaptador ollama.
+// EN: Timeout tests for the ollama adapter.
+// ============================================================================
+
+test("adaptador ollama: path normal devuelve text", async () => {
+  // ES: fetch fake que resuelve ok; verifica el flujo feliz con timeout activo.
+  // EN: Fake fetch that resolves ok; verifies the happy path with timeout active.
+  const binding = resolveBinding("rmv-documentation");
+  const deps = { fetch: fakeFetch({ message: { content: "respuesta ok" } }) };
+  const { text } = await ollamaInvoke(binding, { prompt: "hola" }, deps);
+  assert.equal(text, "respuesta ok");
+});
+
+test("adaptador ollama: AbortError se reempaca como timeout", async () => {
+  // ES: Simula que undici/fetch aborta por timeout (Node < 17.3 lanza AbortError).
+  // EN: Simulates undici/fetch aborting on timeout (Node < 17.3 throws AbortError).
+  const binding = resolveBinding("rmv-documentation");
+  const abortErr = new Error("The operation was aborted");
+  abortErr.name = "AbortError";
+  const deps = { fetch: async () => { throw abortErr; } };
+  await assert.rejects(
+    () => ollamaInvoke(binding, { prompt: "largo" }, deps),
+    (err) => {
+      assert.ok(err.message.includes("timeout"), `esperaba 'timeout' en: ${err.message}`);
+      return true;
+    },
+  );
+});
+
+test("adaptador ollama: TimeoutError se reempaca como timeout", async () => {
+  // ES: Simula que fetch lanza TimeoutError (Node >= 17.3 / undici nativo).
+  // EN: Simulates fetch throwing TimeoutError (Node >= 17.3 / native undici).
+  const binding = resolveBinding("rmv-documentation");
+  const timeoutErr = new Error("fetch timed out");
+  timeoutErr.name = "TimeoutError";
+  const deps = { fetch: async () => { throw timeoutErr; } };
+  await assert.rejects(
+    () => ollamaInvoke(binding, { prompt: "largo" }, deps),
+    (err) => {
+      assert.ok(err.message.includes("timeout"), `esperaba 'timeout' en: ${err.message}`);
+      return true;
+    },
+  );
+});
+
+test("adaptador ollama: fetch recibe signal en las opciones", async () => {
+  // ES: Verifica que se pasa un AbortSignal en el segundo argumento del fetch.
+  // EN: Verifies that an AbortSignal is passed in the second argument of fetch.
+  const binding = resolveBinding("rmv-documentation");
+  let capturedOptions;
+  const capturingFetch = async (_url, opts) => {
+    capturedOptions = opts;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ message: { content: "signal-ok" } }),
+      text: async () => "",
+    };
+  };
+  const deps = { fetch: capturingFetch };
+  await ollamaInvoke(binding, { prompt: "signal-test" }, deps);
+  assert.ok(capturedOptions?.signal, "fetch debe recibir un signal");
+});
+
+test("adaptador ollama: error no-timeout se propaga sin reempacar", async () => {
+  // ES: Un error de red genérico debe propagarse tal cual, sin envoltura de timeout.
+  // EN: A generic network error must propagate as-is, without timeout wrapping.
+  const binding = resolveBinding("rmv-documentation");
+  const networkErr = new Error("ECONNREFUSED");
+  networkErr.name = "Error";
+  const deps = { fetch: async () => { throw networkErr; } };
+  await assert.rejects(
+    () => ollamaInvoke(binding, { prompt: "x" }, deps),
+    (err) => {
+      assert.equal(err.message, "ECONNREFUSED");
+      return true;
+    },
+  );
 });
