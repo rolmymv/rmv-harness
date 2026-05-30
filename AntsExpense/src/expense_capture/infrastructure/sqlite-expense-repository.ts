@@ -22,7 +22,7 @@ import { FechaHora } from '../domain/value-objects/fecha-hora.ts';
 import { Nota } from '../domain/value-objects/nota.ts';
 import { Moneda } from '../domain/value-objects/moneda.ts';
 import { DefaultNoteSanitizer } from '../domain/default-note-sanitizer.ts';
-import { Expense as ExpenseClass } from '../domain/expense.ts';
+import { Expense as ExpenseClass, type ExpenseReconstituteProps } from '../domain/expense.ts';
 
 // ES: Algoritmo de cifrado. AES-256-GCM provee confidencialidad + autenticación (AEAD).
 // EN: Encryption algorithm. AES-256-GCM provides confidentiality + authentication (AEAD).
@@ -359,17 +359,11 @@ export class SqliteExpenseRepository implements ExpenseRepository {
     const nota       = Nota.create(notaValue, _sanitizer);
     const moneda     = Moneda.of(row.moneda);
 
-    // ES: Expense no tiene constructor público ni método 'reconstitute'.
-    //     Lo construimos a través de register con VOs ya correctos.
-    //     PROBLEMA: register genera un nuevo ID.
-    //     Solución: usamos un hack de reconstrucción a través del método estático
-    //     que TypeScript permite via Object.assign sobre un objeto sin inicializar.
-    // EN: Expense has no public constructor or 'reconstitute' method.
-    //     We construct through register with already correct VOs.
-    //     PROBLEM: register generates a new ID.
-    //     Solution: we use a reconstruction hack via Object.assign on an uninitialized object.
-    const expense = Object.create(ExpenseClass.prototype) as Expense;
-    Object.assign(expense, { id, monto, categoriaId, fechaHora, nota, moneda });
-    return expense;
+    // ES: Usamos Expense.reconstitute (añadido en PR4) para restaurar la entidad
+    //     desde persistencia preservando el id original. Elimina el hack Object.assign de PR3.
+    // EN: We use Expense.reconstitute (added in PR4) to restore the entity
+    //     from persistence preserving the original id. Removes the Object.assign hack from PR3.
+    const props: ExpenseReconstituteProps = { id, monto, categoriaId, fechaHora, nota, moneda };
+    return ExpenseClass.reconstitute(props);
   }
 }

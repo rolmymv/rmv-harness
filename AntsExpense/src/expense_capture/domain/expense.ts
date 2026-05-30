@@ -22,6 +22,12 @@ export interface ExpenseProps {
   moneda: Moneda;         // moneda fija global
 }
 
+// ES: Props para Expense.reconstitute — incluye el id existente desde persistencia.
+// EN: Props for Expense.reconstitute — includes the existing id from persistence.
+export interface ExpenseReconstituteProps extends ExpenseProps {
+  id: ExpenseId;
+}
+
 export class Expense {
   // ES: Identidad del gasto (UUID v4, inmutable).
   // EN: Expense identity (UUID v4, immutable).
@@ -80,6 +86,25 @@ export class Expense {
   static register(props: ExpenseProps): Expense {
     return new Expense(
       ExpenseId.generate(),
+      props.monto,
+      props.categoriaId,
+      props.fechaHora,
+      props.nota,
+      props.moneda,
+    );
+  }
+
+  /**
+   * ES: Factory method de reconstrucción — restaura un Expense desde persistencia
+   *     preservando el id original. NO genera un nuevo UUID.
+   *     Reemplaza el hack Object.assign que usaba la infra en PR3.
+   * EN: Reconstitution factory method — restores an Expense from persistence
+   *     preserving the original id. Does NOT generate a new UUID.
+   *     Replaces the Object.assign hack used by the infra in PR3.
+   */
+  static reconstitute(props: ExpenseReconstituteProps): Expense {
+    return new Expense(
+      props.id,
       props.monto,
       props.categoriaId,
       props.fechaHora,
