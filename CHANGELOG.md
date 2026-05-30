@@ -25,6 +25,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/); versionado [S
   leen y un hallazgo abierto **crítico o alto** bloquea el avance. Umbral de bloqueo elevado de
   «solo crítico» a «crítico o alto» (`.claude/skills/rmv-security/SKILL.md` + `docs/HARNESS.md`).
 
+- **Prueba de usuario en vivo (UAT / smoke)** como capacidad y gate del harness: nueva skill
+  `rmv-uat` (ejecutada por Claude) que levanta el producto ensamblado en un entorno efímero, corre
+  un flujo happy-path estándar y verifica comportamiento observable; una smoke que falla bloquea
+  Release, y si el runtime no está disponible reporta `not-executable` sin fingir
+  (`.claude/skills/rmv-uat/SKILL.md` + `docs/HARNESS.md` + `rmv.config/*`). Roster: 14 → 15 skills.
+
 ### Fixed / Corregido
 - El adaptador Ollama del router usa **timeout explícito y configurable** (`AbortSignal.timeout`,
   default 10 min, override `binding.params.timeout_ms`): evita `fetch failed` en generaciones

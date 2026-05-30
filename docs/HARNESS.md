@@ -38,7 +38,7 @@ El orquestador lanza roles independientes en una sola tanda: varios `Agent` (Cla
 varias `rmv_invoke` (no-Claude) en el mismo mensaje. Lotes mixtos permitidos. Secuencial solo
 cuando una salida alimenta a otra. / Independent roles fan out in one batch; sequential only on data dependency.
 
-## Roster (14 skills)
+## Roster (15 skills)
 
 | Skill | Rol | Modelo sugerido |
 |-------|-----|-----------------|
@@ -56,6 +56,7 @@ cuando una salida alimenta a otra. / Independent roles fan out in one batch; seq
 | rmv-code-review | Code review | Claude Sonnet |
 | rmv-documentation | Documentación | Ollama + Gemma |
 | rmv-release | Release / Compliance | Claude Haiku |
+| rmv-uat | Prueba de usuario en vivo / Live smoke | Claude (ejecutor) |
 
 ## Ciclo SDD + gates DevSecOps / SDD lifecycle + gates
 
@@ -70,7 +71,7 @@ Seguridad shift-left: participa en cada fase. / Security shift-left in every pha
 | Design | rmv-architect + rmv-cloud-architect | rmv-security, rmv-devops | threat model (STRIDE) + pipeline + confirmación de stack (greenfield) |
 | Tasks | rmv-orchestrator | rmv-testing | tareas de seguridad inyectadas |
 | Apply | rmv-developer | rmv-testing, rmv-documentation, rmv-vcs | secret-scan + SAST pre-commit + registro de hallazgos (sin crítico/alto abierto) |
-| Verify | rmv-qa + rmv-code-review + rmv-security | rmv-testing | SAST/DAST/SCA · registro de hallazgos cerrado · no push a main |
+| Verify | rmv-qa + rmv-code-review + rmv-security | rmv-testing, rmv-uat | SAST/DAST/SCA · smoke/UAT en vivo · registro de hallazgos cerrado · no push a main |
 | Release/Archive | rmv-devops + rmv-release | rmv-documentation, rmv-vcs | supply-chain + sign-off · tag/changelog |
 
 > ES: **Gate de stack (greenfield).** Si el proyecto no tiene stack que detectar, la fase Design
@@ -89,6 +90,16 @@ Seguridad shift-left: participa en cada fase. / Security shift-left in every pha
 > (`{change}/threat-model`; its own `.md` in hybrid) with an open-findings register: severity, status,
 > closure criterion and deadline phase. **Apply** and **Verify** gates read it; an open **critical or
 > high** finding blocks progress until closed or formally accepted.
+
+> ES: **Prueba de usuario en vivo (UAT / smoke).** Dentro del gate de Verify, `rmv-uat` (ejecutada
+> por Claude) levanta el PRODUCTO ENSAMBLADO en un entorno efímero, corre un flujo happy-path
+> estándar derivado de los criterios de aceptación, y verifica el comportamiento observable. Una
+> smoke que **falla bloquea Release**; si el runtime no está disponible reporta `not-executable`
+> (nunca finge un pase). Complementa, no reemplaza, los tests unitarios/integración.
+> EN: **Live user test (UAT / smoke).** Within the Verify gate, `rmv-uat` (Claude-executed) launches
+> the ASSEMBLED PRODUCT in an ephemeral environment, runs a standard happy-path flow from the
+> acceptance criteria and asserts observable behavior. A failing smoke blocks Release; if the runtime
+> is unavailable it reports `not-executable` (never fakes a pass).
 
 ## Memoria por rebanadas / Sliced memory
 

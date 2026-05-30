@@ -87,3 +87,6 @@ roles:
   rmv-release:
     provider: claude
     model: claude-haiku-4-5-20251001
+  rmv-uat:
+    provider: claude              # ES: levanta la app por herramientas (debe ser Claude) / EN: launches the app via tools (must be Claude)
+    model: claude-sonnet-4-6

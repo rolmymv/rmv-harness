@@ -74,3 +74,8 @@ roles:
   rmv-release:
     reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/verify-report", "rmv/{project}/{change}/**"]
     writes: ["rmv/{project}/{change}/archive-report", "rmv/{project}/ledger"]
+
+  rmv-uat:
+    # ES: prueba de usuario en vivo -> lee spec/design/avance, escribe su reporte. EN: live user test -> reads spec/design/progress, writes its report.
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design", "rmv/{project}/{change}/apply-progress"]
+    writes: ["rmv/{project}/{change}/uat-report"]
