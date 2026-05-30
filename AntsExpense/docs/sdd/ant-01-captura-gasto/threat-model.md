@@ -131,3 +131,45 @@ con **19 tests de integración verdes** (105/105 en la suite). Estados finales:
 R6 (límite de nota — ya cubierto en dominio). CA-SEC-4 aplica a empaquetado de plataforma, se
 retoma con la entrega real. El umbral de bloqueo (crítico/alto abierto) **ya no aplica**: no quedan
 hallazgos crítico/alto ABIERTOS para el alcance implementado (núcleo + CLI).
+
+---
+
+## GATE VERIFY (rmv-security) — 2026-05-30 — ✅ PASA
+
+Auditoría de seguridad del slice ANT-01 sobre el código real, no solo el registro. Evidencia verificada
+contra `src/expense_capture/infrastructure/**`, `cli/composition-root.ts` y la suite de tests.
+
+### Verificación de controles vs. código
+
+| Control | Estado | Evidencia en código |
+|---------|--------|---------------------|
+| R1/CA-SEC-1 (cifrado at-rest) | ✅ CONFIRMADO | `sqlite-expense-repository.ts`: AES-256-GCM (`aes-256-gcm`), BLOB = IV(12)‖authTag(16)‖ciphertext; `monto`/`nota` se persisten como `monto_enc`/`nota_enc` BLOB. Metadatos (`id`, `categoria_id`, `fecha_hora_ms`, `moneda`) en claro = **límite documentado y aceptado** |
+| AC-R1-1/2 (clave nunca hardcodeada / fuera de logs) | ✅ CONFIRMADO | `EnvSecureKeyProvider` lee `process.env['RMV_DB_KEY']`, falla rápido si vacía; no hay clave literal; `getKey()` no loguea |
+| AC-R1-4 (CSPRNG 256-bit) | ✅ CONFIRMADO | IV vía `randomBytes(12)` (CSPRNG); clave 32 bytes vía `scryptSync(secret, APP_SALT, 32, {N:16384,r:8,p:1})`; tests AC-R1-4a..d verdes |
+| AC-R1-6 (rotación) | ✅ CONFIRMADO | `rotateKey()` re-cifra todas las filas; test "clave vieja ya no descifra, nueva sí" verde |
+| AC-SAN-1 (prepared statements) | ✅ CONFIRMADO | `save`/`findAll`/`findById`/`rotateKey` usan `prepare(...)` con placeholders `?`; sin interpolación de input de usuario; único template literal = DDL estático en `_migrate` (sin input). Tests AC-SAN-1/1b verdes |
+
+### Secret-scan (repo de la app)
+Sin secretos hardcodeados de runtime. `RMV_DB_KEY` se lee **solo** de `process.env` (`env-secure-key-provider.ts:31`,
+`composition-root.ts`). `APP_SALT='rmv-ants-expense-v1'` NO es secreto (separador de dominio, correctamente
+documentado). `test-secret-for-tests-only` en `fakes/fixed-key-provider.ts` está fuera del path de producción y
+explícitamente etiquetado "NEVER use in production". **PASA.**
+
+### SCA / DAST
+`package.json` **sin `dependencies` ni `devDependencies`** — cero deps externas de runtime; todo es `node:*` nativo
+(`node:crypto`, `node:sqlite`, `node:path`, `node:fs`). Superficie de SCA trivial, sin CVEs de terceros. DAST **no aplica**
+(local-first, sin backend ni red).
+
+### Tests
+Suite completa **121/121 verde** (`npm test`), incluye los controles de seguridad: AC-R1-3a (no texto plano),
+AC-R1-3c (authTag GCM falla con clave incorrecta), AC-R1-6 (rotación), AC-SAN-1/1b (inyección SQL neutralizada).
+
+### Estado del registro para el alcance implementado (núcleo + CLI)
+**Cero hallazgos crítico/alto ABIERTOS.** R1/R-ARCH-1 CERRADOS; R3 condicional NO se gatilló (sin WebView/export en
+este slice); R4 cerrado en dominio; R5 aceptado; R6 cubierto en dominio.
+
+**R2/CA-SEC-4 (exclusión de backups del SO): NO bloquea este alcance.** Es un control de **empaquetado de plataforma**
+(Android `allowBackup`/`dataExtractionRules`, iOS `NSURLIsExcludedFromBackupKey`) que no existe en un núcleo Node/TS + CLI
+sin artefacto móvil. Permanece ABIERTO con deadline **Release**, donde habrá target de plataforma sobre el cual aplicarlo.
+
+**Veredicto: `GATE VERIFY: PASA`.** No hay bloqueantes para cerrar Verify del slice ANT-01.
