@@ -14,7 +14,8 @@
     "test:infra:cov": "node --experimental-strip-types --test --experimental-test-coverage --test-coverage-include=src/expense_capture/infrastructure test/expense_capture/infrastructure/sqlite-expense-repository.test.ts",
     "test:cli": "node --experimental-strip-types --test test/expense_capture/cli/cli-commands.test.ts",
     "test:cli:cov": "node --experimental-strip-types --test --experimental-test-coverage --test-coverage-include=src/expense_capture/cli test/expense_capture/cli/cli-commands.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node --experimental-strip-types --test test/e2e/smoke.test.ts"
   },
   "engines": {
     "node": ">=24.0.0"
