@@ -79,3 +79,18 @@ roles:
     # ES: prueba de usuario en vivo -> lee spec/design/avance, escribe su reporte. EN: live user test -> reads spec/design/progress, writes its report.
     reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design", "rmv/{project}/{change}/apply-progress"]
     writes: ["rmv/{project}/{change}/uat-report"]
+
+  rmv-uxui:
+    # ES: define puntos críticos de UI/UX -> lee spec, escribe ux-spec. EN: defines critical UI/UX points -> reads spec, writes ux-spec.
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec"]
+    writes: ["rmv/{project}/{change}/ux-spec", "rmv/{project}/role/uxui"]
+
+  rmv-figma:
+    # ES: crea wireframes en Figma desde el ux-spec. EN: builds Figma wireframes from the ux-spec.
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/ux-spec"]
+    writes: ["rmv/{project}/{change}/wireframes"]
+
+  rmv-data:
+    # ES: diseño de datos/reportes -> lee spec/design, escribe data-design. EN: data/report design -> reads spec/design, writes data-design.
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design"]
+    writes: ["rmv/{project}/{change}/data-design", "rmv/{project}/role/data"]

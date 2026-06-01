@@ -90,3 +90,12 @@ roles:
   rmv-uat:
     provider: claude              # ES: levanta la app por herramientas (debe ser Claude) / EN: launches the app via tools (must be Claude)
     model: claude-sonnet-4-6
+  rmv-uxui:
+    provider: claude              # ES: define puntos críticos de UI/UX (LLM puro) / EN: defines critical UI/UX points (pure LLM)
+    model: claude-sonnet-4-6
+  rmv-figma:
+    provider: claude              # ES: crea wireframes en Figma vía MCP (debe ser Claude) / EN: builds Figma wireframes via MCP (must be Claude)
+    model: claude-sonnet-4-6
+  rmv-data:
+    provider: claude              # ES: diseño de datos/reportes (LLM puro) / EN: data/report design (pure LLM)
+    model: claude-sonnet-4-6
