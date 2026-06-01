@@ -1,9 +1,34 @@
 {
-  "//": "ES: Registro del router de modelos RMV como servidor MCP. | EN: Registers the RMV model router as an MCP server.",
+  "//": "ES: Servidores MCP del harness RMV. El router es local; Notion/Figma/n8n son externos y quedan NO-VERIFICADOS hasta cargar credenciales (.env) y correr rmv_health. | EN: RMV harness MCP servers. Router is local; Notion/Figma/n8n are external and stay UNVERIFIED until credentials (.env) are loaded and rmv_health is run.",
   "mcpServers": {
     "rmv-model-router": {
       "command": "node",
       "args": ["rmv.router/server.mjs"]
+    },
+    "notion": {
+      "//": "ES: Documentación + tablero Kanban de backlog/seguimiento. | EN: Docs + backlog/tracking Kanban board.",
+      "command": "npx",
+      "args": ["-y", "@notionhq/notion-mcp-server"],
+      "env": {
+        "NOTION_TOKEN": "${NOTION_TOKEN}"
+      }
+    },
+    "figma": {
+      "//": "ES: Wireframes y pantallas para validación de cliente (rmv-figma). | EN: Wireframes and screens for client validation (rmv-figma).",
+      "command": "npx",
+      "args": ["-y", "figma-developer-mcp", "--stdio"],
+      "env": {
+        "FIGMA_API_KEY": "${FIGMA_API_KEY}"
+      }
+    },
+    "n8n": {
+      "//": "ES: Automatizaciones cuando sean necesarias (rmv-devops). | EN: Automations when needed (rmv-devops).",
+      "command": "npx",
+      "args": ["-y", "n8n-mcp"],
+      "env": {
+        "N8N_API_URL": "${N8N_API_URL}",
+        "N8N_API_KEY": "${N8N_API_KEY}"
+      }
     }
   }
 }
