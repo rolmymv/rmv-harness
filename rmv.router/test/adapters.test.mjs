@@ -85,9 +85,9 @@ test("adaptador propaga error HTTP no-ok", async () => {
   await assert.rejects(() => openaiInvoke(binding, { prompt: "x" }, deps));
 });
 
-test("loadModelsConfig expone 15 roles", () => {
+test("loadModelsConfig expone 18 roles", () => {
   const cfg = loadModelsConfig();
-  assert.equal(Object.keys(cfg.roles).length, 15);
+  assert.equal(Object.keys(cfg.roles).length, 18);
 });
 
 // ============================================================================

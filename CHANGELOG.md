@@ -8,6 +8,29 @@ EN: IA Develop Harness (RMV) changelog. Keep a Changelog format, SemVer.
 Todo cambio notable del harness RMV se documenta aquí. / All notable harness changes are documented here.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/); versionado [SemVer](https://semver.org/).
 
+## [0.3.0] - 2026-06-01
+
+### Added / Agregado
+- **Capacidad UI/UX** como dos skills nuevas (patrón define/ejecuta, igual que QA/UAT):
+  `rmv-uxui` (LLM puro) define los puntos críticos de UI/UX —flujos, arquitectura de información,
+  estados de pantalla, accesibilidad— en el artefacto `ux-spec`; `rmv-figma` (ejecutada por Claude
+  vía MCP de Figma) materializa wireframes/pantallas iniciales para validación del cliente
+  (`.claude/skills/{rmv-uxui,rmv-figma}/SKILL.md`).
+- **Gate bloqueante de validación de wireframe**: en apps con UI, la aprobación del wireframe por el
+  cliente/usuario bloquea el paso de Design a Tasks; en apps sin UI la fase UI/UX se omite vía waiver
+  documentado (`docs/HARNESS.md`, matriz Design).
+- **Capacidad de diseño de datos/reportes**: nueva skill `rmv-data` (LLM puro) define los reportes,
+  KPIs y modelo analítico de la app a partir de los datos que genera (artefacto `data-design`).
+- **Políticas de plataforma por defecto** (sección nueva en `docs/HARNESS.md`): toda app aplica por
+  defecto API+MCP, DB encriptada, comunicación encriptada y usuarios/roles/perfiles; cada exención
+  requiere un ADR justificado validado por el gate de seguridad en Design y Verify (defaults con
+  waiver, no mandato universal duro).
+- **Cableado de 3 MCP externos** en `.mcp.json` (`notion`, `figma`, `n8n`), con claves por nombre de
+  env; quedan **no-verificados** hasta cargar credenciales y correr `rmv_health`. Notion es una
+  proyección para humanos (Kanban/docs), NO reemplaza el almacén híbrido (`.md` versionable canónico).
+- Bindings de modelo y rebanadas de memoria para los 3 roles nuevos (`rmv.config/*`).
+- Roster: **15 → 18 skills**.
+
 ## [0.2.0] - 2026-05-29
 
 ### Added / Agregado
