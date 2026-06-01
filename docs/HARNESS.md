@@ -116,6 +116,25 @@ Seguridad shift-left: participa en cada fase. / Security shift-left in every pha
 > from Design to Tasks without it. Apps with NO UI skip the UI/UX phase via a documented waiver.
 > In parallel, `rmv-data` defines the app's reports/analytics (`data-design` artifact).
 
+> ES: **Proyección humana en Notion (espejo, best-effort, NO bloqueante).** El store híbrido
+> (engram + `.md` en git) es canónico; Notion solo proyecta para humanos. Modelo: un **Kanban
+> DB-por-tarea** (Status `To Do`/`In Progress`/`Done`, propiedad `Slice` agrupadora). Reparto:
+> `rmv-backlog` asegura la DB y registra los slices en **Explore/Propose**; el orquestador crea un
+> card por tarea en **Tasks** y mueve su Status en **Apply/Verify**; `rmv-figma` adjunta los links
+> de wireframe al card del slice en **Design**; en **Release** el orquestador publica los docs de
+> `rmv-documentation` (rol no-Claude que NO ejecuta MCP) y los enlaza por slice. Los punteros
+> (`database_id`, `slices`, `cards`) viven en `rmv/{project}/notion-refs`. Sin `NOTION_TOKEN`/MCP →
+> `notion: skipped` y el ciclo continúa; ningún gate se bloquea por Notion.
+> EN: **Human projection in Notion (mirror, best-effort, NON-blocking).** The hybrid store
+> (engram + git `.md`) is canonical; Notion is only a human projection. Model: a **DB-per-task
+> Kanban** (Status `To Do`/`In Progress`/`Done`, grouping `Slice` property). Split: `rmv-backlog`
+> ensures the DB and registers slices in **Explore/Propose**; the orchestrator creates a card per
+> task in **Tasks** and moves its Status in **Apply/Verify**; `rmv-figma` attaches wireframe links
+> to the slice card in **Design**; in **Release** the orchestrator publishes `rmv-documentation`
+> docs (a non-Claude role that does NOT run MCP) and links them per slice. Pointers (`database_id`,
+> `slices`, `cards`) live in `rmv/{project}/notion-refs`. No `NOTION_TOKEN`/MCP → `notion: skipped`
+> and the cycle continues; no gate blocks on Notion.
+
 ## Memoria por rebanadas / Sliced memory
 
 Backend: engram, namespaced. El orquestador es el **memory broker**: inyecta a cada agente

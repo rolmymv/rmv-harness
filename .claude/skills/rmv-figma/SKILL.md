@@ -6,7 +6,7 @@ metadata:
   author: gentleman-programming
   version: "1.0"
   model_binding: rmv-figma
-  memory_reads: ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/ux-spec"]
+  memory_reads: ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/ux-spec", "rmv/{project}/notion-refs"]
   memory_writes: ["rmv/{project}/{change}/wireframes"]
 ---
 
@@ -36,7 +36,8 @@ Use after `rmv-uxui` to turn the `ux-spec` into wireframes/initial screens in Fi
 2. ES: Leer `ux-spec`: flujos, pantallas, estados, jerarquía. | EN: Read `ux-spec`: flows, screens, states, hierarchy.
 3. ES: Crear los wireframes/pantallas iniciales en Figma (una por estado clave). | EN: Build wireframes/initial screens in Figma (one per key state).
 4. ES: Registrar links + inventario en el artefacto `wireframes`. | EN: Record links + inventory in the `wireframes` artifact.
-5. ES: Enviar a validación del cliente/usuario; registrar veredicto (aprobado/cambios). | EN: Send to client/user validation; record verdict.
+5. ES: **Espejo Notion (best-effort):** si hay `notion-refs.database_id`, adjuntá los links de Figma a los cards del slice actual (propiedad/sección de wireframe). Si falta Notion → `notion: skipped`, NO bloquees. | EN: **Notion mirror (best-effort):** if `notion-refs.database_id` exists, attach the Figma links to the current slice's cards (wireframe property/section). If Notion is absent → `notion: skipped`, do NOT block.
+6. ES: Enviar a validación del cliente/usuario; registrar veredicto (aprobado/cambios). | EN: Send to client/user validation; record verdict.
 
 ## Output Contract
 `status (pass|fail|not-executable), summary, artifacts (wireframes + Figma links), validation (aprobado|cambios|pendiente), risks, next, memory_delta`.
