@@ -125,6 +125,10 @@ Seguridad shift-left: participa en cada fase. / Security shift-left in every pha
 > `rmv-documentation` (rol no-Claude que NO ejecuta MCP) y los enlaza por slice. Los punteros
 > (`database_id`, `slices`, `cards`) viven en `rmv/{project}/notion-refs`. Sin `NOTION_TOKEN`/MCP →
 > `notion: skipped` y el ciclo continúa; ningún gate se bloquea por Notion.
+> **Reglas duras del espejo:** (1) usar SOLO el MCP de proyecto (`mcp__notion__*`), NUNCA el conector
+> de cuenta (`mcp__claude_ai_Notion__*`); (2) la API oficial crea database + propiedades + cards, pero
+> **NO crea la vista Kanban (board)** —es solo-UI—, así que el tablero queda como **vista tabla** y el
+> humano crea la vista Kanban una vez agrupando por `Status`.
 > EN: **Human projection in Notion (mirror, best-effort, NON-blocking).** The hybrid store
 > (engram + git `.md`) is canonical; Notion is only a human projection. Model: a **DB-per-task
 > Kanban** (Status `To Do`/`In Progress`/`Done`, grouping `Slice` property). Split: `rmv-backlog`

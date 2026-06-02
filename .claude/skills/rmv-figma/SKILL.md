@@ -23,6 +23,7 @@ Use after `rmv-uxui` to turn the `ux-spec` into wireframes/initial screens in Fi
 - ES: La salida es WIREFRAME/baja fidelidad para validar flujo y contenido, no UI final pulida. | EN: Output is wireframe/low-fidelity to validate flow and content, not polished final UI.
 - ES: **Gate bloqueante:** sin aprobación del cliente/usuario NO se pasa a Tasks (apps con UI). | EN: Blocking gate: no client approval, no Tasks (UI apps).
 - ES: Registrar links de Figma + inventario de pantallas en el artefacto `wireframes`. | EN: Record Figma links + screen inventory in the `wireframes` artifact.
+- ES: Para el espejo Notion (adjuntar links al card del slice) usá SOLO el MCP de proyecto (`mcp__notion__*`); NUNCA el conector de cuenta (`mcp__claude_ai_Notion__*`). | EN: For the Notion mirror (attach links to the slice card) use ONLY the project MCP (`mcp__notion__*`); NEVER the account connector.
 
 ## Decision Gates (disponibilidad / availability)
 | Situación | Acción |
