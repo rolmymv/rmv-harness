@@ -8,6 +8,34 @@ EN: IA Develop Harness (RMV) changelog. Keep a Changelog format, SemVer.
 Todo cambio notable del harness RMV se documenta aquí. / All notable harness changes are documented here.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/); versionado [SemVer](https://semver.org/).
 
+## [0.3.1] - 2026-06-17
+
+### Added / Agregado
+- **Onboarding scripts (HRN-01):** `install.sh` (Bash, Linux/macOS) and `install.ps1` (PS7, Windows)
+  automate harness installation end-to-end: prerequisites check, version detection,
+  archive download + SHA256 verification before extraction (RS-01/RS-02), file copy,
+  conservative `jq` merge of `settings.json`, idempotent `CLAUDE.md` append, and
+  post-install checklist. CI packaging via `scripts/package-release.sh` produces
+  `tar.gz` + `zip` + `SHA256SUMS`.
+- **Skill Discovery SessionStart hook (HRN-02):** `.claude/hooks/skill-discovery.js`
+  reads only YAML frontmatter (first 2 KB) of each `rmv-*` `SKILL.md` and prints the
+  skill list to stdout at session start. Always exits 0, never reads `.env`,
+  uses `os.homedir()` for Windows compatibility. `install-hrn-02.ps1` installs the
+  hook and patches `~/.claude/settings.json` idempotently.
+- **Public README (HRN-03):** `README.md` (135 lines, 9 sections) — ASCII 3-layer
+  architecture diagram, 18-row roles table, 8-phase SDD lifecycle table, model
+  providers, external integrations, prerequisites, Quick Start.
+
+### Known issues / Limitaciones conocidas
+- M-01 (medium): `install.ps1` missing JSON roundtrip validation after writing
+  `settings.json` — accepted as post-ship improvement.
+- L-01 (low): README Quick Start has placeholder install URL — intentional, pending
+  first published release.
+- L-02 (low): `.mcp.json` may contain author-specific values — verify before release
+  or ship `.mcp.json.example`.
+
+---
+
 ## [0.3.0] - 2026-06-01
 
 ### Added / Agregado
