@@ -7,7 +7,9 @@
       "Bash(node -e \"import\\('./config.mjs'\\).then\\(m=>{const b=m.listBindings\\(\\); console.log\\('roles:', b.length\\); console.log\\('no-claude:', b.filter\\(x=>x.kind!=='anthropic'\\).map\\(x=>x.role\\).join\\(', '\\)\\)}\\)\")",
       "Edit(/.claude/skills/rmv-orchestrator/**)",
       "Edit(/.claude/skills/rmv-backlog/**)",
-      "Edit(/.claude/skills/rmv-requirements/**)"
+      "Edit(/.claude/skills/rmv-requirements/**)",
+      "Write(c:/Users/Rolmy/OneDrive/Proyectos Personales/IA Develop Harness/**)",
+      "Edit(c:/Users/Rolmy/OneDrive/Proyectos Personales/IA Develop Harness/**)"
     ]
   }
 }
