@@ -170,3 +170,46 @@ test("adaptador ollama: error no-timeout se propaga sin reempacar", async () => 
     },
   );
 });
+
+// ============================================================================
+// ES: Tests de execution_mode (HRN-05 — orquestación portable).
+// EN: execution_mode tests (HRN-05 — portable orchestration).
+// ============================================================================
+
+test("resolveBinding incluye executionMode llm-pure para rmv-architect", () => {
+  // ES: Roles LLM-puro deben ser invocables vía rmv_invoke desde cualquier entorno.
+  // EN: LLM-pure roles must be invocable via rmv_invoke from any environment.
+  const b = resolveBinding("rmv-architect");
+  assert.equal(b.executionMode, "llm-pure");
+});
+
+test("resolveBinding incluye executionMode executor para rmv-vcs", () => {
+  // ES: Roles executor requieren Agent tool (Claude Code) — no deben enrutarse por rmv_invoke.
+  // EN: Executor roles require Agent tool (Claude Code) — must not route via rmv_invoke.
+  const b = resolveBinding("rmv-vcs");
+  assert.equal(b.executionMode, "executor");
+});
+
+test("todos los roles llm-pure devuelven executionMode llm-pure", () => {
+  // ES: Verifica que los 14 roles LLM-puro están correctamente marcados.
+  // EN: Verifies the 14 llm-pure roles are correctly marked.
+  const llmPureRoles = [
+    "rmv-backlog", "rmv-requirements", "rmv-architect", "rmv-cloud-architect",
+    "rmv-security", "rmv-developer", "rmv-testing", "rmv-qa", "rmv-devops",
+    "rmv-code-review", "rmv-documentation", "rmv-release", "rmv-uxui", "rmv-data",
+  ];
+  for (const role of llmPureRoles) {
+    const b = resolveBinding(role);
+    assert.equal(b.executionMode, "llm-pure", `${role} debe ser llm-pure`);
+  }
+});
+
+test("todos los roles executor devuelven executionMode executor", () => {
+  // ES: Verifica que los 4 roles executor están correctamente marcados.
+  // EN: Verifies the 4 executor roles are correctly marked.
+  const executorRoles = ["rmv-orchestrator", "rmv-vcs", "rmv-uat", "rmv-figma"];
+  for (const role of executorRoles) {
+    const b = resolveBinding(role);
+    assert.equal(b.executionMode, "executor", `${role} debe ser executor`);
+  }
+});

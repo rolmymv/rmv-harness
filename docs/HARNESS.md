@@ -20,17 +20,28 @@ Tres capas / Three layers:
 
 ## Ruteo multi-LLM / Multi-LLM routing
 
-Cada rol apunta a su proveedor en `rmv.config/rmv.models.yaml`. / Each role points to its provider.
-- `provider: claude` → el orquestador lanza un subagente nativo con el **Agent tool**.
-- `provider: ollama | deepseek | openai-compatible` → el orquestador llama **`rmv_invoke`** del router MCP.
+Cada rol declara `execution_mode` en `rmv.config/rmv.models.yaml`. El orquestador despacha por ese campo, **no** por `provider`. / Each role declares `execution_mode` in `rmv.models.yaml`. The orchestrator dispatches by that field, **not** by `provider`.
 
-> ES: Los agentes no-Claude son LLM puros: NO ejecutan herramientas. La ejecución real
-> (git, tests, archivos) la hace Claude (orquestador o subagente Claude). Por eso `rmv-vcs`
-> es ejecutado por Claude.
-> EN: Non-Claude agents are pure LLMs: they do NOT run tools. Real execution (git, tests,
-> files) is done by Claude. That's why `rmv-vcs` is executed by Claude.
+| `execution_mode` | Despacho / Dispatch | Entornos / Environments |
+|------------------|---------------------|-------------------------|
+| `llm-pure` | `rmv_invoke` vía router MCP | Todos: Claude Code, Copilot, Hermes, Antigravity |
+| `executor` | `Agent tool` nativo | Solo Claude Code |
+
+**Roles `llm-pure` (14):** rmv-backlog, rmv-requirements, rmv-architect, rmv-cloud-architect, rmv-security, rmv-developer, rmv-testing, rmv-qa, rmv-devops, rmv-code-review, rmv-documentation, rmv-release, rmv-uxui, rmv-data.
+
+**Roles `executor` (4):** rmv-orchestrator, rmv-vcs, rmv-uat, rmv-figma.
+
+> ES: Los roles `executor` necesitan herramientas reales (Bash, FS, MCP figma). En entornos sin
+> `Agent tool`, el orquestador debe devolver un error claro indicando qué rol está bloqueado.
+> La portabilidad completa de ejecutores es objetivo de HRN-06.
+> EN: `executor` roles need real tools (Bash, FS, MCP figma). In environments without `Agent tool`,
+> the orchestrator must return a clear error indicating which role is blocked.
+> Full executor portability is the goal of HRN-06.
 
 Herramientas del router / Router tools: `rmv_invoke`, `rmv_list_models`, `rmv_health`.
+
+> `rmv_invoke` rechaza roles `executor` con código `EXECUTOR_ROLE` — falla rápido y limpio.
+> / `rmv_invoke` rejects `executor` roles with `EXECUTOR_ROLE` code — fails fast and clean.
 
 ## Ejecución paralela / Parallel execution
 

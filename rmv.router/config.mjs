@@ -48,6 +48,7 @@ export function resolveBinding(role, config = loadModelsConfig()) {
     endpoint: expandEnv(providerCfg.endpoint),
     apiKeyEnv: providerCfg.api_key_env || null,
     params: { ...(config.defaults?.params || {}), ...(roleCfg.params || {}) },
+    executionMode: roleCfg.execution_mode ?? "llm-pure",
   };
 }
 
