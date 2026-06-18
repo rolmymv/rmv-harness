@@ -48,54 +48,89 @@ roles:
   rmv-orchestrator:
     provider: claude
     model: claude-opus-4-7        # ES: coordina y decide / EN: coordinates and decides
+    execution_mode: executor      # ES: coordina ciclo SDD + Agent tool / EN: drives SDD cycle + Agent tool
+
   rmv-backlog:
     provider: claude
     model: claude-sonnet-4-6
+    execution_mode: llm-pure
+
   rmv-requirements:
     provider: claude
     model: claude-sonnet-4-6
+    execution_mode: llm-pure
+
   rmv-architect:
     provider: claude
     model: claude-opus-4-7        # ES: decisiones arquitectónicas / EN: architectural decisions
+    execution_mode: llm-pure
+
   rmv-cloud-architect:
     provider: claude
     model: claude-opus-4-7
+    execution_mode: llm-pure
+
   rmv-security:
     provider: claude
     model: claude-opus-4-7        # ES: gatekeeper DevSecOps / EN: DevSecOps gatekeeper
+    execution_mode: llm-pure
+
   rmv-developer:
     provider: ollama
-    model: gemma4:26b-a4b-it-q4_K_M #ES: Probando ollama como developer
+    model: gemma4:26b-a4b-it-q4_K_M
+    execution_mode: llm-pure
+
   rmv-testing:
     provider: claude
     model: claude-sonnet-4-6
+    execution_mode: llm-pure
+
   rmv-qa:
     provider: ollama
-    model: qwen2.5:14b-instruct-q4_K_M # ES: Probando ollama como QA
+    model: qwen2.5:14b-instruct-q4_K_M
+    execution_mode: llm-pure
+
   rmv-devops:
     provider: claude
     model: claude-sonnet-4-6
+    execution_mode: llm-pure
+
   rmv-vcs:
     provider: claude              # ES: ejecuta git por Bash (debe ser Claude) / EN: runs git via Bash (must be Claude)
     model: claude-sonnet-4-6
+    execution_mode: executor      # ES: requiere Bash + herramientas FS / EN: requires Bash + FS tools
+
   rmv-code-review:
     provider: claude
     model: claude-sonnet-4-6
+    execution_mode: llm-pure
+
   rmv-documentation:
     provider: ollama              # ES: ejemplo Ollama+Gemma / EN: Ollama+Gemma example
     model: gemma4:latest
+    execution_mode: llm-pure
+
   rmv-release:
     provider: claude
     model: claude-haiku-4-5-20251001
+    execution_mode: llm-pure
+
   rmv-uat:
     provider: claude              # ES: levanta la app por herramientas (debe ser Claude) / EN: launches the app via tools (must be Claude)
     model: claude-sonnet-4-6
+    execution_mode: executor      # ES: requiere herramientas de proceso / EN: requires process tools
+
   rmv-uxui:
     provider: claude              # ES: define puntos críticos de UI/UX (LLM puro) / EN: defines critical UI/UX points (pure LLM)
     model: claude-sonnet-4-6
+    execution_mode: llm-pure
+
   rmv-figma:
     provider: claude              # ES: crea wireframes en Figma vía MCP (debe ser Claude) / EN: builds Figma wireframes via MCP (must be Claude)
     model: claude-sonnet-4-6
+    execution_mode: executor      # ES: requiere MCP figma-console / EN: requires MCP figma-console
+
   rmv-data:
     provider: claude              # ES: diseño de datos/reportes (LLM puro) / EN: data/report design (pure LLM)
     model: claude-sonnet-4-6
+    execution_mode: llm-pure
