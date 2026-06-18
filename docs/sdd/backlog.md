@@ -1,6 +1,6 @@
-# Backlog — IA Develop Harness v0.3.x
+# Backlog — IA Develop Harness v0.4.x
 
-> Fecha: 2026-06-17
+> Fecha: 2026-06-18
 > Priorización: valor × riesgo / esfuerzo
 
 ## HRN-01 — Script de onboarding `[DONE]` ★★★
@@ -46,16 +46,38 @@ README.md que describe el harness: arquitectura, roles, ciclo SDD, DevSecOps y c
 
 ---
 
-## HRN-04 — Soporte multi-agente `[BACKLOG]` ★
+## HRN-04 — Portabilidad del router (transport dual stdio/HTTP-SSE) `[DONE]` ★★★
 
-**Prioridad**: 4 — Amplia alcance; esfuerzo alto, riesgo alto.
+**Prioridad**: 4 — Amplia alcance del harness a 4 entornos agénticos; esfuerzo alto, riesgo alto.
 
-Adaptar skills `rmv-*` para funcionar también en Cursor y Windsurf.
+Transport dual stdio/HTTP-SSE para operar `rmv-model-router` en Claude Code, VS Code Copilot,
+Hermes Agent y Google Antigravity sin cambios de API ni config existente.
 
 **Criterios de aceptación**:
-- `rmv-orchestrator` y al menos 5 roles core funcionan en Cursor
-- Skills tienen sección de adaptación por agente en su frontmatter
-- No rompe funcionamiento en Claude Code
+- Transport dual activado por `RMV_TRANSPORT=http`; stdio por defecto
+- Bind HTTP-SSE exclusivo a loopback (`127.0.0.1`)
+- Validación de `RMV_MODELS_PATH` al startup con `exit(1)` y mensaje accionable
+- Registros de config para VS Code (`.vscode/mcp.json`), Hermes y Antigravity
+- 15/15 tests pass; secret-scan PASS; security gate PASS; backward compat confirmada
+
+---
+
+## HRN-05 — Orquestación multi-agente sin Agent tool `[BACKLOG]` ★★
+
+**Prioridad**: 5 — Desacopla el harness de la herramienta nativa `Agent` de Claude Code,
+habilitando coordinación de roles `rmv-*` desde cualquier entorno agéntico sin depender de
+primitivas propietarias; esfuerzo alto, riesgo alto.
+
+Diseñar e implementar un mecanismo de orquestación portable: el `rmv-orchestrator` puede lanzar
+y coordinar roles `rmv-*` usando únicamente llamadas MCP estándar (tool calls sobre el router),
+eliminando la dependencia de `Agent tool`.
+
+**Criterios de aceptación**:
+- `rmv-orchestrator` coordina al menos 5 roles core sin usar `Agent tool`
+- La comunicación rol-a-rol pasa exclusivamente por el router MCP (stdio o HTTP-SSE)
+- El ciclo SDD completo (Explore → Release) es ejecutable desde VS Code Copilot y Hermes
+- Backward compat: flujo existente en Claude Code no se rompe
+- 100 % de tests pass; security gate PASS; sin críticos ni altos abiertos
 
 ---
 
@@ -66,3 +88,5 @@ Adaptar skills `rmv-*` para funcionar también en Cursor y Windsurf.
 | 2026-06-17 | Charter creado. Backlog inicial con 4 slices post-análisis comparativo. |
 | 2026-06-17 | HRN-01, HRN-02, HRN-03: READY. HRN-04: BACKLOG. |
 | 2026-06-17 | HRN-01, HRN-02, HRN-03: ciclo SDD completo. Released as v0.3.1. HRN-04: remains BACKLOG. |
+| 2026-06-18 | HRN-04 promovido a READY e iniciado. Transport dual stdio/HTTP-SSE, 4 entornos. |
+| 2026-06-18 | HRN-04: ciclo SDD completo — 15/15 tests, todos los gates pasados. Released as v0.4.0. HRN-05 añadido al backlog. |
