@@ -57,4 +57,4 @@ if (errors.length) {
   for (const e of errors) console.error("  - " + e);
   process.exit(1);
 }
-console.log("OK: 14 skills válidas y alineadas con los bindings. / 14 valid skills aligned with bindings.");
+console.log(`OK: ${seenBindings.size} skills válidas y alineadas con los bindings. / ${seenBindings.size} valid skills aligned with bindings.`);

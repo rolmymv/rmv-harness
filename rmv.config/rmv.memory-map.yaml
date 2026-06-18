@@ -23,8 +23,10 @@ roles:
     writes: ["rmv/{project}/**"]
 
   rmv-backlog:
-    reads:  ["rmv/{project}/charter", "rmv/{project}/backlog", "rmv/{project}/ledger"]
-    writes: ["rmv/{project}/backlog", "rmv/{project}/ledger", "rmv/{project}/charter"]
+    # ES: notion-refs = punteros al espejo humano (DB Kanban + opciones de Slice). Notion espeja, no sustituye.
+    # EN: notion-refs = pointers to the human mirror (Kanban DB + Slice options). Notion mirrors, does not substitute.
+    reads:  ["rmv/{project}/charter", "rmv/{project}/backlog", "rmv/{project}/ledger", "rmv/{project}/notion-refs"]
+    writes: ["rmv/{project}/backlog", "rmv/{project}/ledger", "rmv/{project}/charter", "rmv/{project}/notion-refs"]
 
   rmv-requirements:
     reads:  ["rmv/{project}/charter", "rmv/{project}/backlog", "rmv/{project}/{change}/explore"]
@@ -74,3 +76,23 @@ roles:
   rmv-release:
     reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/verify-report", "rmv/{project}/{change}/**"]
     writes: ["rmv/{project}/{change}/archive-report", "rmv/{project}/ledger"]
+
+  rmv-uat:
+    # ES: prueba de usuario en vivo -> lee spec/design/avance, escribe su reporte. EN: live user test -> reads spec/design/progress, writes its report.
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design", "rmv/{project}/{change}/apply-progress"]
+    writes: ["rmv/{project}/{change}/uat-report"]
+
+  rmv-uxui:
+    # ES: define puntos críticos de UI/UX -> lee spec, escribe ux-spec. EN: defines critical UI/UX points -> reads spec, writes ux-spec.
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec"]
+    writes: ["rmv/{project}/{change}/ux-spec", "rmv/{project}/role/uxui"]
+
+  rmv-figma:
+    # ES: crea wireframes en Figma desde el ux-spec; lee notion-refs para adjuntar links al card del slice. EN: builds Figma wireframes from the ux-spec; reads notion-refs to attach links to the slice card.
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/ux-spec", "rmv/{project}/notion-refs"]
+    writes: ["rmv/{project}/{change}/wireframes"]
+
+  rmv-data:
+    # ES: diseño de datos/reportes -> lee spec/design, escribe data-design. EN: data/report design -> reads spec/design, writes data-design.
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design"]
+    writes: ["rmv/{project}/{change}/data-design", "rmv/{project}/role/data"]

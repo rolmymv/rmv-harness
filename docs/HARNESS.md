@@ -38,7 +38,7 @@ El orquestador lanza roles independientes en una sola tanda: varios `Agent` (Cla
 varias `rmv_invoke` (no-Claude) en el mismo mensaje. Lotes mixtos permitidos. Secuencial solo
 cuando una salida alimenta a otra. / Independent roles fan out in one batch; sequential only on data dependency.
 
-## Roster (14 skills)
+## Roster (18 skills)
 
 | Skill | Rol | Modelo sugerido |
 |-------|-----|-----------------|
@@ -48,6 +48,9 @@ cuando una salida alimenta a otra. / Independent roles fan out in one batch; seq
 | rmv-architect | Arquitectura de aplicación | Claude Opus |
 | rmv-cloud-architect | Arquitectura cloud (AWS) | Claude Opus |
 | rmv-security | Seguridad / DevSecOps | Claude Opus |
+| rmv-uxui | Puntos críticos de UI/UX | Claude Sonnet |
+| rmv-figma | Wireframes en Figma / validación cliente | Claude (ejecutor) |
+| rmv-data | Diseño de datos y reportes / Data design | Claude Sonnet |
 | rmv-developer | Implementación / código | DeepSeek |
 | rmv-testing | Testing | Claude Sonnet |
 | rmv-qa | QA | Claude Sonnet |
@@ -56,6 +59,7 @@ cuando una salida alimenta a otra. / Independent roles fan out in one batch; seq
 | rmv-code-review | Code review | Claude Sonnet |
 | rmv-documentation | Documentación | Ollama + Gemma |
 | rmv-release | Release / Compliance | Claude Haiku |
+| rmv-uat | Prueba de usuario en vivo / Live smoke | Claude (ejecutor) |
 
 ## Ciclo SDD + gates DevSecOps / SDD lifecycle + gates
 
@@ -67,11 +71,73 @@ Seguridad shift-left: participa en cada fase. / Security shift-left in every pha
 | Explore | rmv-requirements | rmv-architect, rmv-security | superficie de riesgo |
 | Propose | rmv-orchestrator | rmv-architect, rmv-cloud-architect | — |
 | Spec | rmv-requirements | rmv-qa | seguridad como criterios de aceptación |
-| Design | rmv-architect + rmv-cloud-architect | rmv-security, rmv-devops | threat model (STRIDE) + pipeline |
+| Design | rmv-architect + rmv-cloud-architect | rmv-security, rmv-devops, rmv-uxui, rmv-figma, rmv-data | threat model (STRIDE) + pipeline + confirmación de stack (greenfield) + validación de wireframe por cliente (apps con UI) + cumplimiento de políticas de plataforma (o waiver ADR) |
 | Tasks | rmv-orchestrator | rmv-testing | tareas de seguridad inyectadas |
-| Apply | rmv-developer | rmv-testing, rmv-documentation, rmv-vcs | secret-scan + SAST pre-commit |
-| Verify | rmv-qa + rmv-code-review + rmv-security | rmv-testing | SAST/DAST/SCA · no push a main |
+| Apply | rmv-developer | rmv-testing, rmv-documentation, rmv-vcs | secret-scan + SAST pre-commit + registro de hallazgos (sin crítico/alto abierto) |
+| Verify | rmv-qa + rmv-code-review + rmv-security | rmv-testing, rmv-uat | SAST/DAST/SCA · smoke/UAT en vivo · registro de hallazgos cerrado · no push a main |
 | Release/Archive | rmv-devops + rmv-release | rmv-documentation, rmv-vcs | supply-chain + sign-off · tag/changelog |
+
+> ES: **Gate de stack (greenfield).** Si el proyecto no tiene stack que detectar, la fase Design
+> NO asume tecnología: `rmv-architect` propone un stack coherente por capa (UI, estado, persistencia,
+> testing, empaquetado) con un ADR por decisión y lo CONFIRMA con el humano en un único gate antes
+> del design doc. Sigue siendo gate obligatorio en modo automático.
+> EN: **Stack gate (greenfield).** If the project has no stack to detect, Design does NOT assume
+> technology: `rmv-architect` proposes a coherent per-layer stack with one ADR per decision and
+> CONFIRMS it with the human in a single gate before the design doc. Mandatory even in automatic mode.
+
+> ES: **Registro de hallazgos de seguridad.** El threat model de cada cambio es un artefacto propio
+> (`{change}/threat-model`; en hybrid, su propio `.md`) con un registro de hallazgos abiertos: severidad,
+> estado, criterio de cierre y fase límite. Los gates de **Apply** y **Verify** leen ese registro; un
+> hallazgo abierto **crítico o alto** bloquea el avance hasta su cierre o aceptación formal documentada.
+> EN: **Security findings register.** Each change's threat model is its own artifact
+> (`{change}/threat-model`; its own `.md` in hybrid) with an open-findings register: severity, status,
+> closure criterion and deadline phase. **Apply** and **Verify** gates read it; an open **critical or
+> high** finding blocks progress until closed or formally accepted.
+
+> ES: **Prueba de usuario en vivo (UAT / smoke).** Dentro del gate de Verify, `rmv-uat` (ejecutada
+> por Claude) levanta el PRODUCTO ENSAMBLADO en un entorno efímero, corre un flujo happy-path
+> estándar derivado de los criterios de aceptación, y verifica el comportamiento observable. Una
+> smoke que **falla bloquea Release**; si el runtime no está disponible reporta `not-executable`
+> (nunca finge un pase). Complementa, no reemplaza, los tests unitarios/integración.
+> EN: **Live user test (UAT / smoke).** Within the Verify gate, `rmv-uat` (Claude-executed) launches
+> the ASSEMBLED PRODUCT in an ephemeral environment, runs a standard happy-path flow from the
+> acceptance criteria and asserts observable behavior. A failing smoke blocks Release; if the runtime
+> is unavailable it reports `not-executable` (never fakes a pass).
+
+> ES: **Diseño de UI/UX y validación de wireframe.** En apps CON interfaz, `rmv-uxui` define los
+> puntos críticos de UI/UX (artefacto `ux-spec`) y `rmv-figma` (ejecutada por Claude) materializa
+> wireframes/pantallas iniciales en Figma para validación del cliente/usuario. La aprobación del
+> wireframe es un **gate bloqueante**: no se pasa de Design a Tasks sin ella. En apps SIN UI
+> (CLI, librería, batch) la fase UI/UX se OMITE vía waiver documentado. En paralelo, `rmv-data`
+> define los reportes/analítica de la app (artefacto `data-design`).
+> EN: **UI/UX design and wireframe validation.** In apps WITH a UI, `rmv-uxui` defines the critical
+> UI/UX points (`ux-spec` artifact) and `rmv-figma` (Claude-executed) builds wireframes/initial
+> screens in Figma for client/user validation. Wireframe approval is a **blocking gate**: no move
+> from Design to Tasks without it. Apps with NO UI skip the UI/UX phase via a documented waiver.
+> In parallel, `rmv-data` defines the app's reports/analytics (`data-design` artifact).
+
+> ES: **Proyección humana en Notion (espejo, best-effort, NO bloqueante).** El store híbrido
+> (engram + `.md` en git) es canónico; Notion solo proyecta para humanos. Modelo: un **Kanban
+> DB-por-tarea** (Status `To Do`/`In Progress`/`Done`, propiedad `Slice` agrupadora). Reparto:
+> `rmv-backlog` asegura la DB y registra los slices en **Explore/Propose**; el orquestador crea un
+> card por tarea en **Tasks** y mueve su Status en **Apply/Verify**; `rmv-figma` adjunta los links
+> de wireframe al card del slice en **Design**; en **Release** el orquestador publica los docs de
+> `rmv-documentation` (rol no-Claude que NO ejecuta MCP) y los enlaza por slice. Los punteros
+> (`database_id`, `slices`, `cards`) viven en `rmv/{project}/notion-refs`. Sin `NOTION_TOKEN`/MCP →
+> `notion: skipped` y el ciclo continúa; ningún gate se bloquea por Notion.
+> **Reglas duras del espejo:** (1) usar SOLO el MCP de proyecto (`mcp__notion__*`), NUNCA el conector
+> de cuenta (`mcp__claude_ai_Notion__*`); (2) la API oficial crea database + propiedades + cards, pero
+> **NO crea la vista Kanban (board)** —es solo-UI—, así que el tablero queda como **vista tabla** y el
+> humano crea la vista Kanban una vez agrupando por `Status`.
+> EN: **Human projection in Notion (mirror, best-effort, NON-blocking).** The hybrid store
+> (engram + git `.md`) is canonical; Notion is only a human projection. Model: a **DB-per-task
+> Kanban** (Status `To Do`/`In Progress`/`Done`, grouping `Slice` property). Split: `rmv-backlog`
+> ensures the DB and registers slices in **Explore/Propose**; the orchestrator creates a card per
+> task in **Tasks** and moves its Status in **Apply/Verify**; `rmv-figma` attaches wireframe links
+> to the slice card in **Design**; in **Release** the orchestrator publishes `rmv-documentation`
+> docs (a non-Claude role that does NOT run MCP) and links them per slice. Pointers (`database_id`,
+> `slices`, `cards`) live in `rmv/{project}/notion-refs`. No `NOTION_TOKEN`/MCP → `notion: skipped`
+> and the cycle continues; no gate blocks on Notion.
 
 ## Memoria por rebanadas / Sliced memory
 
@@ -85,6 +151,56 @@ rmv/{project}/ledger             # bitácora de avance / progress ledger
 rmv/{project}/{change}/{phase}   # artefactos por fase / per-phase artifacts
 rmv/{project}/role/{role}        # conocimiento por rol / per-role knowledge
 ```
+
+## Almacén de artefactos / Artifact store
+
+ES: El modo de almacén de artefactos del harness es **hybrid** por defecto y de forma
+**fundamental**: cada artefacto de fase se persiste en **engram** (recuperación entre
+sesiones y rebanada por rol) Y se materializa como **archivo `.md` versionable** bajo
+`{project}/docs/sdd/`. / EN: The harness artifact-store mode is **hybrid** by default and
+**fundamentally**: every phase artifact is persisted to **engram** (cross-session recovery
+and per-role slice) AND materialized as a versionable **`.md` file** under `{project}/docs/sdd/`.
+
+- ES: engram da continuidad y la rebanada por rol; los archivos dan traza revisable en git/PR.
+  EN: engram provides continuity and per-role slices; files provide a reviewable git/PR trace.
+- ES: Ningún artefacto vive solo en engram. EN: No artifact lives in engram only.
+- ES: El orquestador (broker) escribe ambos destinos al hacer fan-in de cada fase.
+  EN: The orchestrator (broker) writes both targets on each phase fan-in.
+
+## Políticas de plataforma por defecto / Default platform policies
+
+ES: Toda app desarrollada con el harness aplica estas políticas **por defecto**. Cada exención
+requiere un **ADR justificado** que el gate de seguridad valida en **Design** y **Verify** (se apoya
+en el registro de hallazgos/ADR existente). No son un mandato universal duro: una app que no las
+amerita puede eximirlas con justificación documentada.
+EN: Every app built with the harness applies these policies **by default**. Each exemption requires
+a **justified ADR** validated by the security gate at **Design** and **Verify**. Not a hard universal
+mandate: an app that does not warrant a policy may waive it with documented justification.
+
+| # | Política / Policy | Default | Waiver típico / Typical waiver |
+|---|-------------------|---------|--------------------------------|
+| a | API + MCP para interoperar con otros sistemas / API + MCP for interop | Activa | CLI/librería/batch local-first monousuario |
+| b | DB encriptada en reposo / Encrypted DB at rest | Activa | Sin persistencia sensible (justificar) |
+| c | Comunicación API/MCP encriptada (TLS) / Encrypted API/MCP comms | Activa cuando hay API | N/A si no hay API |
+| d | Usuarios/contraseñas/roles/perfiles / Users/passwords/roles/profiles | Activa | App monousuario sin acceso remoto |
+
+## MCP externos / External MCP integrations
+
+ES: El harness cablea tres MCP externos en `.mcp.json` (claves por nombre de env en `.env.example`,
+**sin secretos**). Quedan **no-verificados** hasta cargar credenciales y correr `rmv_health`.
+EN: The harness wires three external MCPs in `.mcp.json` (env-name keys in `.env.example`, **no
+secrets**). They stay **unverified** until credentials are loaded and `rmv_health` is run.
+
+| MCP | Env | Lo usa / Used by |
+|-----|-----|------------------|
+| Notion | `NOTION_TOKEN` | rmv-backlog (Kanban/seguimiento), rmv-documentation (docs) |
+| Figma | `FIGMA_API_KEY` | rmv-figma (wireframes) |
+| n8n | `N8N_API_URL`, `N8N_API_KEY` | rmv-devops (automatizaciones) |
+
+> ES: **Notion no reemplaza el almacén híbrido.** Es una proyección para humanos (tablero Kanban,
+> docs); el `.md` versionable en git sigue siendo la fuente canónica. Notion espeja, no sustituye.
+> EN: **Notion does not replace the hybrid store.** It is a human-facing projection (Kanban board,
+> docs); the versionable `.md` in git remains canonical. Notion mirrors, it does not substitute.
 
 ## Contrato de resultado / Result contract
 

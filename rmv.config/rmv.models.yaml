@@ -64,14 +64,14 @@ roles:
     provider: claude
     model: claude-opus-4-7        # ES: gatekeeper DevSecOps / EN: DevSecOps gatekeeper
   rmv-developer:
-    provider: deepseek            # ES: ejemplo de LLM no-Claude / EN: example non-Claude LLM
-    model: deepseek-chat
+    provider: ollama
+    model: gemma4:26b-a4b-it-q4_K_M #ES: Probando ollama como developer
   rmv-testing:
     provider: claude
     model: claude-sonnet-4-6
   rmv-qa:
-    provider: claude
-    model: claude-sonnet-4-6
+    provider: ollama
+    model: qwen2.5:14b-instruct-q4_K_M # ES: Probando ollama como QA
   rmv-devops:
     provider: claude
     model: claude-sonnet-4-6
@@ -87,3 +87,15 @@ roles:
   rmv-release:
     provider: claude
     model: claude-haiku-4-5-20251001
+  rmv-uat:
+    provider: claude              # ES: levanta la app por herramientas (debe ser Claude) / EN: launches the app via tools (must be Claude)
+    model: claude-sonnet-4-6
+  rmv-uxui:
+    provider: claude              # ES: define puntos críticos de UI/UX (LLM puro) / EN: defines critical UI/UX points (pure LLM)
+    model: claude-sonnet-4-6
+  rmv-figma:
+    provider: claude              # ES: crea wireframes en Figma vía MCP (debe ser Claude) / EN: builds Figma wireframes via MCP (must be Claude)
+    model: claude-sonnet-4-6
+  rmv-data:
+    provider: claude              # ES: diseño de datos/reportes (LLM puro) / EN: data/report design (pure LLM)
+    model: claude-sonnet-4-6

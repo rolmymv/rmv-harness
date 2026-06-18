@@ -5,6 +5,9 @@
   "type": "module",
   "description": "ES: Router MCP que rutea cada rol RMV a su proveedor LLM. | EN: MCP router that routes each RMV role to its LLM provider.",
   "main": "server.mjs",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test"

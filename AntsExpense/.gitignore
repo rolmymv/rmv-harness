@@ -1,0 +1,13 @@
+# ES: Dependencias Node — nunca al repo. | EN: Node dependencies — never in the repo.
+node_modules/
+
+# ES: Artefactos de compilación. | EN: Build artifacts.
+dist/
+build/
+
+# ES: Reportes de cobertura. | EN: Coverage reports.
+coverage/
+.nyc_output/
+
+# ES: Caché del compilador TypeScript. | EN: TypeScript compiler cache.
+*.tsbuildinfo
