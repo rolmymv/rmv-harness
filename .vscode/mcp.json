@@ -1,0 +1,9 @@
+{
+  "//": "ES: Registro del rmv-model-router para VS Code Copilot Agent Mode (HTTP/SSE). El servidor debe estar corriendo ANTES de abrir VS Code: RMV_TRANSPORT=http node rmv.router/server.mjs | EN: rmv-model-router registration for VS Code Copilot Agent Mode (HTTP/SSE). Server must be running BEFORE opening VS Code: RMV_TRANSPORT=http node rmv.router/server.mjs",
+  "servers": {
+    "rmv-model-router": {
+      "type": "sse",
+      "url": "http://127.0.0.1:3747/sse"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "//": "ES: Registro del rmv-model-router para Google Antigravity. El servidor HTTP/SSE debe estar activo en 127.0.0.1:3747 antes de conectar: RMV_TRANSPORT=http node rmv.router/server.mjs | EN: rmv-model-router registration for Antigravity. HTTP/SSE server must be active on 127.0.0.1:3747 before connecting: RMV_TRANSPORT=http node rmv.router/server.mjs",
+  "mcpServers": {
+    "rmv-model-router": {
+      "transport": "sse",
+      "url": "http://127.0.0.1:3747/sse"
+    }
+  }
+}

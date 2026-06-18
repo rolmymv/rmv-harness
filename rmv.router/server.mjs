@@ -14,9 +14,30 @@
 // ============================================================================
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { SSEServerTransport } from "@modelcontextprotocol/sdk/server/sse.js";
+import http from "node:http";
 import { z } from "zod";
 import { loadModelsConfig, resolveBinding, listBindings } from "./config.mjs";
 import { dispatch } from "./adapters/index.mjs";
+
+// ----------------------------------------------------------------------------
+// ES: Validación temprana de RMV_MODELS_PATH. Si se especifica y no existe,
+//     el proceso termina con exit(1) y un mensaje accionable.
+// EN: Early RMV_MODELS_PATH validation. If specified and missing, process
+//     exits with exit(1) and an actionable message.
+// ----------------------------------------------------------------------------
+const modelsPath = process.env.RMV_MODELS_PATH;
+if (modelsPath) {
+  const { existsSync } = await import("node:fs");
+  if (!existsSync(modelsPath)) {
+    console.error(
+      `[rmv-model-router] ERROR: RMV_MODELS_PATH="${modelsPath}" no existe.\n` +
+      `  Acción: crea el archivo o corrige la variable en tu .env / en el entorno del proceso MCP.\n` +
+      `  Action: create the file or fix the variable in your .env / in the MCP process environment.`
+    );
+    process.exit(1);
+  }
+}
 
 const server = new McpServer({ name: "rmv-model-router", version: "0.1.0" });
 
@@ -86,6 +107,60 @@ server.tool("rmv_health", {}, async () => {
   return { content: [{ type: "text", text: JSON.stringify(report, null, 2) }] };
 });
 
-// ES: Arranque por stdio (modo MCP estándar). EN: Stdio startup (standard MCP mode).
-const transport = new StdioServerTransport();
-await server.connect(transport);
+// ----------------------------------------------------------------------------
+// ES: Arranque condicional según RMV_TRANSPORT.
+//   - stdio (default): modo MCP estándar, compatible con Claude Code / Desktop.
+//   - http: HTTP + SSE para VS Code Copilot, Hermes, Antigravity y cualquier
+//           cliente que implemente el protocolo MCP-over-SSE.
+//     Bind: 127.0.0.1 únicamente (loopback — nunca exponer en 0.0.0.0).
+//     Puerto: RMV_PORT (default 3747).
+// EN: Conditional startup based on RMV_TRANSPORT.
+//   - stdio (default): standard MCP mode, compatible with Claude Code / Desktop.
+//   - http: HTTP + SSE for VS Code Copilot, Hermes, Antigravity, and any
+//           client implementing the MCP-over-SSE protocol.
+//     Bind: 127.0.0.1 only (loopback — never expose on 0.0.0.0).
+//     Port: RMV_PORT (default 3747).
+// ----------------------------------------------------------------------------
+const transport_mode = process.env.RMV_TRANSPORT ?? "stdio";
+
+if (transport_mode === "http") {
+  const port = Number(process.env.RMV_PORT ?? 3747);
+  const host = "127.0.0.1"; // ES: solo loopback / EN: loopback only
+
+  // ES: Mapa de transports SSE activos (una entrada por conexión /sse).
+  // EN: Map of active SSE transports (one entry per /sse connection).
+  const activeTransports = new Map();
+
+  const httpServer = http.createServer(async (req, res) => {
+    if (req.method === "GET" && req.url === "/sse") {
+      // ES: Canal SSE — el cliente MCP abre esta URL y escucha eventos.
+      // EN: SSE channel — the MCP client opens this URL and listens for events.
+      const sseTransport = new SSEServerTransport("/message", res);
+      activeTransports.set(sseTransport.sessionId, sseTransport);
+      res.on("close", () => activeTransports.delete(sseTransport.sessionId));
+      await server.connect(sseTransport);
+    } else if (req.method === "POST" && req.url === "/message") {
+      // ES: Endpoint de mensajes del cliente al servidor.
+      // EN: Client-to-server message endpoint.
+      const sessionId = new URL(req.url, `http://${host}`).searchParams.get("sessionId");
+      const sseTransport = activeTransports.get(sessionId);
+      if (!sseTransport) {
+        res.writeHead(404).end("Session not found");
+        return;
+      }
+      await sseTransport.handlePostMessage(req, res);
+    } else {
+      res.writeHead(404).end("Not found");
+    }
+  });
+
+  httpServer.listen(port, host, () => {
+    console.error(
+      `[rmv-model-router] HTTP/SSE listening on http://${host}:${port}/sse`
+    );
+  });
+} else {
+  // ES: Modo stdio (default). EN: Stdio mode (default).
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+}

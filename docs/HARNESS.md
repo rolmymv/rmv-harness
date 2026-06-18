@@ -197,6 +197,27 @@ secrets**). They stay **unverified** until credentials are loaded and `rmv_healt
 | Figma | `FIGMA_API_KEY` | rmv-figma (wireframes) |
 | n8n | `N8N_API_URL`, `N8N_API_KEY` | rmv-devops (automatizaciones) |
 
+## Portabilidad del router / Router portability (HRN-04)
+
+ES: El router MCP soporta dos modos de transporte, controlados por `RMV_TRANSPORT` en `.env`.
+EN: The MCP router supports two transport modes, controlled by `RMV_TRANSPORT` in `.env`.
+
+| Entorno / Environment | Archivo de registro / Registration file | `RMV_TRANSPORT` | Arranque / Startup |
+|---|---|---|---|
+| Claude Code / Claude Desktop | `.mcp.json` (raíz) | `stdio` (default) | automático vía `command/args` |
+| VS Code Copilot Agent Mode | `.vscode/mcp.json` | `http` | manual: `RMV_TRANSPORT=http node rmv.router/server.mjs` |
+| Hermes MCP Client | `rmv.config/hermes-mcp.json` | `http` | manual: `RMV_TRANSPORT=http node rmv.router/server.mjs` |
+| Antigravity | `rmv.config/antigravity-mcp.json` | `http` | manual: `RMV_TRANSPORT=http node rmv.router/server.mjs` |
+
+> ES: En modo `http` el servidor escucha en `http://127.0.0.1:${RMV_PORT}/sse` (loopback only).
+> Puerto default: **3747**. Configurable con `RMV_PORT`.
+> Los archivos `hermes-mcp.json` y `antigravity-mcp.json` son **referencia**: cada usuario los
+> copia a la ubicación que su cliente MCP requiera.
+> EN: In `http` mode the server listens on `http://127.0.0.1:${RMV_PORT}/sse` (loopback only).
+> Default port: **3747**. Configurable via `RMV_PORT`.
+> `hermes-mcp.json` and `antigravity-mcp.json` are **reference files**: each user copies them to
+> wherever their MCP client expects them.
+
 > ES: **Notion no reemplaza el almacén híbrido.** Es una proyección para humanos (tablero Kanban,
 > docs); el `.md` versionable en git sigue siendo la fuente canónica. Notion espeja, no sustituye.
 > EN: **Notion does not replace the hybrid store.** It is a human-facing projection (Kanban board,
