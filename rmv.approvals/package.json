@@ -1,0 +1,16 @@
+{
+  "name": "rmv-approvals",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ES: Automatiza el gate de doble aprobación: publica a Notion, lee firmas (PR GitHub + dropdown Notion), escribe approvals.md. | EN: Automates the double-approval gate: publishes to Notion, reads signatures (GitHub PR + Notion dropdown), writes approvals.md.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@notionhq/client": "^2.2.0"
+  }
+}
