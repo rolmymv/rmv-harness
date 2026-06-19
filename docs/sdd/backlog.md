@@ -136,7 +136,7 @@ con trazabilidad de quién aprobó qué y cuándo. Rellena el bloque de aprobaci
 
 ---
 
-## HRN-09 — Stack canónico Serverless TS + escalado incremental `[BACKLOG]` ★★★
+## HRN-09 — Stack canónico Serverless TS + escalado incremental `[DONE]` ★★★
 
 **Prioridad**: 3 (Fase A) — Requerimientos #4 y #5. Consistencia para developers distribuidos.
 
@@ -167,6 +167,35 @@ Licenciamiento, versionado del propio harness, docs de venta, separación produc
 
 ---
 
+## HRN-12 — Automatización de aprobaciones: Portal Notion `[DONE]` ★★★
+
+**Prioridad**: complemento directo de HRN-07/08 (Fase A). Convierte el gate de doble aprobación
+(hoy proceso manual del orquestador) en sincronización automática entre git, GitHub y Notion.
+
+Implementa las superficies de firma definidas en HRN-07 DD-7, y CENTRALIZA la experiencia del
+cliente en Notion: el cliente lee Y firma el documento en un solo lugar (Notion como portal del
+cliente). El `.md` en git sigue siendo la fuente canónica; Notion espeja el documento + captura
+la firma. Esto reduce la necesidad de una mini-app de aprobación propia (la cubre Notion hoy) y
+refuerza el #10 (Notion como portal de cliente listo para vender).
+
+**Criterios de aceptación**:
+- El orquestador PUBLICA el documento del Approval Pack (`solution.md`, etc.) como página Notion
+  renderizada y legible para el cliente — derivada del `.md` canónico, no sustituta
+- El cliente LEE y FIRMA en Notion (dropdown de estado `pending → approved`) — una sola superficie
+- El orquestador LEE el estado del review del PR (Tech Lead, vía `gh`/API) y el dropdown de Notion
+  (Cliente, vía `mcp__notion__*`) y ESCRIBE `approvals.md` automáticamente (espejo versionado)
+- `changes-requested` en cualquiera de las dos superficies mapea al gate y detiene el avance
+- Firma por versión: si el documento cambia, las firmas se invalidan (DD-5 de HRN-07)
+- Degradación best-effort: ausencia de superficie NUNCA equivale a `approved`; sin Notion →
+  `awaiting-approval` + `notion: skipped`; sin `gh` → firma del Tech Lead manual con traza
+- Manejo seguro de tokens (`NOTION_TOKEN`, auth de `gh`): sin secretos en git, sin logs de tokens
+- 100% tests pass; security gate PASS (es código que toca API externa + escribe git)
+
+> SDD completo (Explore→Propose→Spec→Design→Tasks→Apply→Verify). Es código de orquestación real
+> con superficie de error y seguridad (3 sistemas, tokens, permisos), NO solo plantillas.
+
+---
+
 ## Ledger
 
 | Fecha | Evento |
@@ -182,3 +211,4 @@ Licenciamiento, versionado del propio harness, docs de venta, separación produc
 | 2026-06-19 | HRN-08 DONE (SDD liviano): 3 plantillas en templates/client-pack/ (scope, solution, delivery) + regla de generación en docs/HARNESS.md. DD-6 diagramas agnósticos. Bloque de aprobación como interfaz para HRN-07. |
 | 2026-06-19 | HRN-07 DONE (SDD liviano): gate de doble aprobación. approvals.template.md (fuente de verdad de firmas), regla en docs/HARNESS.md + tabla del ciclo (Spec→gate Alcance, Design→gate Solución que absorbe wireframe). Firma humana por versión, changes-requested, awaiting-approval en CI. HRN-07+08 van en un mismo PR. |
 | 2026-06-19 | HRN-07 DD-7 (superficies de firma): Tech Lead firma con botón Approve del PR de GitHub; Cliente firma con dropdown en página Notion. approvals.md = espejo que el orquestador escribe leyendo ambas superficies (el humano nunca lo edita a mano). Ausencia de superficie ≠ approved. Mini-app de aprobación = evolución futura (#10). |
+| 2026-06-19 | HRN-12 DONE (SDD completo): módulo rmv.approvals/ automatiza el gate. state.mjs fail-closed, security.mjs (sanitize tokens + identidad), surfaces/{github-pr,notion-doc}, render/{mermaid,md-to-blocks}, approvals-file, index (syncApprovals idempotente). 33/33 tests verde, secret-scan PASS. Hexagonal: puertos inyectables. Pendiente: commit en branch propia feat/hrn-12-approval-automation + PR. |

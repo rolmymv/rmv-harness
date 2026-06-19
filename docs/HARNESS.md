@@ -246,10 +246,18 @@ it from the surfaces; (2) a missing surface NEVER equals `approved` —no `gh` �
 manually with trace; no Notion → Client stays `awaiting-approval` and `notion: skipped`, but the
 gate is NOT approved; (3) gate opens only if both surfaces = `approved` on the current version.
 
-> ES: Evolución futura (no en este slice): mini-app de aprobación propia como superficie única para
-> el cliente, parte del harness vendible (#10). Notion cubre el caso hoy.
-> EN: Future (not this slice): a dedicated approval mini-app as the client's single surface, part of
-> the sellable harness (#10). Notion covers it today.
+ES: **Automatización (HRN-12 · módulo `rmv.approvals/`).** El orquestador no opera el gate a mano:
+invoca `syncApprovals(slice, ctx)`, que publica el documento a Notion (página hija del card del
+slice + diagrama renderizado a imagen), lee ambas superficies, evalúa el gate **fail-closed** y
+escribe `approvals.md`. El cliente lee Y firma en Notion (portal único). Disparo manual, idempotente.
+EN: **Automation (HRN-12 · `rmv.approvals/` module).** The orchestrator doesn't operate the gate by
+hand: it calls `syncApprovals(slice, ctx)`, which publishes the document to Notion (child page of
+the slice card + diagram rendered to image), reads both surfaces, evaluates the gate **fail-closed**
+and writes `approvals.md`. The client reads AND signs in Notion (single portal). Manual, idempotent.
+
+> ES: Evolución futura: mini-app de aprobación propia como superficie única del cliente (#10). Notion
+> cubre el caso hoy. / EN: Future: a dedicated approval mini-app as the client's surface (#10). Notion
+> covers it today.
 
 ## Memoria por rebanadas / Sliced memory
 
