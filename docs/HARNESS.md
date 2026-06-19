@@ -150,6 +150,42 @@ Seguridad shift-left: participa en cada fase. / Security shift-left in every pha
 > `slices`, `cards`) live in `rmv/{project}/notion-refs`. No `NOTION_TOKEN`/MCP → `notion: skipped`
 > and the cycle continues; no gate blocks on Notion.
 
+## Client Approval Pack — entregables para el cliente / client deliverables
+
+ES: De fases clave del ciclo se DERIVAN documentos que un cliente NO-técnico entiende y firma.
+No duplican los artefactos SDD técnicos: los traducen al idioma del cliente, SIN jerga (STRIDE,
+SAST, DAST, threat model). Fuente de verdad: el `.md` técnico en git; el pack es una proyección
+humana — mismo principio que el espejo Notion. Si el artefacto técnico cambia, el pack se regenera.
+EN: Key phases DERIVE documents a NON-technical client understands and signs. They do not duplicate
+the technical SDD artifacts: they translate them to the client's language, jargon-free. Source of
+truth stays the technical `.md` in git; the pack is a human projection. If the technical artifact
+changes, the pack is regenerated.
+
+| Documento / Document | Se deriva de / Derived from | Se emite tras / Issued after | Plantilla / Template |
+|----------------------|------------------------------|------------------------------|----------------------|
+| `scope.md` — Alcance | `explore.md` + `spec.md` | Spec | `templates/client-pack/scope.template.md` |
+| `solution.md` — Solución y diseño | `design.md` + wireframes | Design | `templates/client-pack/solution.template.md` |
+| `delivery.md` — Acta de entrega | `verify` + criterios de aceptación | Verify | `templates/client-pack/delivery.template.md` |
+
+ES: Genera el contenido `rmv-documentation` (rol llm-pure); lo materializa el orquestador como
+`.md` bajo `{project}/docs/client-pack/{change}/`. Reglas duras del pack:
+EN: `rmv-documentation` (llm-pure role) generates the content; the orchestrator materializes it as
+`.md` under `{project}/docs/client-pack/{change}/`. Pack hard rules:
+
+- ES: **Sin jerga.** La seguridad se comunica como beneficio ("tus datos viajan encriptados"), no
+  como acrónimo. | EN: **No jargon.** Security is communicated as a benefit, not an acronym.
+- ES: **Idioma del cliente** (default español), NO bilingüe — el cliente lee un solo idioma limpio.
+  | EN: **Client's language** (default Spanish), NOT bilingual.
+- ES: **Diagramas agnósticos de proveedor** (DD-6 HRN-08): el diagrama de `solution.md` es Mermaid
+  conceptual (cajas + notas de beneficio), NUNCA iconos ni nombres de servicio AWS/GCP. La topología
+  real con servicios vive en el `design.md` técnico. | EN: **Provider-agnostic diagrams**: the
+  `solution.md` diagram is conceptual Mermaid, never AWS/GCP icons or service names. The real
+  topology lives in the technical `design.md`.
+- ES: **Bloque de aprobación** al pie de cada documento (Tech Lead + Cliente). Es la interfaz del
+  **gate de doble aprobación (HRN-07)**; hoy queda en `pending` hasta que HRN-07 lo opere.
+  | EN: **Approval block** at the foot of each doc (Tech Lead + Client). It is the interface of the
+  **double-approval gate (HRN-07)**; stays `pending` until HRN-07 operates it.
+
 ## Memoria por rebanadas / Sliced memory
 
 Backend: engram, namespaced. El orquestador es el **memory broker**: inyecta a cada agente

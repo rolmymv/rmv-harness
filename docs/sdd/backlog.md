@@ -80,23 +80,90 @@ roles LLM-puros son invocables vía `rmv_invoke` desde cualquier entorno. Los 4 
 
 ---
 
-## HRN-06 — Executor bridge: portabilidad de roles executor `[BACKLOG]` ★★
+## HRN-06 — Executor bridge: portabilidad de roles executor `[FROZEN]` ★
 
-**Prioridad**: 6 — Completa la portabilidad del harness habilitando los 4 roles `executor`
-(`rmv-orchestrator`, `rmv-vcs`, `rmv-uat`, `rmv-figma`) en entornos sin `Agent tool` nativo;
-esfuerzo muy alto, riesgo muy alto.
+**Estado**: CONGELADO el 2026-06-19. Design completo (`docs/sdd/hrn-06-executor-bridge/`).
+Sirve al requerimiento accidental #9 (IDE/agentes libres del dev). La empresa puede FORZAR
+IDE/agentes aprobados, así que la portabilidad de executors no es prioridad de negocio.
+Se descongela solo si un cliente real exige correr el harness fuera de Claude Code.
 
 Los roles `executor` necesitan herramientas reales (Bash, FS, MCP figma-console). Para operar
-desde Copilot/Hermes/Antigravity se necesita un "executor bridge": un proceso Claude local
-accesible vía MCP que acepte tool-calls y ejecute herramientas en el entorno del desarrollador.
+desde Copilot/Hermes/Antigravity se necesita un "executor bridge": un proceso local accesible
+vía MCP-over-SSE que ejecute herramientas en el entorno del desarrollador.
+
+---
+
+# Reorientación a producto de negocio (2026-06-19)
+
+> Visión: marco de desarrollo asistido por IA, metodología eficaz, costo de tokens minimizado,
+> resultados de calidad con modelos pagos/locales. Cliente: empresa NO experta en desarrollo,
+> con un Tech Developer Lead que supervisa developers remotos asistidos por IA. Cloud: AWS-first,
+> GCP cuando el cliente lo pide. Meta final (#10): el harness como producto vendible.
+
+> Stack canónico adoptado: **Serverless TS full-stack** — Next.js/React+TS (frontend),
+> AWS Lambda + API Gateway (backend), DynamoDB / Aurora Serverless v2 (datos), AWS CDK en TS (IaC).
+> Escala a cero en costo inicial, crece con la demanda.
+
+## HRN-08 — Client Approval Pack: entregables para el cliente `[DONE]` ★★★
+
+**Prioridad**: 1 (Fase A) — Requerimiento #2. Valor visible inmediato y base de lo vendible (#10).
+
+De cada fase clave del ciclo SDD se DERIVA un documento que un cliente NO-técnico entiende y
+firma — traducción de los artefactos SDD técnicos al lenguaje del cliente, sin jerga (STRIDE,
+SAST, etc.). No duplica los `.md` técnicos: los transforma.
 
 **Criterios de aceptación**:
-- Proceso bridge Claude local expone herramientas Bash/FS vía MCP-over-SSE
-- `rmv-vcs` puede ejecutar git desde Copilot/Hermes vía el bridge
-- `rmv-uat` puede lanzar procesos desde el bridge
-- El bridge solo acepta conexiones loopback (seguridad)
-- Backward compat: flujo en Claude Code no se rompe
-- 100% tests pass; security gate PASS
+- De *Requirements* → "Alcance del proyecto" (qué se construye, qué no)
+- De *Design* → "Wireframes + arquitectura en lenguaje claro"
+- De *Verify* → "Acta de entrega"
+- Cada documento incluye un bloque de estado de aprobación (interfaz para HRN-07, vacío por ahora)
+- En el idioma del cliente, sin jerga técnica; un humano no-técnico lo aprueba
+
+---
+
+## HRN-07 — Gate de doble aprobación humana (Tech Lead + Cliente) `[BACKLOG]` ★★★
+
+**Prioridad**: 2 (Fase A) — Requerimiento #3. El corazón del modelo operativo.
+
+Gate de primera clase donde el flujo SE DETIENE hasta dos firmas: Tech Lead (¿técnicamente
+correcto?) y Cliente (¿es lo que pedí?). Estados `pending`/`approved`/`changes-requested`,
+con trazabilidad de quién aprobó qué y cuándo. Rellena el bloque de aprobación de HRN-08.
+
+**Criterios de aceptación**:
+- Gate bloqueante con doble firma (Tech Lead + Cliente) en fases de aprobación
+- Estados y trazabilidad (autor, fecha, versión aprobada)
+- Integra con los documentos de HRN-08
+
+---
+
+## HRN-09 — Stack canónico Serverless TS + escalado incremental `[BACKLOG]` ★★★
+
+**Prioridad**: 3 (Fase A) — Requerimientos #4 y #5. Consistencia para developers distribuidos.
+
+EL stack por defecto como artefacto vivo: ADRs base + plantilla IaC (AWS CDK en TS) que arranca
+serverless (costo ~$0) y escala con la demanda. AWS-first; GCP como variante documentada.
+
+**Criterios de aceptación**:
+- Stack canónico definido (front, back, datos, IaC) con un ADR por capa
+- Patrón "start small → scale": serverless que escala a cero y crece con la demanda
+- Variante GCP documentada para cuando el cliente lo pide
+- `rmv-architect` usa el stack canónico por defecto en greenfield
+
+---
+
+## HRN-10 — Onboarding de proyecto-cliente `[BACKLOG]` ★★
+
+**Prioridad**: 4 (Fase B) — Habilita multi-cliente para el producto (#10).
+
+Comando que arranca un nuevo proyecto-cliente con su Charter, su stack y su tablero limpio.
+
+---
+
+## HRN-11 — Packaging del harness como producto `[BACKLOG]` ★★
+
+**Prioridad**: 5 (Fase B) — Requerimiento #10. El harness como producto vendible.
+
+Licenciamiento, versionado del propio harness, docs de venta, separación producto vs. config privada.
 
 ---
 
@@ -111,3 +178,5 @@ accesible vía MCP que acepte tool-calls y ejecute herramientas en el entorno de
 | 2026-06-18 | HRN-04: ciclo SDD completo — 15/15 tests, todos los gates pasados. Released as v0.4.0. HRN-05 añadido al backlog. |
 | 2026-06-18 | HRN-05 promovido a READY e iniciado. execution_mode field, 14 roles llm-pure portables. |
 | 2026-06-18 | HRN-05: ciclo SDD completo — 19/19 tests, todos los gates pasados. Released as v0.5.0. HRN-06 añadido al backlog. |
+| 2026-06-19 | Pivote estratégico: harness → producto de negocio. HRN-06 CONGELADO (sirve a req #9 accidental). Stack canónico = Serverless TS. Backlog reordenado: Fase A (HRN-08 Approval Pack, HRN-07 doble gate, HRN-09 stack), Fase B (HRN-10 onboarding, HRN-11 packaging). HRN-08 iniciado. |
+| 2026-06-19 | HRN-08 DONE (SDD liviano): 3 plantillas en templates/client-pack/ (scope, solution, delivery) + regla de generación en docs/HARNESS.md. DD-6 diagramas agnósticos. Bloque de aprobación como interfaz para HRN-07. |
