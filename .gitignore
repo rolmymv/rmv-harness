@@ -11,6 +11,6 @@ node_modules/
 *.sqlite
 *.sqlite3
 
-# ES: Scratch local (no versionable). | EN: Local scratch (not versionable).
+# ES: Archivos scratch de trabajo, no parte del harness. | EN: Working scratch files, not part of the harness.
 create-pr.ps1
 rmv-vs-gentle-ai.md

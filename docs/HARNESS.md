@@ -81,8 +81,8 @@ Seguridad shift-left: participa en cada fase. / Security shift-left in every pha
 |------|-------|--------------------------|----------------|
 | Explore | rmv-requirements | rmv-architect, rmv-security | superficie de riesgo |
 | Propose | rmv-orchestrator | rmv-architect, rmv-cloud-architect | — |
-| Spec | rmv-requirements | rmv-qa | seguridad como criterios de aceptación |
-| Design | rmv-architect + rmv-cloud-architect | rmv-security, rmv-devops, rmv-uxui, rmv-figma, rmv-data | threat model (STRIDE) + pipeline + confirmación de stack (greenfield) + validación de wireframe por cliente (apps con UI) + cumplimiento de políticas de plataforma (o waiver ADR) |
+| Spec | rmv-requirements | rmv-qa | seguridad como criterios de aceptación + **gate de Alcance** (doble aprobación Tech Lead + Cliente sobre `scope.md`) |
+| Design | rmv-architect + rmv-cloud-architect | rmv-security, rmv-devops, rmv-uxui, rmv-figma, rmv-data | threat model (STRIDE) + pipeline + confirmación de stack (greenfield) + **gate de Solución** (doble aprobación Tech Lead + Cliente sobre `solution.md`; absorbe la validación de wireframe, apps con UI) + cumplimiento de políticas de plataforma (o waiver ADR) |
 | Tasks | rmv-orchestrator | rmv-testing | tareas de seguridad inyectadas |
 | Apply | rmv-developer | rmv-testing, rmv-documentation, rmv-vcs | secret-scan + SAST pre-commit + registro de hallazgos (sin crítico/alto abierto) |
 | Verify | rmv-qa + rmv-code-review + rmv-security | rmv-testing, rmv-uat | SAST/DAST/SCA · smoke/UAT en vivo · registro de hallazgos cerrado · no push a main |
@@ -149,6 +149,107 @@ Seguridad shift-left: participa en cada fase. / Security shift-left in every pha
 > docs (a non-Claude role that does NOT run MCP) and links them per slice. Pointers (`database_id`,
 > `slices`, `cards`) live in `rmv/{project}/notion-refs`. No `NOTION_TOKEN`/MCP → `notion: skipped`
 > and the cycle continues; no gate blocks on Notion.
+
+## Client Approval Pack — entregables para el cliente / client deliverables
+
+ES: De fases clave del ciclo se DERIVAN documentos que un cliente NO-técnico entiende y firma.
+No duplican los artefactos SDD técnicos: los traducen al idioma del cliente, SIN jerga (STRIDE,
+SAST, DAST, threat model). Fuente de verdad: el `.md` técnico en git; el pack es una proyección
+humana — mismo principio que el espejo Notion. Si el artefacto técnico cambia, el pack se regenera.
+EN: Key phases DERIVE documents a NON-technical client understands and signs. They do not duplicate
+the technical SDD artifacts: they translate them to the client's language, jargon-free. Source of
+truth stays the technical `.md` in git; the pack is a human projection. If the technical artifact
+changes, the pack is regenerated.
+
+| Documento / Document | Se deriva de / Derived from | Se emite tras / Issued after | Plantilla / Template |
+|----------------------|------------------------------|------------------------------|----------------------|
+| `scope.md` — Alcance | `explore.md` + `spec.md` | Spec | `templates/client-pack/scope.template.md` |
+| `solution.md` — Solución y diseño | `design.md` + wireframes | Design | `templates/client-pack/solution.template.md` |
+| `delivery.md` — Acta de entrega | `verify` + criterios de aceptación | Verify | `templates/client-pack/delivery.template.md` |
+
+ES: Genera el contenido `rmv-documentation` (rol llm-pure); lo materializa el orquestador como
+`.md` bajo `{project}/docs/client-pack/{change}/`. Reglas duras del pack:
+EN: `rmv-documentation` (llm-pure role) generates the content; the orchestrator materializes it as
+`.md` under `{project}/docs/client-pack/{change}/`. Pack hard rules:
+
+- ES: **Sin jerga.** La seguridad se comunica como beneficio ("tus datos viajan encriptados"), no
+  como acrónimo. | EN: **No jargon.** Security is communicated as a benefit, not an acronym.
+- ES: **Idioma del cliente** (default español), NO bilingüe — el cliente lee un solo idioma limpio.
+  | EN: **Client's language** (default Spanish), NOT bilingual.
+- ES: **Diagramas agnósticos de proveedor** (DD-6 HRN-08): el diagrama de `solution.md` es Mermaid
+  conceptual (cajas + notas de beneficio), NUNCA iconos ni nombres de servicio AWS/GCP. La topología
+  real con servicios vive en el `design.md` técnico. | EN: **Provider-agnostic diagrams**: the
+  `solution.md` diagram is conceptual Mermaid, never AWS/GCP icons or service names. The real
+  topology lives in the technical `design.md`.
+- ES: **Bloque de aprobación** al pie de cada documento (Tech Lead + Cliente). Es la proyección
+  legible del **gate de doble aprobación** (ver abajo); la fuente de verdad es `approvals.md`.
+  | EN: **Approval block** at the foot of each doc (Tech Lead + Client). It is the readable
+  projection of the **double-approval gate** (see below); the source of truth is `approvals.md`.
+
+## Gate de doble aprobación humana / Human double-approval gate
+
+ES: Requerimiento #3 del producto: cada fase de cliente avanza SOLO tras la aprobación del
+**Tech Lead** (¿técnicamente correcto?) Y del **Cliente** (¿es lo que pedí?). Es un gate de
+primera clase del ciclo SDD: el orquestador PAUSA y no avanza hasta tener ambas firmas en
+`approved`. La firma la pone un HUMANO; el harness NUNCA auto-aprueba.
+EN: Product requirement #3: each client-facing phase advances ONLY after **Tech Lead** (is it
+technically correct?) AND **Client** (is it what I asked for?) approve. A first-class SDD gate:
+the orchestrator PAUSES until both signatures are `approved`. A HUMAN signs; the harness never
+auto-approves.
+
+| Gate | Tras fase / After phase | Documento firmado / Signed doc | Bloquea / Blocks |
+|------|-------------------------|--------------------------------|------------------|
+| **Alcance / Scope** | Spec | `scope.md` | paso a Design / move to Design |
+| **Solución / Solution** | Design | `solution.md` | paso a Tasks / move to Tasks |
+| Acta de entrega / Delivery (NO bloquea) | Verify | `delivery.md` | — (registro de aceptación) |
+
+ES: **Fuente de verdad: `approvals.md`** (`{project}/docs/sdd/{change}/approvals.md`, espejo
+engram `rmv/{project}/{change}/approvals`; plantilla `templates/client-pack/approvals.template.md`).
+El bloque de aprobación dentro de cada documento del pack es su proyección legible. Reglas duras:
+EN: **Source of truth: `approvals.md`** (template `templates/client-pack/approvals.template.md`).
+The approval block inside each pack document is its readable projection. Hard rules:
+
+- ES: El **gate de Solución ABSORBE** la validación de wireframe por cliente que ya existía (el
+  wireframe es parte de `solution.md`); no se duplica. | EN: The **Solution gate ABSORBS** the
+  existing client wireframe validation (the wireframe is part of `solution.md`); not duplicated.
+- ES: **Firma por versión.** Cada firma aprueba una versión específica; si el documento cambia,
+  las firmas se INVALIDAN → `pending`. Nadie aprueba a ciegas. | EN: **Sign per version.** Each
+  signature approves a specific version; if the doc changes, signatures INVALIDATE → `pending`.
+- ES: **`changes-requested`** de cualquiera de los dos DETIENE el avance y devuelve el slice a la
+  fase que produjo el documento. | EN: **`changes-requested`** from either role STOPS progress and
+  returns the slice to the phase that produced the document.
+- ES: **Modo automático/CI:** un gate con firmas pendientes reporta `awaiting-approval` y NO finge
+  un pase (mismo principio que `rmv-uat` con `not-executable`). | EN: **Automatic/CI mode:** a gate
+  with pending signatures reports `awaiting-approval` and never fakes a pass.
+- ES: Lo opera **`rmv-orchestrator`** (ya es aplicador de gates + memory broker); no hay rol nuevo.
+  | EN: Operated by **`rmv-orchestrator`** (already the gate-applier + memory broker); no new role.
+
+### Superficies de firma — dónde hace click cada humano / Signing surfaces
+
+ES: `approvals.md` NO es donde se firma; es el ESPEJO versionado de dos superficies reales. Cada
+rol firma donde YA trabaja; el orquestador lee ambas y escribe `approvals.md`.
+EN: `approvals.md` is NOT where signing happens; it's the versioned MIRROR of two real surfaces.
+Each role signs where they already work; the orchestrator reads both and writes `approvals.md`.
+
+| Rol / Role | Superficie / Surface | El click / The click | Lectura del orquestador / Orchestrator read |
+|------------|----------------------|----------------------|----------------------------------------------|
+| **Tech Lead** | Pull Request de GitHub | Botón **"Approve"** del review | Estado del review (`gh`/API); `changes-requested` → gate `changes-requested` |
+| **Cliente / Client** | Página Notion (espejo ya cableado) | **Dropdown** `pending → approved` | Propiedad de estado vía `mcp__notion__*` |
+
+ES: **Reglas duras de las superficies:** (1) el humano NUNCA edita `approvals.md` a mano —el
+orquestador lo escribe leyendo las superficies; (2) la ausencia de una superficie NUNCA equivale a
+`approved` —sin `gh` la firma del Tech Lead se registra manual con traza; sin Notion la firma del
+Cliente queda `awaiting-approval` y `notion: skipped`, pero el gate NO se aprueba; (3) gate abierto
+solo si ambas superficies = `approved` sobre la versión vigente.
+EN: **Surface hard rules:** (1) the human NEVER hand-edits `approvals.md` —the orchestrator writes
+it from the surfaces; (2) a missing surface NEVER equals `approved` —no `gh` → Tech Lead signs
+manually with trace; no Notion → Client stays `awaiting-approval` and `notion: skipped`, but the
+gate is NOT approved; (3) gate opens only if both surfaces = `approved` on the current version.
+
+> ES: Evolución futura (no en este slice): mini-app de aprobación propia como superficie única para
+> el cliente, parte del harness vendible (#10). Notion cubre el caso hoy.
+> EN: Future (not this slice): a dedicated approval mini-app as the client's single surface, part of
+> the sellable harness (#10). Notion covers it today.
 
 ## Memoria por rebanadas / Sliced memory
 
