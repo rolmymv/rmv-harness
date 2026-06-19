@@ -10,3 +10,7 @@ node_modules/
 *.db
 *.sqlite
 *.sqlite3
+
+# ES: Scratch local (no versionable). | EN: Local scratch (not versionable).
+create-pr.ps1
+rmv-vs-gentle-ai.md

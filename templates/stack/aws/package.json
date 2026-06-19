@@ -1,0 +1,17 @@
+{
+  "name": "stack-aws-template",
+  "version": "0.1.0",
+  "private": true,
+  "bin": { "app": "bin/app.ts" },
+  "scripts": {
+    "synth": "cdk synth",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "aws-cdk": "2.150.0",
+    "aws-cdk-lib": "2.150.0",
+    "constructs": "^10.0.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.5.0"
+  }
+}

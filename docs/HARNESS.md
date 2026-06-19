@@ -195,6 +195,33 @@ mandate: an app that does not warrant a policy may waive it with documented just
 | c | Comunicación API/MCP encriptada (TLS) / Encrypted API/MCP comms | Activa cuando hay API | N/A si no hay API |
 | d | Usuarios/contraseñas/roles/perfiles / Users/passwords/roles/profiles | Activa | App monousuario sin acceso remoto |
 
+## Stack canónico / Canonical stack (HRN-09)
+
+ES: El harness define UN stack por defecto para consistencia entre developers distribuidos (req #4)
+y escalado incremental (req #5). Vive en `templates/stack/`. **Cada proyecto elige UN cloud** (AWS
+default; GCP cuando el cliente lo pide), nunca ambos. El **frontend (React+TS) es común**; solo
+difiere el backend+infra. Es el DEFAULT del gate de stack greenfield: `rmv-architect`/
+`rmv-cloud-architect` lo proponen, el cliente puede pedir otro vía waiver/ADR.
+EN: The harness defines ONE default stack for consistency across distributed developers (req #4) and
+incremental scaling (req #5). It lives in `templates/stack/`. **Each project picks ONE cloud** (AWS
+by default; GCP when the client asks), never both. The **frontend (React+TS) is shared**; only
+backend+infra differ. It is the DEFAULT of the greenfield stack gate.
+
+| Capa / Layer | AWS (default) | GCP (variante / variant) |
+|--------------|---------------|--------------------------|
+| Frontend | Next.js/React + TS | (común / shared) |
+| Cómputo / Compute | Lambda + API Gateway | Cloud Functions 2nd gen |
+| Datos / Data | DynamoDB (TableV2, cifrada) | Firestore (cifrado) |
+| Secretos / Secrets | Secrets Manager | Secret Manager |
+| IaC | AWS CDK (TS) | Terraform (HCL) |
+
+ES: **Patrón de escalado (3 niveles):** N0 serverless escala-a-cero → N1 provisioned concurrency /
+min instances → N2 contenedores (Fargate / Cloud Run). **Plantillas ejemplares por diseño:** secretos
+por referencia (nunca literal), least-privilege, cifrado en reposo. Validación sin gasto cloud:
+`cdk synth` / `terraform validate` (sin `deploy`/`apply`). Ver `templates/stack/README.md` y los ADRs
+por plantilla. / EN: **Scaling pattern (3 levels)** and **exemplary-by-design templates**; cloud-cost-free
+validation via `cdk synth` / `terraform validate`. See `templates/stack/README.md` and per-template ADRs.
+
 ## MCP externos / External MCP integrations
 
 ES: El harness cablea tres MCP externos en `.mcp.json` (claves por nombre de env en `.env.example`,
