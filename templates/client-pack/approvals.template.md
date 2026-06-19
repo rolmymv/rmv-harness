@@ -3,8 +3,11 @@ PLANTILLA — Gate de doble aprobación (HRN-07) · Artefacto de estado de firma
 Fuente de verdad del estado de aprobación de un slice. Se materializa en:
   docs/sdd/{change}/approvals.md  (y espejo engram rmv/{project}/{change}/approvals)
 La opera: rmv-orchestrator (aplicador de gates + memory broker).
-El bloque de aprobación de cada documento del Client Approval Pack es la PROYECCIÓN legible
-de este artefacto — si acá cambia, allá se regenera. NO se firma editando el pack; se firma acá.
+NO se firma editando este archivo a mano. El humano firma en su SUPERFICIE (DD-7):
+  - Tech Lead → botón "Approve" del Pull Request de GitHub.
+  - Cliente   → dropdown de estado en la página Notion del documento.
+El orquestador LEE ambas superficies y ESCRIBE este archivo (espejo versionado, fuente de verdad).
+El bloque de aprobación de cada documento del Client Approval Pack es su proyección legible.
 Reemplazá cada {{placeholder}}. Borrá estos comentarios al generar el documento final.
 -->
 

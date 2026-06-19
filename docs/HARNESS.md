@@ -224,6 +224,33 @@ The approval block inside each pack document is its readable projection. Hard ru
 - ES: Lo opera **`rmv-orchestrator`** (ya es aplicador de gates + memory broker); no hay rol nuevo.
   | EN: Operated by **`rmv-orchestrator`** (already the gate-applier + memory broker); no new role.
 
+### Superficies de firma — dónde hace click cada humano / Signing surfaces
+
+ES: `approvals.md` NO es donde se firma; es el ESPEJO versionado de dos superficies reales. Cada
+rol firma donde YA trabaja; el orquestador lee ambas y escribe `approvals.md`.
+EN: `approvals.md` is NOT where signing happens; it's the versioned MIRROR of two real surfaces.
+Each role signs where they already work; the orchestrator reads both and writes `approvals.md`.
+
+| Rol / Role | Superficie / Surface | El click / The click | Lectura del orquestador / Orchestrator read |
+|------------|----------------------|----------------------|----------------------------------------------|
+| **Tech Lead** | Pull Request de GitHub | Botón **"Approve"** del review | Estado del review (`gh`/API); `changes-requested` → gate `changes-requested` |
+| **Cliente / Client** | Página Notion (espejo ya cableado) | **Dropdown** `pending → approved` | Propiedad de estado vía `mcp__notion__*` |
+
+ES: **Reglas duras de las superficies:** (1) el humano NUNCA edita `approvals.md` a mano —el
+orquestador lo escribe leyendo las superficies; (2) la ausencia de una superficie NUNCA equivale a
+`approved` —sin `gh` la firma del Tech Lead se registra manual con traza; sin Notion la firma del
+Cliente queda `awaiting-approval` y `notion: skipped`, pero el gate NO se aprueba; (3) gate abierto
+solo si ambas superficies = `approved` sobre la versión vigente.
+EN: **Surface hard rules:** (1) the human NEVER hand-edits `approvals.md` —the orchestrator writes
+it from the surfaces; (2) a missing surface NEVER equals `approved` —no `gh` → Tech Lead signs
+manually with trace; no Notion → Client stays `awaiting-approval` and `notion: skipped`, but the
+gate is NOT approved; (3) gate opens only if both surfaces = `approved` on the current version.
+
+> ES: Evolución futura (no en este slice): mini-app de aprobación propia como superficie única para
+> el cliente, parte del harness vendible (#10). Notion cubre el caso hoy.
+> EN: Future (not this slice): a dedicated approval mini-app as the client's single surface, part of
+> the sellable harness (#10). Notion covers it today.
+
 ## Memoria por rebanadas / Sliced memory
 
 Backend: engram, namespaced. El orquestador es el **memory broker**: inyecta a cada agente

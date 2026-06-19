@@ -57,9 +57,9 @@ el gate FALLA y el ciclo no avanza. Esto encaja en el Execution Step 4 del orque
 ### DD-4: Modo manual por defecto (la firma es HUMANA)
 
 La firma la pone un HUMANO, no la IA. El harness NO auto-aprueba. El orquestador, al llegar a un
-gate de aprobación, PAUSA y presenta al humano el documento + el estado, y espera la firma
-explícita (Tech Lead y Cliente). Registrar una firma = editar `approvals.md` con autor, fecha y
-versión del documento aprobado. En modo automático/CI, un gate de aprobación pendiente reporta
+gate de aprobación, PAUSA y espera la firma explícita de ambos roles en sus superficies (ver DD-7).
+El humano NO edita `approvals.md` directamente: ese archivo es el ESPEJO que el orquestador escribe
+leyendo las superficies de firma. En modo automático/CI, un gate de aprobación pendiente reporta
 `awaiting-approval` y NO finge un pase — mismo principio que `rmv-uat` con `not-executable`.
 
 ### DD-5: Trazabilidad e idempotencia
@@ -74,6 +74,35 @@ una versión que el firmante no vio. La versión es el ancla.
 `rmv-orchestrator` (executor, ya es aplicador de gates y memory broker). NO se crea un rol nuevo.
 El orquestador escribe `approvals.md` y sincroniza el bloque de aprobación de los documentos del
 pack. Es coherente con su rol actual; el memory-map ya le da `writes: rmv/{project}/**`.
+
+### DD-7: Dónde firma cada humano — superficies de firma
+
+`approvals.md` NO es donde se firma; es el espejo versionado de dos superficies reales donde el
+humano hace click. Cada rol firma donde YA trabaja:
+
+| Rol | Superficie de firma | Cómo firma (el click) | Cómo lo lee el orquestador |
+|-----|---------------------|------------------------|----------------------------|
+| **Tech Lead** | Pull Request de GitHub | Botón **"Approve"** del review del PR. El review aprobado ES la firma técnica. | Estado del review del PR (vía `gh`/API). `changes-requested` del review → `changes-requested` en el gate. |
+| **Cliente** | Página de Notion (espejo humano ya cableado) | **Dropdown de estado** `pending → approved` en la página del documento. Sin git, sin Markdown. | Propiedad de estado vía `mcp__notion__*`. |
+
+**Flujo de sincronización (orquestador):**
+1. Al abrir un gate, el orquestador asegura el PR (Tech Lead) y la página Notion del documento
+   (Cliente), ambos en `pending`.
+2. El humano hace click en su superficie. NO toca `approvals.md`.
+3. El orquestador lee ambas superficies, escribe el estado resultante en `approvals.md`
+   (fuente de verdad versionada) y refleja el bloque de aprobación del documento del pack.
+4. Gate abierto SOLO si ambas superficies = `approved` sobre la versión vigente (DD-5).
+
+**Degradación (best-effort, como el espejo Notion):**
+- Sin `gh`/PR disponible → la firma del Tech Lead se registra manualmente en `approvals.md` con
+  trazabilidad (fallback documentado), nunca se omite.
+- Sin `NOTION_TOKEN`/MCP → el gate reporta la firma del Cliente como `awaiting-approval`; el
+  orquestador registra `notion: skipped` para la superficie, pero el gate NO se da por aprobado.
+- Regla dura: la ausencia de una superficie NUNCA equivale a un `approved`. Sin firma real, el
+  gate permanece bloqueado.
+
+> Evolución futura (no en este slice): una mini-app de aprobación propia como superficie única
+> para el cliente, parte del harness como producto vendible (#10). Notion cubre el caso hoy.
 
 ## Alcance de este slice
 
