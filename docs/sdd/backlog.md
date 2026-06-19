@@ -121,7 +121,7 @@ SAST, etc.). No duplica los `.md` técnicos: los transforma.
 
 ---
 
-## HRN-07 — Gate de doble aprobación humana (Tech Lead + Cliente) `[BACKLOG]` ★★★
+## HRN-07 — Gate de doble aprobación humana (Tech Lead + Cliente) `[DONE]` ★★★
 
 **Prioridad**: 2 (Fase A) — Requerimiento #3. El corazón del modelo operativo.
 
@@ -180,3 +180,4 @@ Licenciamiento, versionado del propio harness, docs de venta, separación produc
 | 2026-06-18 | HRN-05: ciclo SDD completo — 19/19 tests, todos los gates pasados. Released as v0.5.0. HRN-06 añadido al backlog. |
 | 2026-06-19 | Pivote estratégico: harness → producto de negocio. HRN-06 CONGELADO (sirve a req #9 accidental). Stack canónico = Serverless TS. Backlog reordenado: Fase A (HRN-08 Approval Pack, HRN-07 doble gate, HRN-09 stack), Fase B (HRN-10 onboarding, HRN-11 packaging). HRN-08 iniciado. |
 | 2026-06-19 | HRN-08 DONE (SDD liviano): 3 plantillas en templates/client-pack/ (scope, solution, delivery) + regla de generación en docs/HARNESS.md. DD-6 diagramas agnósticos. Bloque de aprobación como interfaz para HRN-07. |
+| 2026-06-19 | HRN-07 DONE (SDD liviano): gate de doble aprobación. approvals.template.md (fuente de verdad de firmas), regla en docs/HARNESS.md + tabla del ciclo (Spec→gate Alcance, Design→gate Solución que absorbe wireframe). Firma humana por versión, changes-requested, awaiting-approval en CI. HRN-07+08 van en un mismo PR. |
