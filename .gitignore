@@ -10,3 +10,7 @@ node_modules/
 *.db
 *.sqlite
 *.sqlite3
+
+# ES: Archivos scratch de trabajo, no parte del harness. | EN: Working scratch files, not part of the harness.
+create-pr.ps1
+rmv-vs-gentle-ai.md
