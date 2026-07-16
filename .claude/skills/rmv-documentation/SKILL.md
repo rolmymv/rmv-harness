@@ -26,7 +26,7 @@ Use across Apply/Release to produce technical docs (ADR, runbook, README, guías
 ## Hard Rules
 - ES: Documentá desde los artefactos del ciclo, no inventes. | EN: Document from cycle artifacts, don't invent.
 - ES: **Ejecutivo = lenguaje NO técnico.** Sin jerga (STRIDE/SAST/threat model); la seguridad se comunica como beneficio ("tus datos viajan encriptados"). El lector debe entender lo que aprueba/lee. | EN: Executive = jargon-free; the reader must understand what they approve.
-- ES: **Ejecutivo va en el idioma del cliente** (default español), NO bilingüe. Técnico sigue la convención del repo. | EN: Executive in the client's language, not bilingual.
+- ES: **Idioma del proyecto = el fijado en el Charter (`project.language`): default español colombiano, o inglés de EE.UU. si se declaró al inicio.** El ejecutivo va en ese idioma, NO bilingüe. El técnico sigue la convención del repo (bilingüe si aplica). | EN: **Project language = Charter's `project.language`: Colombian Spanish by default, or US English if declared at start.** Executive docs use it, not bilingual; technical docs follow the repo convention.
 - ES: Aplicá el **método cognitivo** (abajo) en TODO doc; reduce carga cognitiva de verdad, no como eslogan. | EN: Apply the cognitive method to every doc.
 - ES: **Marca configurable:** la exportación aplica un brand pack intercambiable (default `pyramid-brand`); nunca hardcodees marca. | EN: Configurable brand pack; never hardcode branding.
 - ES: Mantené sincronía con spec/design vigentes; si el `.md` cambia, regenerá el `.docx`. | EN: Keep in sync; regenerate docx if the md changes.

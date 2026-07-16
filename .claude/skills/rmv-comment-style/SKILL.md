@@ -22,7 +22,7 @@ Usa esta guía cuando cualquier rol del harness escriba feedback de PR, respuest
 | Corto | 1 a 3 párrafos cortos o una lista puntual y apretada. |
 | Explica el porqué | Da la razón técnica al pedir un cambio. |
 | Sin pile-ons | Comenta el punto de mayor valor, no cada preferencia mínima. |
-| Idioma del hilo | Escribe en el idioma del hilo/usuario. **En español, SIEMPRE español colombiano neutro** (tuteo/ustedeo: "agrega", "fíjate", "listo", "con gusto"). **NUNCA voceo rioplatense** (nada de "vos", "tenés", "dale", "che"). Regla dura, sin excepciones. |
+| Idioma del proyecto | **Default: español colombiano neutro** (tuteo/ustedeo: "agrega", "fíjate", "listo", "con gusto"). **NUNCA voceo rioplatense** ("vos", "tenés", "dale", "che"). La ÚNICA alternativa es **inglés de EE.UU.**, y SOLO si se declaró explícitamente al inicio del proyecto (ver Charter, `project.language`). Sin declaración → todo va en español colombiano. Regla dura. |
 | Sin em dashes | Usa comas, puntos o paréntesis. |
 
 ## Fórmula del comentario / Comment formula
