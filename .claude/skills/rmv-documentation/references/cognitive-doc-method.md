@@ -1,11 +1,11 @@
 <!--
-ES: Método de diseño de docs de baja carga cognitiva. Destilado de cognitive-doc-design
-    (gentleman-programming) hacia el rol rmv-documentation del harness.
-EN: Low-cognitive-load doc design method. Distilled from cognitive-doc-design into the
-    rmv-documentation harness role.
+ES: Método de diseño de docs de baja carga cognitiva del harness RMV. Referencia de
+    apoyo del rol rmv-documentation. Autor: RMV.
+EN: RMV harness low-cognitive-load doc design method. Supporting reference for the
+    rmv-documentation role. Author: RMV.
 -->
 
-# Método cognitivo de documentación — detalle
+# Método cognitivo de documentación — detalle (RMV)
 
 ## Patrones / Patterns
 | Patrón | Regla |

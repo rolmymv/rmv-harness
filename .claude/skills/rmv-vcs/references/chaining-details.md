@@ -1,9 +1,8 @@
 <!--
-ES: Detalle de PRs encadenados para rmv-vcs. Destilado del conocimiento genérico
-    de chaining y adaptado a los gates del harness RMV (doble aprobación, sin
-    issue-first ni type:* labels de otros proyectos).
-EN: Chained-PR detail for rmv-vcs. Generic chaining knowledge distilled and
-    adapted to RMV harness gates (double-approval; no foreign issue-first / labels).
+ES: Detalle de PRs encadenados para rmv-vcs (harness RMV). Autor: RMV. Alineado a los
+    gates del harness (doble aprobación Tech Lead + Cliente).
+EN: Chained-PR detail for rmv-vcs (RMV harness). Author: RMV. Aligned to the harness
+    gates (Tech Lead + Client double-approval).
 -->
 
 # PRs encadenados / Chained PRs — detalle

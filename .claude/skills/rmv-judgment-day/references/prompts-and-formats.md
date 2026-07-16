@@ -1,9 +1,9 @@
 <!--
-ES: Prompts y formatos de rmv-judgment-day. Destilado del judgment-day original,
-    adaptado al harness RMV: jueces en LLMs distintos vía router, Project Standards
-    desde el skill-registry, veredicto persistido en {change}/judgment.
-EN: rmv-judgment-day prompts/formats. Distilled from original, adapted to the RMV
-    harness: judges on different LLMs via router; verdict persisted to {change}/judgment.
+ES: Prompts y formatos de rmv-judgment-day (harness RMV). Autor: RMV. Jueces en LLMs
+    distintos vía router, Project Standards desde el skill-registry, veredicto
+    persistido en {change}/judgment.
+EN: rmv-judgment-day prompts/formats (RMV harness). Author: RMV. Judges on different
+    LLMs via router; Project Standards from the skill-registry; verdict to {change}/judgment.
 -->
 
 # Judgment Day — prompts y formatos
