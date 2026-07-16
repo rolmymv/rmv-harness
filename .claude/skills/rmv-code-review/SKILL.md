@@ -3,7 +3,7 @@ name: rmv-code-review
 description: "Trigger: code review, revisión de código, estándares, correctness, calidad pre-merge. Reviews the diff for quality, standards and security pre-merge."
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: RMV
   version: "1.0"
   model_binding: rmv-code-review
   memory_reads: ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/apply-progress"]
@@ -21,6 +21,7 @@ Use to assess correctness, standards adherence, and security smells in the chang
 - ES: Revisá contra la spec y el design, no contra gustos. | EN: Review against spec and design, not taste.
 - ES: Señalá vulnerabilidades; escalá a `rmv-security` si hay duda. | EN: Flag vulnerabilities; escalate to `rmv-security` if unsure.
 - ES: Bug de correctness = bloqueante; estilo = sugerencia. | EN: Correctness bug = blocking; style = suggestion.
+- ES: **Si el cambio es crítico o arquitectónico, escalá a `rmv-judgment-day`** (revisión dual-blind adversarial con dos LLMs distintos) antes de dar pass. | EN: **If the change is critical or architectural, escalate to `rmv-judgment-day`** (dual-blind adversarial review, two different LLMs) before passing.
 
 ## Decision Gates
 | Situación | Acción |
@@ -28,6 +29,7 @@ Use to assess correctness, standards adherence, and security smells in the chang
 | Lógica incorrecta | Bloquear con evidencia |
 | Posible vuln | Derivar a `rmv-security` |
 | Solo estilo | Sugerir, no bloquear |
+| Cambio crítico/arquitectónico | Escalar a `rmv-judgment-day` (dual-blind) |
 
 ## Execution Steps
 1. ES: Leé spec + apply-progress (diff). | EN: Read spec + apply-progress (diff).
