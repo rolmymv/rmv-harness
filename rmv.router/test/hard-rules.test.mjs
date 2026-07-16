@@ -13,7 +13,7 @@ import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { extractRules, buildHardRules } from "../../tools/rmv-extract-musts.mjs";
-import { loadHardRules, hardRulesBlock } from "../hard-rules.mjs";
+import { loadHardRules, hardRulesBlock, hardRulesCandidates } from "../hard-rules.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = resolve(__dirname, "..", "..");
@@ -80,4 +80,27 @@ test("hardRulesBlock devuelve vacío para rol sin reglas o doc nulo (degrada sin
 
 test("loadHardRules devuelve null si el archivo no existe (no rompe rmv_invoke)", () => {
   assert.equal(loadHardRules("/ruta/inexistente/rules.json"), null);
+});
+
+test("hardRulesCandidates prioriza env > cwd del proyecto > junto al router", () => {
+  // ES: cubre el bug del entorno instalado: el router en el global debe encontrar
+  //     las reglas del PROYECTO desde el que corre (cwd), no solo junto a sí mismo.
+  // EN: covers the installed-environment bug: a globally-installed router must find
+  //     the PROJECT's rules via cwd, not only next to itself.
+  const withEnv = hardRulesCandidates({ RMV_HARD_RULES_PATH: "/x/rules.json" }, "/proj");
+  assert.equal(withEnv.length, 3);
+  assert.ok(withEnv[0].endsWith("rules.json"), "env primero");
+  assert.ok(withEnv[1].includes("proj"), "cwd del proyecto segundo");
+
+  const noEnv = hardRulesCandidates({}, "/proj");
+  assert.equal(noEnv.length, 2);
+  assert.ok(noEnv[0].includes("proj"), "sin env: cwd del proyecto primero");
+});
+
+test("loadHardRules usa el PRIMER candidato existente de la cadena", () => {
+  // ES: el JSON real del proyecto existe → la cadena con un inexistente delante lo encuentra.
+  // EN: real project JSON exists → the chain finds it after a missing candidate.
+  const chain = ["/no/existe/rules.json", RULES_JSON];
+  const data = loadHardRules(chain);
+  assert.ok(data?.roles, "debe cargar el JSON real del proyecto");
 });

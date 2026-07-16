@@ -122,19 +122,26 @@ def convert(src, dst, brand, profile):
     doc.styles["Normal"].font.size = Pt(11)
     style_headings(doc, brand)
 
-    # ES: Perfil ejecutivo -> portada con marca a partir del primer H1. EN: Executive -> branded cover from first H1.
+    # ES: Perfil ejecutivo -> portada con marca a partir del primer H1. El subtítulo
+    #     que va a la portada se SALTA del cuerpo (antes salía duplicado).
+    # EN: Executive -> branded cover from first H1. The subtitle used on the cover
+    #     is SKIPPED from the body (it used to appear twice).
     start = 0
     if profile == "executive":
         title, subtitle = "Documento", ""
         for idx, ln in enumerate(lines):
             if ln.startswith("# "):
                 title = ln[2:].strip()
-                # ES: primer párrafo tras el H1 como subtítulo. EN: first paragraph after H1 as subtitle.
+                start = idx + 1
+                # ES: primer párrafo tras el H1 como subtítulo; avanzar start más
+                #     allá de él para no repetirlo en el cuerpo.
+                # EN: first paragraph after H1 as subtitle; advance start past it
+                #     so it is not repeated in the body.
                 for j in range(idx + 1, min(idx + 4, len(lines))):
                     if lines[j].strip() and not lines[j].startswith("#"):
                         subtitle = lines[j].strip()
+                        start = j + 1
                         break
-                start = idx + 1
                 break
         add_cover(doc, brand, title, subtitle)
 
