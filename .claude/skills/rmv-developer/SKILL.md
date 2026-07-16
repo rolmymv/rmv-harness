@@ -3,7 +3,7 @@ name: rmv-developer
 description: "Trigger: implementar código, escribir feature, TDD, aplicar tareas SDD, codificar el slice. Implements code from spec, design and tasks under TDD."
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: RMV
   version: "1.0"
   model_binding: rmv-developer
   memory_reads: ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design", "rmv/{project}/{change}/tasks", "rmv/{project}/{change}/apply-progress"]

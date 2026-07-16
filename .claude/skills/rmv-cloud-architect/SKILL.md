@@ -3,7 +3,7 @@ name: rmv-cloud-architect
 description: "Trigger: arquitectura cloud, AWS, Well-Architected, IaC, Terraform, ECS/EKS/Lambda, costos y resiliencia. Designs AWS cloud architecture and IaC."
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: RMV
   version: "1.0"
   model_binding: rmv-cloud-architect
   memory_reads: ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design"]

@@ -3,7 +3,7 @@ name: rmv-security
 description: "Trigger: seguridad, DevSecOps, threat model, STRIDE, OWASP, SAST DAST SCA, secretos, compliance. Cross-cutting DevSecOps gatekeeper for the harness."
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: RMV
   version: "1.1"
   model_binding: rmv-security
   memory_reads: ["rmv/{project}/charter", "rmv/{project}/{change}/**"]

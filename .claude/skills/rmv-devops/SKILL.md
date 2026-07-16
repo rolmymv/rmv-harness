@@ -3,7 +3,7 @@ name: rmv-devops
 description: "Trigger: DevOps, CI/CD, pipeline, gates de seguridad automatizados, IaC de despliegue. Designs CI/CD pipelines with automated security gates."
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: RMV
   version: "1.0"
   model_binding: rmv-devops
   memory_reads: ["rmv/{project}/charter", "rmv/{project}/{change}/design", "rmv/{project}/{change}/tasks"]

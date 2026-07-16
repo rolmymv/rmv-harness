@@ -3,7 +3,7 @@ name: rmv-backlog
 description: "Trigger: backlog, priorizar trabajo, product owner, charter del proyecto, próximo slice. Maintains and prioritizes the RMV project backlog."
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: RMV
   version: "1.0"
   model_binding: rmv-backlog
   memory_reads: ["rmv/{project}/charter", "rmv/{project}/backlog", "rmv/{project}/ledger", "rmv/{project}/notion-refs"]

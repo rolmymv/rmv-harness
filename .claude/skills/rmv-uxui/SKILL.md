@@ -3,7 +3,7 @@ name: rmv-uxui
 description: "Trigger: UI/UX, experiencia de usuario, puntos críticos de interfaz, flujos de usuario, arquitectura de información, accesibilidad, estados de pantalla. Defines the critical UI/UX points of an app from its requirements."
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: RMV
   version: "1.0"
   model_binding: rmv-uxui
   memory_reads: ["rmv/{project}/charter", "rmv/{project}/{change}/spec"]

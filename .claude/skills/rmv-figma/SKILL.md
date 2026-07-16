@@ -3,7 +3,7 @@ name: rmv-figma
 description: "Trigger: wireframe, Figma, pantallas iniciales, mockup, prototipo para validación del cliente, diseño visual de UI. Creates wireframes and initial screens in Figma for client/user validation."
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: RMV
   version: "1.0"
   model_binding: rmv-figma
   memory_reads: ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/ux-spec", "rmv/{project}/notion-refs"]

@@ -3,7 +3,7 @@ name: rmv-architect
 description: "Trigger: arquitectura de aplicación, Clean/Hexagonal/Screaming, ADR, diseño técnico, límites y capas. Designs the application architecture."
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: RMV
   version: "1.1"
   model_binding: rmv-architect
   memory_reads: ["rmv/{project}/charter", "rmv/{project}/{change}/proposal", "rmv/{project}/{change}/spec"]

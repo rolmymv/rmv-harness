@@ -3,7 +3,7 @@ name: rmv-data
 description: "Trigger: diseño de datos, análisis de datos, reportes, dashboards, KPIs, métricas, modelo analítico, qué reportes tendrá la app. Defines the reports an app will have from the data it generates."
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: RMV
   version: "1.0"
   model_binding: rmv-data
   memory_reads: ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design"]

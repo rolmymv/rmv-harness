@@ -3,7 +3,7 @@ name: rmv-release
 description: "Trigger: release, versionado, changelog, archivar cambio, sign-off de compliance, supply-chain. Closes the SDD cycle with release and compliance sign-off."
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: RMV
   version: "1.0"
   model_binding: rmv-release
   memory_reads: ["rmv/{project}/charter", "rmv/{project}/{change}/verify-report", "rmv/{project}/{change}/**"]

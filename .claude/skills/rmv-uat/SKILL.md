@@ -3,7 +3,7 @@ name: rmv-uat
 description: "Trigger: prueba de usuario en vivo, UAT, smoke test, levantar la app, flujo end-to-end real, aceptación con la app corriendo. Runs a live user-acceptance smoke test by launching the real app."
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: RMV
   version: "1.0"
   model_binding: rmv-uat
   memory_reads: ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design", "rmv/{project}/{change}/apply-progress"]

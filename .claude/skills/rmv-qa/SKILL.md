@@ -3,7 +3,7 @@ name: rmv-qa
 description: "Trigger: QA, control de calidad, criterios de aceptación, regresión, UAT, validar spec vs implementación. Validates the change against acceptance criteria."
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: RMV
   version: "1.0"
   model_binding: rmv-qa
   memory_reads: ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/tasks", "rmv/{project}/{change}/apply-progress"]
