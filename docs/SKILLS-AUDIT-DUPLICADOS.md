@@ -41,7 +41,7 @@ EN: Overlap audit across the RMV harness global skills. Report only, no deletion
 |---|---|---|
 | `rmv-documentation` **vs.** `cognitive-doc-design` | Generar/mejorar docs técnicos | `rmv-documentation` es el rol del harness (ADR, runbook, README por fase). `cognitive-doc-design` da principios de diseño de docs de baja carga cognitiva. |
 
-- **Recomendación:** NO son duplicados: uno es el ROL (qué doc producir y cuándo), el otro es MÉTODO (cómo escribirlo bien). Idealmente `rmv-documentation` debería **referenciar** a `cognitive-doc-design` como guía de estilo. Complementarias.
+- **✅ RESUELTO (2026-07-16).** Se **destiló el método cognitivo** de `cognitive-doc-design` dentro de `rmv-documentation` v2.0 (patrones + `references/cognitive-doc-method.md`). Además se enriqueció el rol más allá del solape original: (1) distingue **doc TÉCNICO** (`.md`, docx a pedido) vs **EJECUTIVO** (Client Pack, siempre `.docx`, lenguaje no-técnico en idioma del cliente); (2) `tools/md_to_docx.py` pasó a **brand-aware y configurable** (`--brand` pack intercambiable, `--profile technical|executive`, inserta logo, lee brand-tokens; retrocompatible) — marca hardcoded eliminada; (3) `pyramid-brand` versionada en el proyecto como brand pack por defecto (NO destilada, para poder cambiar de marca). Verificado con export ejecutivo desde plantilla real del Client Pack (logo embebido) + fallback robusto. `cognitive-doc-design` se retira del global al final de la depuración.
 
 ### 🟡 Medio — creación / registro de skills
 
