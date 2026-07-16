@@ -49,7 +49,7 @@ EN: Overlap audit across the RMV harness global skills. Report only, no deletion
 |---|---|---|
 | `rmv-testing` **vs.** `go-testing` | Estrategia/cobertura de pruebas | `rmv-testing` es el ROL del harness (plan de pruebas, unit/integration/e2e, hacer cumplir TDD). `go-testing` es un MÉTODO específico de Go (teatest de Bubbletea, golden files, patrones de `go test`). |
 
-- **⏳ PENDIENTE de absorción.** No son duplicados: uno es el rol transversal (cualquier lenguaje), el otro es técnica puntual de Go. Plan: destilar los patrones de `go-testing` como conocimiento de referencia dentro de `rmv-testing` (ej. `references/rmv-go-testing.md`), aplicable cuando el stack es Go. `go-testing` se retira del global al final.
+- **✅ RESUELTO (2026-07-16).** Se separaron dos capas de `go-testing`: (1) los **principios universales** de diseño de tests (parametrizar casos, probar comportamiento, aislar entorno, unit vs integration, snapshots deterministas, mock en bordes) se destilaron en `rmv-testing` v2.0 como método **agnóstico de stack**; (2) la **sintaxis específica por lenguaje NO se pre-escribe** (evita crear un archivo por stack: Go/Python/ABAP/React…). En su lugar, `rmv-testing` resuelve la sintaxis por una **jerarquía escalonada**: 1º imitar los tests existentes del proyecto, 2º conocimiento del modelo, 3º Context7 MCP solo para stacks nicho/versiones puntuales (tope free 1.000 llamadas/mes → acelerador, no fuente por defecto), 4º doc oficial vía WebFetch (sin límite). `go-testing` se retira del global al final SIN dejar receta Go pre-escrita.
 
 ### 🟢 Bajo — comentarios de colaboración
 
@@ -99,7 +99,7 @@ EN: Overlap audit across the RMV harness global skills. Report only, no deletion
 | `judgment-day` | `rmv-judgment-day` (nueva) | ✅ RESUELTO |
 | `cognitive-doc-design` | `rmv-documentation` v2.0 | ✅ RESUELTO |
 | `branch-pr` + `chained-pr` + `work-unit-commits` | `rmv-vcs` v2.0 | ✅ RESUELTO (borradas del global) |
-| `go-testing` | `rmv-testing` | ⏳ PENDIENTE |
+| `go-testing` | `rmv-testing` v2.0 | ✅ RESUELTO |
 | `comment-writer` | `rmv-code-review` / `rmv-vcs` | ⏳ PENDIENTE |
 | `issue-creation` | `rmv-backlog` / `rmv-requirements` | ⏳ PENDIENTE |
 | `skill-creator` + `skill-registry` | (infraestructura) | 🔒 decidir al final |
