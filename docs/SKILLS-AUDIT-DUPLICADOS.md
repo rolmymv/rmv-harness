@@ -106,15 +106,33 @@ EN: Overlap audit across the RMV harness global skills. Report only, no deletion
 | `issue-creation` | `rmv-requirements` v2.0 (estructura) | ✅ RESUELTO |
 | `skill-creator` | oficial de Anthropic (adoptada) | ✅ RESUELTO |
 | `skill-registry` | `rmv-skill-registry` (nueva, propia) | ✅ RESUELTO |
-| `pyramid-innovation` (rota, sin SKILL.md) | — | ⏳ revivir o archivar |
+| `pyramid-innovation` (rota, sin SKILL.md) | — | 🔒 INTOCABLE (otro proyecto la usa; decisión externa a esta depuración) |
 
 ## 5. Otros hallazgos aplicados
 
 | Estado | Acción | Sobre |
 |---|---|---|
 | ✅ RESUELTO | `execution_mode` implementado end-to-end (config + router + tests) | Config |
-| ⏳ PENDIENTE | Revivir o archivar `pyramid-innovation` (sin SKILL.md) | Innovación |
-| 🔒 AL FINAL | Retirar del global las externas ya absorbidas | Global RMV-only |
+| 🔒 INTOCABLE | `pyramid-innovation` la usa otro proyecto — no se toca | Innovación |
+| ✅ RESUELTO | Retiro final del global completado (ver §6) | Global RMV-only |
+
+## 6. ✅ RETIRO FINAL COMPLETADO (2026-07-16) — objetivo cumplido
+
+Tras el merge del PR #8 y la sincronización proyecto→global, se retiraron del global las
+externas ya absorbidas: `cognitive-doc-design`, `judgment-day`, `comment-writer`,
+`issue-creation`, `go-testing`, `skill-registry`, y la infraestructura huérfana `_shared/`
+(su `skill-resolver` ya vive en `rmv-skill-registry/references/rmv-skill-resolver.md`; el
+resto era de la era `sdd-*` legacy que este harness descarta). Previamente se habían
+retirado `branch-pr`, `chained-pr`, `work-unit-commits` y `skill-creator` (reemplazada por
+la oficial de Anthropic, plugin `skill-creator@claude-plugins-official`).
+
+**Estado final del global `~/.claude/skills/` (26 carpetas, cero Gentleman):**
+- 23 skills `rmv-*` del harness (inglés, hard rules parseables, author RMV).
+- 3 RMV no-harness: `get-ideas`, `pyramid-brand` (brand pack intercambiable), `redisenador-procesos-ia`.
+- `pyramid-innovation` (intocable — otro proyecto).
+
+> Verificado: pre-check de que cada externa tenía su destino `rmv-*` vivo ANTES de borrar;
+> post-check de cero `author: gentleman-programming` restante en el global.
 
 > **Nota de traza.** Las resoluciones se desarrollan en el PROYECTO (rama + PR), se prueban, y
 > se instalan al global vía `install.ps1`. Ver detalle por sección arriba.
