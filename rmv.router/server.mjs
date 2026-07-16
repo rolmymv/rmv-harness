@@ -17,6 +17,12 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { loadModelsConfig, resolveBinding, listBindings } from "./config.mjs";
 import { dispatch } from "./adapters/index.mjs";
+// ES: Hard rules por rol (extraídas por código de cada SKILL.md); el router las
+//     inyecta SIEMPRE en rmv_invoke — la garantía vive en código, no en memoria
+//     del orquestador. Módulo puro, ver hard-rules.mjs.
+// EN: Per-role hard rules (code-extracted from each SKILL.md); the router ALWAYS
+//     injects them on rmv_invoke — the guarantee lives in code. Pure module.
+import { loadHardRules, hardRulesBlock } from "./hard-rules.mjs";
 
 const server = new McpServer({ name: "rmv-model-router", version: "0.1.0" });
 
@@ -48,9 +54,15 @@ server.tool(
           isError: true,
         };
       }
+      // ES: Inyección AUTOMÁTICA de hard rules del rol (extraídas por código de su
+      //     SKILL.md). Se antepone a todo: el modelo chico las ve primero.
+      // EN: AUTOMATIC injection of the role's hard rules (code-extracted from its
+      //     SKILL.md). Prepended to everything: small models see them first.
+      const rulesBlock = hardRulesBlock(role, loadHardRules());
       // ES: El contexto (Charter + slice) se antepone al prompt del usuario.
       // EN: Context (Charter + slice) is prepended to the user prompt.
-      const fullPrompt = context ? `# CONTEXT\n${context}\n\n# TASK\n${prompt}` : prompt;
+      const body = context ? `# CONTEXT\n${context}\n\n# TASK\n${prompt}` : `# TASK\n${prompt}`;
+      const fullPrompt = `${rulesBlock}${body}`;
       const { text } = await dispatch(binding, { system, prompt: fullPrompt });
       return { content: [{ type: "text", text }] };
     } catch (err) {

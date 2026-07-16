@@ -53,10 +53,25 @@ EN: These rules apply when creating/editing harness skills, regardless of which 
    / Every harness skill folder and reference file starts with `rmv-`; except `pyramid-brand`.
 3. **Tamaño:** cuerpo de `SKILL.md` conciso — objetivo 180–450 tokens, máximo duro 1000.
    Lo voluminoso va a `references/`. / SKILL.md body ≤1000 tokens; bulk goes to references/.
-4. **Idioma:** honra `project.language` del Charter (español colombiano por defecto, sin voceo
-   rioplatense; inglés de EE.UU. solo si se declaró al inicio). / Honor Charter `project.language`.
-5. **Sin origen externo:** los destilados nacen RMV; no dejar menciones a la skill de origen.
+4. **Idioma de las skills = INGLÉS.** Las `SKILL.md` y sus `references/` se escriben SOLO en
+   inglés (son instrucciones para el LLM; el inglés maximiza instruction-following y ahorra ~50%
+   de tokens vs. bilingüe). Excepción: contenido que ES data en español (ej. ejemplos de
+   `rmv-comment-style`, valores de `project.language`) se conserva en su idioma. / Skills are
+   English-only; Spanish only where it is functional data, not instruction.
+5. **Idioma de humanos ≠ idioma de skills.** La INTERACCIÓN con el harness y los DOCUMENTOS
+   exportados siguen `project.language` del Charter (español colombiano por defecto, sin voceo
+   rioplatense; inglés-US solo si se declaró al inicio). Los COMENTARIOS de código son bilingües
+   (convención de código). / Human interaction + exported docs follow Charter language; code
+   comments stay bilingual; skills stay English.
+6. **Sin origen externo:** los destilados nacen RMV; no dejar menciones a la skill de origen.
    / Distilled content is RMV-authored; no mentions of the source skill.
+7. **Reglas duras parseables (formato MUST).** Toda regla dura de una skill se escribe con
+   prefijo extraíble por código, regla AL FRENTE y WHY de una frase:
+   `- **MUST:** <regla> — <porqué en una frase>.` (también `**NEVER:**`, `**ALWAYS:**`).
+   El extractor (`tools/rmv-extract-musts.mjs`) las recoge TEXTUALES para las compact rules del
+   registry; los modelos chicos se anclan a la regla, los grandes aprovechan el why. NUNCA
+   parafrasear un MUST al destilar. / Hard rules use a parseable `**MUST:**/**NEVER:**/**ALWAYS:**`
+   prefix (rule first, one-sentence why); the extractor collects them verbatim — never paraphrase.
 
 ## Arranque / Bootstrap
 

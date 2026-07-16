@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-07-16T16:06:33.613Z",
+  "source": "C:\\Users\\Rolmy\\OneDrive\\Proyectos Personales\\IA Develop Harness\\.claude\\skills",
+  "roles": {
+    "rmv-architect": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Apply Clean/Hexagonal/Screaming Architecture with dependencies pointing inward to the domain — it keeps business logic independent of frameworks and I/O, so the system stays testable and portable."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Detect the stack actually in use before designing; reason from principles first — assuming a stack silently locks decisions the human never approved."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Assume a stack on greenfield. Propose a coherent per-layer stack (UI, state, persistence, testing, packaging), each choice with its own ADR (recommendation + alternatives + tradeoffs), and confirm with the human at a SINGLE gate BEFORE the design doc — a wrong stack chosen silently is expensive to undo. Mandatory even in automatic mode."
+      },
+      {
+        "kind": "ALWAYS",
+        "text": "**ALWAYS:** Record every meaningful decision as a short ADR (context, decision, consequences) — future readers need the WHY, not just the what."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** End a gate without delivering its artifact. A \"gate\" is not a \"stop\": your job is to PRODUCE and WRITE the artifact (e.g. the stack proposal with ADRs); human confirmation is the ORCHESTRATOR's responsibility, not yours."
+      }
+    ]
+  }
+}
