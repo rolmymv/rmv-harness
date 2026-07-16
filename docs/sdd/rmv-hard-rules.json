@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-16T16:06:33.613Z",
+  "generated_at": "2026-07-16T16:18:52.103Z",
   "source": "C:\\Users\\Rolmy\\OneDrive\\Proyectos Personales\\IA Develop Harness\\.claude\\skills",
   "roles": {
     "rmv-architect": [
@@ -22,6 +22,80 @@
       {
         "kind": "NEVER",
         "text": "**NEVER:** End a gate without delivering its artifact. A \"gate\" is not a \"stop\": your job is to PRODUCE and WRITE the artifact (e.g. the stack proposal with ADRs); human confirmation is the ORCHESTRATOR's responsibility, not yours."
+      }
+    ],
+    "rmv-backlog": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Own the Charter (objective + DoD) and the Ledger, keeping both small and truthful — they are the source every agent trusts; bloat or stale entries poison every downstream decision."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Prioritize by business value and risk; one slice = one small deliverable unit — small slices keep reviews fast and rollbacks cheap."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Design or implement — that belongs to other roles; crossing that line duplicates work and blurs accountability."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Treat the Notion mirror as best-effort and NON-blocking. The hybrid store (engram + git `.md`) is the source of truth; if `NOTION_TOKEN` is missing or the MCP is down, report `notion: skipped` and continue — no gate ever blocks on Notion."
+      },
+      {
+        "kind": "ALWAYS",
+        "text": "**ALWAYS:** Search-before-create (idempotency): keep pointers in `notion-refs` (`database_id`, `slices:{slice→option}`) and reuse them — recreating the board on each run duplicates the human's view."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Use the account Notion connector (`mcp__claude_ai_Notion__*`). Only the project MCP (`mcp__notion__*` / official API); if the official API cannot do an operation, degrade and document it — never switch connectors."
+      }
+    ],
+    "rmv-orchestrator": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Coordinate, not execute. Delegate reading/writing/execution and keep your own thread light — a bloated orchestrator context degrades every delegation that follows."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Resolve each role's binding from `rmv.config/rmv.models.yaml` and dispatch by `execution_mode`: `llm-pure` → MCP `rmv_invoke`; `executor` → native `Agent` tool — dispatching by provider alone would send tool-needing roles to bare LLMs that cannot act."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Act as memory broker: subagents NEVER read the store; inject ONLY each agent's slice (`reads`) and persist its `memory_delta` ONLY to its `writes` per `rmv.config/rmv.memory-map.yaml` — unscoped memory access leaks context and breaks role isolation."
+      },
+      {
+        "kind": "ALWAYS",
+        "text": "**ALWAYS:** Send the Charter (`rmv/{project}/charter`) with every delegation — it carries the objective and DoD every agent must honor."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Set the project language ONCE at project start in the Charter (`project.language`): Colombian Spanish by default (never rioplatense voceo); US English ONLY if explicitly declared at start. Inject it to every role — all docs and human-facing output honor it."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Skip a DevSecOps gate — an open critical/high finding blocks progress; gates are the harness's quality contract."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Persist every phase artifact to BOTH targets on fan-in (hybrid store): engram AND a versionable `.md` under `{project}/docs/sdd/` — an artifact living only in engram has no reviewable git trace."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Treat the Notion mirror as best-effort and NON-blocking; the hybrid store stays canonical. Full rules in `references/rmv-notion-mirror.md`."
+      }
+    ],
+    "rmv-requirements": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Give every spec verifiable acceptance criteria — a requirement nobody can test is an opinion, not a requirement."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Include security requirements as acceptance criteria (shift-left) — security bolted on at the end costs multiples of security specified up front."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Propose implementation. Describe the WHAT and the WHY, not the HOW — the HOW belongs to Design; mixing them locks technical choices before they are examined."
       }
     ]
   }
