@@ -1,10 +1,10 @@
 ---
 name: rmv-judgment-day
-description: "Trigger: judgment day, dual review, revisión adversarial, juzgar, escrutinio crítico, escalar code review. Dual-blind adversarial review with two DIFFERENT LLMs as judges; escalation step from rmv-code-review for critical/architectural changes."
+description: "Dual-blind adversarial review with two DIFFERENT LLMs as judges; escalation step from rmv-code-review. Use whenever the task involves judgment day, dual review, adversarial review, deep scrutiny of a critical change, or escalating a code review — even if the user just says 'juzgar' or 'que lo juzguen'."
 license: Apache-2.0
 metadata:
   author: RMV
-  version: "1.0"
+  version: "2.0"
   model_binding: rmv-judgment-day
   memory_reads: ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design", "rmv/{project}/{change}/apply-progress", "rmv/{project}/{change}/review"]
   memory_writes: ["rmv/{project}/{change}/judgment"]
@@ -13,54 +13,51 @@ metadata:
 # RMV Judgment Day — Dual-Blind Adversarial Review
 
 ## Activation Contract
-<!-- ES: Escalón de Verify para cambios críticos/arquitectónicos, o invocación explícita. -->
-<!-- EN: Verify escalation for critical/architectural changes, or explicit invocation. -->
-Activá cuando `rmv-code-review` escala (cambio crítico o arquitectónico) o cuando se pide explícitamente "juzgar / dual review". Target: archivos, feature, PR o slice de arquitectura. EXECUTED BY CLAUDE (lanza jueces + fix agent con herramientas).
+Use when `rmv-code-review` escalates (critical or architectural change) or on explicit request ("judgment day", "dual review", "juzgar"). Target: files, feature, PR, or architecture slice. Claude-executed (launches judges + a fix agent with real tools).
 
-## Por qué dos jueces ciegos / Why two blind judges
-- ES: **Anti-anclaje:** los jueces NO ven el veredicto del otro → segunda opinión real, no un eco.
-- ES: **Anti juez-y-parte:** el orquestador NO revisa el código él mismo; solo sintetiza.
-- ES: **Independencia de sesgo:** Juez A y Juez B corren en **LLMs DISTINTOS** (`judges.judge_a` / `judge_b` en `rmv.models.yaml`) → no solo no se ven, además piensan distinto. Un error que un modelo normaliza, el otro lo caza.
-- EN: no anchoring, not judge-and-party, and different training biases via two different models.
+## Why two blind judges
+- **Anti-anchoring:** judges never see each other's verdict — a second opinion that saw the first is an echo, not an opinion.
+- **Not judge-and-party:** the orchestrating agent never reviews the code itself; it only synthesizes — reviewing your own delegation biases the verdict.
+- **Bias independence:** Judge A and Judge B run on **DIFFERENT LLMs** (`judges.judge_a`/`judge_b` in `rmv.models.yaml`) — two instances of the same model share the same training blind spots; different models catch what the other normalizes.
 
 ## Hard Rules
-- ES: Lanzá **dos jueces ciegos en paralelo** con target y criterios IDÉNTICOS; nunca revises el código vos mismo. | EN: Two blind judges, identical target/criteria; never review yourself.
-- ES: Juez A vía `rmv_invoke(judge_a)`, Juez B vía `rmv_invoke(judge_b)` — **modelos distintos**. | EN: Judge A/B via router on different models.
-- ES: Esperá a AMBOS antes de sintetizar; nunca aceptes un veredicto parcial. | EN: Wait for both; never a partial verdict.
-- ES: `WARNING` es **real** solo si el uso normal lo dispara; si es rebuscado/imposible → `WARNING (theoretical)` = INFO. | EN: real WARNING only if normal use triggers it.
-- ES: Preguntá antes de arreglar los issues confirmados de la Ronda 1. | EN: Ask before Round 1 fixes.
-- ES: Tras cualquier fix, **re-juzgá** con ambos jueces en paralelo antes de cerrar. | EN: Re-judge after any fix.
-- ES: Estados terminales SOLO: `JUDGMENT: APPROVED` o `JUDGMENT: ESCALATED`. | EN: Terminal states only.
-- ES: Tras 2 iteraciones de fix con issues restantes, preguntá al usuario si seguir. | EN: After 2 fix rounds, ask.
+- **MUST:** Launch two blind judges in parallel with IDENTICAL target and criteria; never review the code yourself — the method's power comes from independent agreement.
+- **MUST:** Dispatch Judge A via `rmv_invoke(judge_a)` and Judge B via `rmv_invoke(judge_b)` on different models — same-model judges only fake independence.
+- **MUST:** Wait for BOTH judges before synthesizing; never accept a partial verdict — one judge alone is exactly the single-reviewer problem this skill exists to solve.
+- **MUST:** Classify a WARNING as real only if normal intended use can trigger it; contrived/impossible paths downgrade to `WARNING (theoretical)` = INFO — theoretical alarms drown the real ones.
+- **ALWAYS:** Ask before applying Round 1 confirmed fixes — the human owns the decision to modify code.
+- **ALWAYS:** Re-judge with both judges in parallel after any fix, before closing — an unverified fix can introduce the next defect.
+- **NEVER:** End in a state other than `JUDGMENT: APPROVED` or `JUDGMENT: ESCALATED` — an open judgment is a review that never happened.
+- **ALWAYS:** After 2 fix iterations with remaining issues, ask the user whether to continue — endless loops burn budget without converging.
 
-## Síntesis de veredictos / Verdict synthesis
-| Jueces / Judges | Significado / Meaning | Acción / Action |
-|---|---|---|
-| Ambos marcan el mismo CRITICAL/real WARNING | **Confirmado** (señal real) | Arreglar (con OK) |
-| Solo uno lo marca | **Sospechoso** (ruido posible) | Reportar, NO auto-arreglar |
-| Se contradicen | Ambiguo | **Escalar a decisión humana** |
-| Ronda 2+ solo teóricos/sugerencias | INFO | Reportar, no re-juzgar |
+## Verdict synthesis
+| Judges | Meaning | Action |
+|--------|---------|--------|
+| Both flag the same CRITICAL/real WARNING | **Confirmed** (real signal) | Fix (with approval) |
+| Only one flags it | **Suspect** (possible noise) | Report; do NOT auto-fix |
+| They contradict | Ambiguous | **Escalate to human decision** |
+| Round 2+ has only theoretical/suggestions | INFO | Report; do not re-judge |
 
 ## Decision Gates
-| Condición | Acción |
-|---|---|
-| Target poco claro | Pedir alcance; NO lanzar jueces |
-| `judge_b` (no-Claude) no disponible | Degradar a mismo modelo con aviso `judges: single-model` (NO fingir independencia) |
-| Ambos: CRITICAL/real WARNING confirmado | Confirmado → preguntar/arreglar según ronda |
-| Aprobado | Cero CRITICAL y cero real WARNING confirmados |
+| Condition | Action |
+|-----------|--------|
+| Target unclear | Ask for scope; do NOT launch judges |
+| `judge_b` (non-Claude) unavailable | Degrade to single-model WITH a `judges: single-model` flag — never fake independence |
+| Both confirm CRITICAL/real WARNING | Confirmed → ask/fix per round rules |
+| Approved | Zero confirmed CRITICALs and zero confirmed real WARNINGs |
 
 ## Execution Steps
-1. Confirmá target + criterios; leé `spec`/`design`/`apply-progress`/`review`.
-2. Lanzá Juez A y Juez B **en paralelo**, en modelos distintos, con el prompt de `references/`.
-3. Sintetizá en buckets: confirmado / sospechoso / contradicción / INFO.
-4. Preguntá antes de Ronda 1; delegá un fix agent SOLO para confirmados aprobados.
-5. Re-juzgá en paralelo tras el fix; repetí hasta APPROVED, ESCALATED o stop del usuario.
-6. Escribí el veredicto en `{change}/judgment`; devolvé el Output Contract.
+1. Confirm target + criteria; read `spec`/`design`/`apply-progress`/`review`.
+2. Launch Judge A and Judge B in parallel, on different models, with the prompt from `references/`.
+3. Synthesize into buckets: confirmed / suspect / contradiction / INFO.
+4. Ask before Round 1; delegate a fix agent ONLY for approved confirmed items.
+5. Re-judge in parallel after the fix; repeat until APPROVED, ESCALATED, or user stop.
+6. Write the verdict to `{change}/judgment`; return the Output Contract.
 
 ## Output Contract
-`status (APPROVED|ESCALATED), summary, artifacts (judgment: tabla de veredictos, rondas, fixes), risks, next, memory_delta`.
+`status (APPROVED|ESCALATED), summary, artifacts (judgment: verdict table, rounds, fixes), risks, next, memory_delta`.
 
 ## References
-- [references/rmv-prompts-and-formats.md](references/rmv-prompts-and-formats.md) — prompts de juez/fix, rúbrica de warnings, tabla de veredictos.
-- `rmv.config/rmv.models.yaml` — binding + `judges.judge_a/judge_b` (modelos distintos).
-- `docs/HARNESS.md` — fase Verify y su gate.
+- [references/rmv-prompts-and-formats.md](references/rmv-prompts-and-formats.md) — judge/fix prompts, warning rubric, verdict tables.
+- `rmv.config/rmv.models.yaml` — binding + `judges.judge_a/judge_b` (different models).
+- `docs/HARNESS.md` — Verify phase and its gate.

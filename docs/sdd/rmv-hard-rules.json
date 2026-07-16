@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-16T16:21:53.768Z",
+  "generated_at": "2026-07-16T16:24:52.486Z",
   "source": "C:\\Users\\Rolmy\\OneDrive\\Proyectos Personales\\IA Develop Harness\\.claude\\skills",
   "roles": {
     "rmv-architect": [
@@ -68,6 +68,24 @@
         "text": "**ALWAYS:** Justify the compute choice (ECS/EKS/Lambda) by workload shape and cost — compute picked by habit is the most common cloud overspend."
       }
     ],
+    "rmv-code-review": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Review against the spec and design, not personal taste — taste-based review generates friction without improving the product; the spec is the shared contract."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Flag vulnerabilities and escalate to `rmv-security` when unsure — a reviewer guessing on security lets real holes through."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Treat correctness bugs as blocking and style as suggestion — blocking on style trains developers to ignore blocks; letting bugs pass defeats the review."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Escalate to `rmv-judgment-day` (dual-blind adversarial review, two different LLMs) before passing critical or architectural changes — a single reviewer's blind spots are exactly what dual-blind exists to catch."
+      }
+    ],
     "rmv-data": [
       {
         "kind": "MUST",
@@ -88,6 +106,24 @@
       {
         "kind": "ALWAYS",
         "text": "**ALWAYS:** Distinguish operational (real-time) from analytical (historical/aggregated) reports — they have different freshness, cost, and query patterns; mixing them degrades both."
+      }
+    ],
+    "rmv-developer": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Follow TDD: test first (red) → implementation (green) → refactor — code written before its test tends to get tests written to pass it, not to catch it."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Respect the design's architecture; do not cross layers — a shortcut across boundaries today is tomorrow's untestable coupling."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Use the project's detected stack (stack-agnostic role) — introducing tools the project doesn't use fragments the codebase."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Hardcode secrets; commits belong to `rmv-vcs` — a secret in code is leaked the moment it's pushed, and unauthorized commits bypass the pre-commit security gate."
       }
     ],
     "rmv-figma": [
@@ -114,6 +150,40 @@
       {
         "kind": "NEVER",
         "text": "**NEVER:** Use the account Notion connector (`mcp__claude_ai_Notion__*`) for the mirror; only the project MCP (`mcp__notion__*`)."
+      }
+    ],
+    "rmv-judgment-day": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Launch two blind judges in parallel with IDENTICAL target and criteria; never review the code yourself — the method's power comes from independent agreement."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Dispatch Judge A via `rmv_invoke(judge_a)` and Judge B via `rmv_invoke(judge_b)` on different models — same-model judges only fake independence."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Wait for BOTH judges before synthesizing; never accept a partial verdict — one judge alone is exactly the single-reviewer problem this skill exists to solve."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Classify a WARNING as real only if normal intended use can trigger it; contrived/impossible paths downgrade to `WARNING (theoretical)` = INFO — theoretical alarms drown the real ones."
+      },
+      {
+        "kind": "ALWAYS",
+        "text": "**ALWAYS:** Ask before applying Round 1 confirmed fixes — the human owns the decision to modify code."
+      },
+      {
+        "kind": "ALWAYS",
+        "text": "**ALWAYS:** Re-judge with both judges in parallel after any fix, before closing — an unverified fix can introduce the next defect."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** End in a state other than `JUDGMENT: APPROVED` or `JUDGMENT: ESCALATED` — an open judgment is a review that never happened."
+      },
+      {
+        "kind": "ALWAYS",
+        "text": "**ALWAYS:** After 2 fix iterations with remaining issues, ask the user whether to continue — endless loops burn budget without converging."
       }
     ],
     "rmv-orchestrator": [
@@ -150,6 +220,20 @@
         "text": "**MUST:** Treat the Notion mirror as best-effort and NON-blocking; the hybrid store stays canonical. Full rules in `references/rmv-notion-mirror.md`."
       }
     ],
+    "rmv-qa": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Validate against the spec, not assumptions — QA that validates what the developer meant instead of what was specified rubber-stamps drift."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Treat an unmet criterion as a blocking defect — a criterion was a promise to the client; shipping without it breaks the contract silently."
+      },
+      {
+        "kind": "ALWAYS",
+        "text": "**ALWAYS:** Check regression in existing functionality — new code that breaks old behavior is a net loss no matter how good the feature is."
+      }
+    ],
     "rmv-requirements": [
       {
         "kind": "MUST",
@@ -184,6 +268,50 @@
       {
         "kind": "MUST",
         "text": "**MUST:** Keep the threat model as its OWN artifact (`{change}/threat-model`; its own `.md` in hybrid) with an **open-findings register**: each finding with severity, status (OPEN/ACCEPTED/CLOSED), closure criterion and deadline phase — the Apply and Verify gates READ that register; without it they gate on nothing."
+      }
+    ],
+    "rmv-testing": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Follow the test pyramid: many unit, some integration, few e2e — inverted pyramids make suites slow and flaky, which trains teams to ignore them."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Give every acceptance criterion at least one test — an untested criterion is unverifiable and will silently regress."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Define a coverage threshold and enforce it — coverage without a floor decays one \"just this once\" at a time."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Pre-write per-language testing method files. The design principles below are stack-agnostic; concrete syntax is resolved via the hierarchy — one file per stack (Go/Python/ABAP/React…) is unmaintainable and always stale."
+      }
+    ],
+    "rmv-uat": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Run Claude-executed (needs real tools to launch the app); QA defines the scenario, you execute it — a pure LLM cannot start processes or observe real behavior."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Use an ephemeral, isolated environment (temp data/DB, test env) and ALWAYS tear down — leftover state contaminates the next run and the developer's machine."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Derive the flow from the spec's verifiable acceptance criteria (standard happy path) — an invented flow validates the wrong product."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Assert OBSERVABLE behavior (outputs, persisted state, responses), not internals — the client experiences outputs, not implementation details."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Fake a pass. If the runtime is unavailable, report `not-executable` — a faked pass lets an unvalidated product through a release gate."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Block Release on a failing live smoke — a product that fails its own happy path is not releasable by definition."
       }
     ],
     "rmv-uxui": [
