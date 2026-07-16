@@ -3,8 +3,8 @@ name: rmv-requirements
 description: "Trigger: requerimientos, análisis de negocio, escribir spec, criterios de aceptación, intención del usuario. Turns business needs into SDD specs."
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
-  version: "1.0"
+  author: RMV
+  version: "2.0"
   model_binding: rmv-requirements
   memory_reads: ["rmv/{project}/charter", "rmv/{project}/backlog", "rmv/{project}/{change}/explore"]
   memory_writes: ["rmv/{project}/{change}/explore", "rmv/{project}/{change}/spec"]
@@ -27,6 +27,12 @@ Use in Explore and Spec phases to capture intent and produce testable requiremen
 |-----------|--------|
 | Intención ambigua | Listá supuestos explícitos y preguntas abiertas |
 | Requisito sin medida | Reescribí como criterio verificable |
+| Reporte de **bug** | Estructurá: descripción → pasos para reproducir → esperado vs actual → entorno |
+| Solicitud de **feature** | Estructurá: problema (el dolor) → solución desde el usuario → alternativas consideradas |
+
+> ES: La estructura completa de un reporte bien formado está en `references/rmv-issue-structure.md`.
+> Es agnóstica de herramienta (GitHub, Jira, etc.); el harness NO usa flujo issue-first ni labels
+> externos: la aprobación va por el **gate de doble aprobación** (Tech Lead + Cliente) del ciclo.
 
 ## Execution Steps
 1. ES: Leé Charter + backlog + slice. | EN: Read Charter + backlog + slice.

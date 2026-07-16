@@ -65,7 +65,7 @@ EN: Overlap audit across the RMV harness global skills. Report only, no deletion
 |---|---|---|
 | `issue-creation` **vs.** `rmv-backlog` / `rmv-requirements` | Crear issues/reportes de bug/features | `issue-creation` trae el flujo issue-first de Gentleman (labels, `status:approved`, plantillas de GitHub). `rmv-backlog` prioriza el backlog; `rmv-requirements` escribe specs. |
 
-- **⏳ PENDIENTE de absorción.** Ojo: como en `branch-pr`, parte de `issue-creation` está acoplada al pipeline de Gentleman (labels/checks propios). Plan: destilar SOLO lo genérico (estructura de un issue claro, criterios de aceptación) en `rmv-backlog`/`rmv-requirements`; descartar lo acoplado. `issue-creation` se retira del global al final.
+- **✅ RESUELTO (2026-07-16).** `issue-creation` era ~90% pipeline de Gentleman (templates `.github/ISSUE_TEMPLATE`, labels `status:needs-review`/`status:approved`, links a su repo) y ~10% estructura útil. Se **destiló SOLO la estructura universal** de reportes (bug: descripción→pasos→esperado/actual→entorno; feature: problema→solución→alternativas) en `rmv-requirements` v2.0 (Decision Gates + `references/rmv-issue-structure.md`, agnóstica de herramienta). Se **descartó todo el pipeline ajeno**: el harness NO usa flujo issue-first ni labels externos — la aprobación va por el **gate de doble aprobación** (Tech Lead + Cliente), que es superior. `issue-creation` se retira del global al final.
 
 ### 🟡 Medio — creación / registro de skills
 
@@ -101,7 +101,7 @@ EN: Overlap audit across the RMV harness global skills. Report only, no deletion
 | `branch-pr` + `chained-pr` + `work-unit-commits` | `rmv-vcs` v2.0 | ✅ RESUELTO (borradas del global) |
 | `go-testing` | `rmv-testing` v2.0 | ✅ RESUELTO |
 | `comment-writer` | `rmv-comment-style` (nueva, transversal) | ✅ RESUELTO |
-| `issue-creation` | `rmv-backlog` / `rmv-requirements` | ⏳ PENDIENTE |
+| `issue-creation` | `rmv-requirements` v2.0 (estructura) | ✅ RESUELTO |
 | `skill-creator` + `skill-registry` | (infraestructura) | 🔒 decidir al final |
 | `pyramid-innovation` (rota, sin SKILL.md) | — | ⏳ revivir o archivar |
 
