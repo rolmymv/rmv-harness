@@ -43,6 +43,30 @@ EN: Overlap audit across the RMV harness global skills. Report only, no deletion
 
 - **✅ RESUELTO (2026-07-16).** Se **destiló el método cognitivo** de `cognitive-doc-design` dentro de `rmv-documentation` v2.0 (patrones + `references/cognitive-doc-method.md`). Además se enriqueció el rol más allá del solape original: (1) distingue **doc TÉCNICO** (`.md`, docx a pedido) vs **EJECUTIVO** (Client Pack, siempre `.docx`, lenguaje no-técnico en idioma del cliente); (2) `tools/md_to_docx.py` pasó a **brand-aware y configurable** (`--brand` pack intercambiable, `--profile technical|executive`, inserta logo, lee brand-tokens; retrocompatible) — marca hardcoded eliminada; (3) `pyramid-brand` versionada en el proyecto como brand pack por defecto (NO destilada, para poder cambiar de marca). Verificado con export ejecutivo desde plantilla real del Client Pack (logo embebido) + fallback robusto. `cognitive-doc-design` se retira del global al final de la depuración.
 
+### 🟡 Medio — testing
+
+| Skills | Qué hacen | Problema |
+|---|---|---|
+| `rmv-testing` **vs.** `go-testing` | Estrategia/cobertura de pruebas | `rmv-testing` es el ROL del harness (plan de pruebas, unit/integration/e2e, hacer cumplir TDD). `go-testing` es un MÉTODO específico de Go (teatest de Bubbletea, golden files, patrones de `go test`). |
+
+- **⏳ PENDIENTE de absorción.** No son duplicados: uno es el rol transversal (cualquier lenguaje), el otro es técnica puntual de Go. Plan: destilar los patrones de `go-testing` como conocimiento de referencia dentro de `rmv-testing` (ej. `references/rmv-go-testing.md`), aplicable cuando el stack es Go. `go-testing` se retira del global al final.
+
+### 🟢 Bajo — comentarios de colaboración
+
+| Skills | Qué hacen | Problema |
+|---|---|---|
+| `comment-writer` **vs.** `rmv-vcs` / `rmv-code-review` | Redacción de comentarios de PR/review/issue | `comment-writer` da el MÉTODO para escribir comentarios cálidos y directos (feedback de PR, respuestas de issue). Ningún rol RMV lo cubre hoy explícitamente. |
+
+- **⏳ PENDIENTE de absorción.** Aporta una técnica de comunicación que el harness no tiene. Plan: destilar como método de referencia en el rol que más comenta (probablemente `rmv-code-review` para feedback, o `rmv-vcs` para descripciones de PR). Evaluar al llegar. `comment-writer` se retira del global al final.
+
+### 🟡 Medio — creación de issues / requerimientos
+
+| Skills | Qué hacen | Problema |
+|---|---|---|
+| `issue-creation` **vs.** `rmv-backlog` / `rmv-requirements` | Crear issues/reportes de bug/features | `issue-creation` trae el flujo issue-first de Gentleman (labels, `status:approved`, plantillas de GitHub). `rmv-backlog` prioriza el backlog; `rmv-requirements` escribe specs. |
+
+- **⏳ PENDIENTE de absorción.** Ojo: como en `branch-pr`, parte de `issue-creation` está acoplada al pipeline de Gentleman (labels/checks propios). Plan: destilar SOLO lo genérico (estructura de un issue claro, criterios de aceptación) en `rmv-backlog`/`rmv-requirements`; descartar lo acoplado. `issue-creation` se retira del global al final.
+
 ### 🟡 Medio — creación / registro de skills
 
 | Skills | Qué hacen | Problema |
@@ -64,14 +88,30 @@ EN: Overlap audit across the RMV harness global skills. Report only, no deletion
 
 > **Inconsistencia doc ↔ config.** `~/.claude/rmv/HARNESS.md` rutea los roles por un campo **`execution_mode`** (`llm-pure` / `executor`), pero `~/.claude/rmv/rmv.config/rmv.models.yaml` **no tiene ese campo** — solo declara `provider`. El orquestador no puede rutear por `execution_mode` porque no existe en la config. **Acción sugerida:** añadir `execution_mode` a cada rol en `rmv.models.yaml`, o corregir el HARNESS.md para rutear por `provider`. (Se detalla en el reporte de flujo.)
 
-## 4. Resumen de acciones sugeridas (ninguna aplicada)
+## 4. Backlog de absorción (objetivo: global 100% RMV)
 
-| Prioridad | Acción | Sobre |
+> **Objetivo rector.** La depuración es un proceso de ABSORCIÓN: cada skill externa (Gentleman)
+> se compara, su valor se destila en las `rmv-*`, y la externa se retira del global al FINAL.
+> El global debe quedar solo con skills RMV (`pyramid-brand` se conserva como brand pack intercambiable).
+
+| Skill externa | → se absorbe en | Estado |
 |---|---|---|
-| Alta | Documentar prioridad de `rmv-vcs` en proyectos RMV | Git |
-| Alta | Aclarar cuándo `rmv-code-review` vs. `judgment-day` | Review |
-| Media | Revivir o archivar `pyramid-innovation` (sin SKILL.md) | Innovación |
-| Media | Que `rmv-documentation` referencie `cognitive-doc-design` | Docs |
-| Alta | Resolver `execution_mode` faltante en `rmv.models.yaml` | Config |
+| `judgment-day` | `rmv-judgment-day` (nueva) | ✅ RESUELTO |
+| `cognitive-doc-design` | `rmv-documentation` v2.0 | ✅ RESUELTO |
+| `branch-pr` + `chained-pr` + `work-unit-commits` | `rmv-vcs` v2.0 | ✅ RESUELTO (borradas del global) |
+| `go-testing` | `rmv-testing` | ⏳ PENDIENTE |
+| `comment-writer` | `rmv-code-review` / `rmv-vcs` | ⏳ PENDIENTE |
+| `issue-creation` | `rmv-backlog` / `rmv-requirements` | ⏳ PENDIENTE |
+| `skill-creator` + `skill-registry` | (infraestructura) | 🔒 decidir al final |
+| `pyramid-innovation` (rota, sin SKILL.md) | — | ⏳ revivir o archivar |
 
-> **Ninguna skill fue borrada ni modificada.** Este reporte es solo diagnóstico.
+## 5. Otros hallazgos aplicados
+
+| Estado | Acción | Sobre |
+|---|---|---|
+| ✅ RESUELTO | `execution_mode` implementado end-to-end (config + router + tests) | Config |
+| ⏳ PENDIENTE | Revivir o archivar `pyramid-innovation` (sin SKILL.md) | Innovación |
+| 🔒 AL FINAL | Retirar del global las externas ya absorbidas | Global RMV-only |
+
+> **Nota de traza.** Las resoluciones se desarrollan en el PROYECTO (rama + PR), se prueban, y
+> se instalan al global vía `install.ps1`. Ver detalle por sección arriba.
