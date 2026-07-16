@@ -1,44 +1,44 @@
 ---
 name: rmv-skill-registry
-description: "Trigger: actualizar skills, skill registry, registro de skills, compact rules, resolver skills para subagentes, tras cambios de skills. Builds the harness skill registry with compact rules for the memory broker."
+description: "Builds the harness skill registry with compact rules for the memory broker. Use after installing/removing skills, at project start, or whenever the task involves the skill registry, compact rules, or resolving skills for subagents — even if the user just says 'update the skills'."
 license: Apache-2.0
 metadata:
   author: RMV
-  version: "1.0"
+  version: "2.0"
 ---
 
 # RMV Skill Registry
 
 ## Activation Contract
-<!-- ES: Índice pre-masticado de skills para el memory broker del harness. -->
-<!-- EN: Pre-digested skill index for the harness memory broker. -->
-Corré esta skill tras instalar/quitar skills, al iniciar un proyecto, o cuando se pida actualizar el registro. Genera un catálogo con **compact rules** (5–15 líneas por skill) que `rmv-orchestrator` inyecta a cada subagente. Los subagentes NO leen el registry ni los `SKILL.md` — reciben su rebanada pre-resuelta en el prompt (mismo principio que el memory broker).
+Run after installing/removing skills, when starting a project, or on request. Generates a catalog with **compact rules** (5–15 lines per skill) that `rmv-orchestrator` injects into each subagent. Subagents do NOT read the registry or SKILL.md files — they receive their pre-resolved slice in the prompt (same principle as the memory broker).
 
 ## Hard Rules
-- ES: Escaneá `~/.claude/skills/` y `{proyecto}/.claude/skills/`; **saltá** `_shared` y esta misma skill. | EN: Scan global + project skills; skip `_shared` and self.
-- ES: Deduplicá por nombre: la versión del proyecto gana sobre la global. | EN: Dedupe by name; project wins over global.
-- ES: **Compact rules = solo lo accionable** ("hacé X", "nunca Y"), 5–15 líneas. Sin propósito, sin ejemplos largos, sin instalación. | EN: Compact rules = actionable only, 5–15 lines.
-- ES: El registry se construye UNA vez (caro) y se lee barato en cada delegación. | EN: Built once, read cheaply per delegation.
-- ES: Persistí SIEMPRE el `.md` versionable Y (si hay engram) `mem_save` con `topic_key: rmv-skill-registry`, `capture_prompt: false`. | EN: Always write the file AND save to engram.
+- **MUST:** Scan `~/.claude/skills/` and `{project}/.claude/skills/`; skip `_shared` and this skill itself — self-indexing and shared infra pollute the catalog.
+- **MUST:** Deduplicate by name with the project version winning over the global — the project copy is the more specific, curated one.
+- **MUST:** Keep compact rules to the actionable only ("do X", "never Y"), 5–15 lines; no purpose, no long examples, no installation — subagents need rules to APPLY, not documentation to read.
+- **NEVER:** Paraphrase hard rules when distilling. The `**MUST/NEVER/ALWAYS:**` lines are extracted VERBATIM by `tools/rmv-extract-musts.mjs` (deterministic) — a softened MUST is a broken guarantee.
+- **ALWAYS:** Persist BOTH the versionable `.md` AND (when engram is available) `mem_save` with `topic_key: rmv-skill-registry`, `capture_prompt: false` — the registry built once (expensive) must survive sessions to be read cheaply.
 
 ## Decision Gates
-| Situación | Acción |
+| Situation | Action |
 |-----------|--------|
-| Misma skill en global y proyecto | Quedate con la del proyecto (más específica) |
-| SKILL.md > 200 líneas | Leé solo frontmatter + Hard Rules para las compact rules |
-| >5 skills matchean un subagente | Quedate con las 5 más relevantes (código > tarea) |
-| Sin skills/convenciones | Escribí un registry vacío (evita búsquedas inútiles) |
+| Same skill in global and project | Keep the project version (more specific) |
+| SKILL.md > 200 lines | Read only frontmatter + Hard Rules for the compact rules |
+| >5 skills match a subagent | Keep the 5 most relevant (code context > task context) |
+| No skills/conventions found | Write an empty registry (prevents useless searching) |
 
 ## Execution Steps
-1. Escaneá los directorios de skills; extraé `name`, `description` (trigger) y generá las compact rules por skill.
-2. Escaneá convenciones del proyecto (`CLAUDE.md`, `AGENTS.md`); incluí el índice y los paths que referencia.
-3. Escribí el registry (tabla Trigger|Skill|Path + sección Compact Rules + Convenciones).
-4. Persistí en `{proyecto}/docs/sdd/rmv-skill-registry.md` Y en engram (`topic_key: rmv-skill-registry`).
-5. Devolvé el resumen (skills encontradas, convenciones, ubicación).
+1. Scan the skill directories; extract `name`, `description` (trigger) and generate compact rules per skill.
+2. Run `tools/rmv-extract-musts.mjs` so hard rules are code-extracted verbatim into `docs/sdd/rmv-hard-rules.json`.
+3. Scan project conventions (`CLAUDE.md`, `AGENTS.md`); include the index and the paths it references.
+4. Write the registry (Trigger|Skill|Path table + Compact Rules section + Conventions).
+5. Persist to `{project}/docs/sdd/rmv-skill-registry.md` AND engram (`topic_key: rmv-skill-registry`).
+6. Return the summary (skills found, conventions, location).
 
 ## Output Contract
-`status, summary, artifacts (rmv-skill-registry.md), skills_found, conventions_found, next, memory_delta`.
+`status, summary, artifacts (rmv-skill-registry.md, rmv-hard-rules.json), skills_found, conventions_found, next, memory_delta`.
 
 ## References
-- [references/rmv-skill-resolver.md](references/rmv-skill-resolver.md) — protocolo por el que `rmv-orchestrator` inyecta compact rules a subagentes.
-- `rmv.config/rmv.memory-map.yaml` — el registry es al catálogo de skills lo que el memory-map al store.
+- [references/rmv-skill-resolver.md](references/rmv-skill-resolver.md) — protocol by which `rmv-orchestrator` injects compact rules into subagents.
+- `tools/rmv-extract-musts.mjs` — deterministic hard-rule extractor (verbatim guarantee).
+- `rmv.config/rmv.memory-map.yaml` — the registry is to the skill catalog what the memory-map is to the store.

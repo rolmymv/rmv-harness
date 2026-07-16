@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-16T16:24:52.486Z",
+  "generated_at": "2026-07-16T16:28:01.295Z",
   "source": "C:\\Users\\Rolmy\\OneDrive\\Proyectos Personales\\IA Develop Harness\\.claude\\skills",
   "roles": {
     "rmv-architect": [
@@ -86,6 +86,16 @@
         "text": "**MUST:** Escalate to `rmv-judgment-day` (dual-blind adversarial review, two different LLMs) before passing critical or architectural changes — a single reviewer's blind spots are exactly what dual-blind exists to catch."
       }
     ],
+    "rmv-comment-style": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Write in the project language from the Charter (`project.language`): Colombian Spanish neutro by default (\"agrega\", \"fíjate\", \"listo\", \"con gusto\"); US English ONLY if it was declared at project start — the client reads one consistent register."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Use rioplatense voceo (\"vos\", \"tenés\", \"dale\", \"che\") — hard rule with no exceptions; it breaks the project's language contract."
+      }
+    ],
     "rmv-data": [
       {
         "kind": "MUST",
@@ -124,6 +134,50 @@
       {
         "kind": "NEVER",
         "text": "**NEVER:** Hardcode secrets; commits belong to `rmv-vcs` — a secret in code is leaked the moment it's pushed, and unauthorized commits bypass the pre-commit security gate."
+      }
+    ],
+    "rmv-devops": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Embed the `rmv-security` gates (SAST/DAST/SCA/secrets) IN the pipeline — a gate outside the pipeline depends on someone remembering to run it."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Express the pipeline as code, reproducible and versioned — a hand-configured pipeline cannot be reviewed, restored, or trusted."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Order stages build → test → scan → deploy and fail fast — the earlier a failure surfaces, the cheaper it is."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Deploy to AWS via IaC, aligned with `rmv-cloud-architect` — a deploy path that diverges from the designed topology drifts the environment silently."
+      }
+    ],
+    "rmv-documentation": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Document from the cycle's artifacts; invent nothing — invented docs describe a product that doesn't exist and mislead the client who signs them."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Write executive docs in NON-technical language. No jargon (STRIDE/SAST/threat model); communicate security as a benefit (\"your data travels encrypted\") — the reader must understand what they approve, or the approval is meaningless."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Use the Charter's `project.language` (Colombian Spanish by default, US English if declared at start) for the project's docs; executive docs are NOT bilingual — the client reads one clean language. Technical docs follow the repo convention."
+      },
+      {
+        "kind": "ALWAYS",
+        "text": "**ALWAYS:** Apply the cognitive method (below) to EVERY doc — reducing cognitive load is the method, not a slogan."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Hardcode branding. The export applies a swappable brand pack (default `pyramid-brand`) — tomorrow's brand change must be a parameter, not a rewrite."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Keep docs in sync with the current spec/design; if the `.md` changes, regenerate the `.docx` — a stale signed docx misrepresents the current agreement."
       }
     ],
     "rmv-figma": [
@@ -234,6 +288,20 @@
         "text": "**ALWAYS:** Check regression in existing functionality — new code that breaks old behavior is a net loss no matter how good the feature is."
       }
     ],
+    "rmv-release": [
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Release without a green verify-report — releasing over a red or missing verify ships unvalidated work with the harness's signature on it."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Apply semantic versioning and generate the changelog from the cycle's artifacts — a hand-written changelog drifts from what actually changed."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Validate the supply chain (dependencies, SBOM where applicable) and seal compliance — a release is the last checkpoint before third-party risk ships to users."
+      }
+    ],
     "rmv-requirements": [
       {
         "kind": "MUST",
@@ -268,6 +336,28 @@
       {
         "kind": "MUST",
         "text": "**MUST:** Keep the threat model as its OWN artifact (`{change}/threat-model`; its own `.md` in hybrid) with an **open-findings register**: each finding with severity, status (OPEN/ACCEPTED/CLOSED), closure criterion and deadline phase — the Apply and Verify gates READ that register; without it they gate on nothing."
+      }
+    ],
+    "rmv-skill-registry": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Scan `~/.claude/skills/` and `{project}/.claude/skills/`; skip `_shared` and this skill itself — self-indexing and shared infra pollute the catalog."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Deduplicate by name with the project version winning over the global — the project copy is the more specific, curated one."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Keep compact rules to the actionable only (\"do X\", \"never Y\"), 5–15 lines; no purpose, no long examples, no installation — subagents need rules to APPLY, not documentation to read."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Paraphrase hard rules when distilling. The `**MUST/NEVER/ALWAYS:**` lines are extracted VERBATIM by `tools/rmv-extract-musts.mjs` (deterministic) — a softened MUST is a broken guarantee."
+      },
+      {
+        "kind": "ALWAYS",
+        "text": "**ALWAYS:** Persist BOTH the versionable `.md` AND (when engram is available) `mem_save` with `topic_key: rmv-skill-registry`, `capture_prompt: false` — the registry built once (expensive) must survive sessions to be read cheaply."
       }
     ],
     "rmv-testing": [
@@ -334,6 +424,36 @@
       {
         "kind": "ALWAYS",
         "text": "**ALWAYS:** Cover the non-happy states: loading, empty, error, unauthorized, offline — most real-world UX failures live in the states nobody designed."
+      }
+    ],
+    "rmv-vcs": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Make one commit = one reviewable **work unit** (a behavior/fix/migration/doc) tied to the slice — commits that mix concerns cannot be reviewed or reverted independently."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Commit by file type (`add models` → `add services` → `add tests`) — none of those works alone; the reviewer reconstructs the story you should have told."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Keep tests and docs IN THE SAME commit as the code they verify/explain — separated, they drift and lose the reviewer."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Use conventional commits with NO AI attribution (no Co-Authored-By) — attribution noise pollutes the history the team audits."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Run the pre-commit gate (secret-scan + SAST from `rmv-security`) and abort on failure — a committed secret is leaked history even after removal."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Split changes over ~400 lines into chained PRs (see Decision Gates) — oversized diffs exhaust reviewers into rubber-stamping."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Push directly to main, and nothing destructive without explicit OK — main is the protected trunk everyone builds on."
       }
     ]
   }

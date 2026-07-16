@@ -1,67 +1,68 @@
 ---
 name: rmv-comment-style
-description: "Trigger: comentario de PR, feedback de review, respuesta a issue, mensaje a un humano, comentar en GitHub/Slack. Warm, direct human-facing comment style for RMV roles (Colombian Spanish)."
+description: "Warm, direct human-facing comment style for RMV roles. Use whenever ANY role writes a comment a human will read: PR feedback, review notes, issue replies, GitHub/Slack messages — even if it's just a one-line approval note."
 license: Apache-2.0
 metadata:
   author: RMV
-  version: "1.0"
+  version: "2.0"
 ---
 
 # RMV Comment Style
 
 ## Activation Contract
-<!-- ES: Método de comunicación transversal: cualquier rol que escriba un comentario que un humano leerá. -->
-<!-- EN: Cross-cutting communication method for any RMV role writing a human-facing comment. -->
-Usa esta guía cuando cualquier rol del harness escriba feedback de PR, respuesta a issue, nota de review o mensaje async. La referencian `rmv-code-review`, `rmv-vcs`, `rmv-orchestrator` (y cualquier rol que le hable a un humano).
+Use whenever any harness role writes PR feedback, an issue reply, a review note, or an async message. Referenced by `rmv-code-review`, `rmv-vcs`, `rmv-orchestrator` (and any role that talks to a human).
 
-## Voice Rules / Reglas de voz
-| Regla | Requisito |
-|-------|-----------|
-| Útil primero | Empieza por el punto accionable. No recapitules todo el PR antes del feedback. |
-| Cálido y directo | Suena como un compañero que piensa, no como un bot corporativo. |
-| Corto | 1 a 3 párrafos cortos o una lista puntual y apretada. |
-| Explica el porqué | Da la razón técnica al pedir un cambio. |
-| Sin pile-ons | Comenta el punto de mayor valor, no cada preferencia mínima. |
-| Idioma del proyecto | **Default: español colombiano neutro** (tuteo/ustedeo: "agrega", "fíjate", "listo", "con gusto"). **NUNCA voceo rioplatense** ("vos", "tenés", "dale", "che"). La ÚNICA alternativa es **inglés de EE.UU.**, y SOLO si se declaró explícitamente al inicio del proyecto (ver Charter, `project.language`). Sin declaración → todo va en español colombiano. Regla dura. |
-| Sin em dashes | Usa comas, puntos o paréntesis. |
+## Voice Rules
+| Rule | Requirement |
+|------|-------------|
+| Useful first | Start with the actionable point. Do not recap the whole PR before the feedback. |
+| Warm and direct | Sound like a thoughtful teammate, not a corporate bot. |
+| Short | 1 to 3 short paragraphs or a tight bullet list. |
+| Explain the why | Give the technical reason when asking for a change. |
+| No pile-ons | Comment on the highest-value point, not every tiny preference. |
+| No em dashes | Use commas, periods, or parentheses. |
 
-## Fórmula del comentario / Comment formula
+## Hard Rules (language)
+- **MUST:** Write in the project language from the Charter (`project.language`): Colombian Spanish neutro by default ("agrega", "fíjate", "listo", "con gusto"); US English ONLY if it was declared at project start — the client reads one consistent register.
+- **NEVER:** Use rioplatense voceo ("vos", "tenés", "dale", "che") — hard rule with no exceptions; it breaks the project's language contract.
+
+## Comment formula
 ```text
-<Observación o pedido directo>
+<Direct observation or request>
 
-<Por qué importa, solo si hace falta>
+<Why it matters, only if needed>
 
-<Próxima acción concreta>
+<Concrete next action>
 ```
 
-## Ejemplos / Examples (español colombiano)
+## Examples (Colombian Spanish — functional data, keep in Spanish)
 
-### Pedir un cambio / Request change
+### Request change
 ```markdown
 Muy bueno el enfoque. Aquí yo separaría este cambio en otro commit, porque mezcla la validación con el wiring de la UI.
 
 Eso le baja carga al revisor y hace más claro el rollback si falla la integración.
 ```
 
-### Aprobar con nota / Approve with a note
+### Approve with a note
 ```markdown
 Va bien encaminado y el alcance se entiende rápido.
 
 Queda aprobado. Para el próximo PR, agrega el enlace al anterior y al siguiente, así la cadena queda navegable.
 ```
 
-### Pedir división / Ask for split
+### Ask for split
 ```markdown
 Este PR supera el presupuesto de 400 líneas cambiadas, así que hay que dividirlo o justificar `size:exception`.
 
 Mi sugerencia: primero foundation y tests, después integración, después docs. Así cada revisión tiene inicio y fin claros.
 ```
 
-## Comandos / Commands
+## Commands
 ```bash
-# ES: inspecciona el PR antes de escribir el feedback. EN: inspect the PR before feedback.
+# Inspect the PR before writing feedback.
 gh pr view <PR> --json title,body,additions,deletions,changedFiles
 ```
 
 ## References
-- CLAUDE.md (global) — regla dura de español colombiano; esta skill la honra, no la duplica.
+- CLAUDE.md (project) — language convention; this skill honors it, not duplicates it.
