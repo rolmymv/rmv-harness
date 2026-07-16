@@ -41,95 +41,103 @@ providers:
     kind: openai-compatible
 
 # ============================================================================
-# ES: Asignación rol -> proveedor + modelo. Todo reconfigurable acá.
-# EN: Role -> provider + model assignment. Fully reconfigurable here.
+# ES: Asignación rol -> proveedor + modelo + modo de ejecución.
+#     `execution_mode` decide CÓMO despacha el orquestador, NO qué modelo piensa:
+#       - llm-pure: rol texto->texto. Se despacha por `rmv_invoke` (router MCP) y
+#         admite CUALQUIER provider (ollama/claude/api). Libertad total de modelo.
+#       - executor: rol que necesita herramientas reales (Bash/FS/MCP figma). Se
+#         lanza con el `Agent tool` nativo (solo Claude Code). NO ruteable a un LLM
+#         pelado; `rmv_invoke` lo rechaza con código EXECUTOR_ROLE.
+#     `provider`/`model` siguen siendo libres por rol; `execution_mode` es el
+#     guardarraíl que evita mandar un executor a un cerebro sin manos.
+# EN: Role -> provider + model + execution mode.
+#     `execution_mode` decides HOW the orchestrator dispatches, NOT which model
+#     thinks: `llm-pure` = text->text, dispatched via `rmv_invoke`, any provider;
+#     `executor` = needs real tools (Bash/FS/figma MCP), launched via native
+#     `Agent tool` (Claude Code only), rejected by `rmv_invoke` with EXECUTOR_ROLE.
 # ============================================================================
 roles:
   rmv-orchestrator:
     provider: claude
     model: claude-opus-4-7        # ES: coordina y decide / EN: coordinates and decides
-    execution_mode: executor      # ES: coordina ciclo SDD + Agent tool / EN: drives SDD cycle + Agent tool
-
+    execution_mode: executor      # ES: orquesta con herramientas / EN: orchestrates with tools
   rmv-backlog:
     provider: claude
     model: claude-sonnet-4-6
     execution_mode: llm-pure
-
   rmv-requirements:
     provider: claude
     model: claude-sonnet-4-6
     execution_mode: llm-pure
-
   rmv-architect:
     provider: claude
     model: claude-opus-4-7        # ES: decisiones arquitectónicas / EN: architectural decisions
     execution_mode: llm-pure
-
   rmv-cloud-architect:
     provider: claude
     model: claude-opus-4-7
     execution_mode: llm-pure
-
   rmv-security:
     provider: claude
     model: claude-opus-4-7        # ES: gatekeeper DevSecOps / EN: DevSecOps gatekeeper
     execution_mode: llm-pure
-
   rmv-developer:
     provider: ollama
-    model: gemma4:26b-a4b-it-q4_K_M
+    model: gemma4:26b-a4b-it-q4_K_M #ES: Probando ollama como developer
     execution_mode: llm-pure
-
   rmv-testing:
     provider: claude
     model: claude-sonnet-4-6
     execution_mode: llm-pure
-
   rmv-qa:
     provider: ollama
-    model: qwen2.5:14b-instruct-q4_K_M
+    model: qwen2.5:14b-instruct-q4_K_M # ES: Probando ollama como QA
     execution_mode: llm-pure
-
   rmv-devops:
     provider: claude
     model: claude-sonnet-4-6
     execution_mode: llm-pure
-
   rmv-vcs:
     provider: claude              # ES: ejecuta git por Bash (debe ser Claude) / EN: runs git via Bash (must be Claude)
     model: claude-sonnet-4-6
-    execution_mode: executor      # ES: requiere Bash + herramientas FS / EN: requires Bash + FS tools
-
+    execution_mode: executor      # ES: necesita Bash real / EN: needs real Bash
   rmv-code-review:
     provider: claude
     model: claude-sonnet-4-6
     execution_mode: llm-pure
-
+  rmv-judgment-day:
+    # ES: dual-blind adversarial. Es executor: lanza 2 jueces y un fix agent con herramientas.
+    #     Los jueces corren en LLMs DISTINTOS para independencia real (ver judge_a/judge_b).
+    # EN: dual-blind adversarial. Executor: launches 2 judges + a fix agent with tools.
+    #     Judges run on DIFFERENT LLMs for real independence.
+    provider: claude
+    model: claude-opus-4-7        # ES: síntesis y triage de veredictos / EN: verdict synthesis and triage
+    execution_mode: executor
+    judges:
+      # ES: Juez A y Juez B en modelos distintos -> independencia de sesgo de entrenamiento.
+      # EN: Judge A and Judge B on different models -> training-bias independence.
+      judge_a: { provider: claude, model: claude-sonnet-4-6 }
+      judge_b: { provider: ollama, model: qwen2.5:14b-instruct-q4_K_M }
   rmv-documentation:
     provider: ollama              # ES: ejemplo Ollama+Gemma / EN: Ollama+Gemma example
     model: gemma4:latest
     execution_mode: llm-pure
-
   rmv-release:
     provider: claude
     model: claude-haiku-4-5-20251001
     execution_mode: llm-pure
-
   rmv-uat:
     provider: claude              # ES: levanta la app por herramientas (debe ser Claude) / EN: launches the app via tools (must be Claude)
     model: claude-sonnet-4-6
-    execution_mode: executor      # ES: requiere herramientas de proceso / EN: requires process tools
-
+    execution_mode: executor      # ES: levanta la app / EN: launches the app
   rmv-uxui:
     provider: claude              # ES: define puntos críticos de UI/UX (LLM puro) / EN: defines critical UI/UX points (pure LLM)
     model: claude-sonnet-4-6
     execution_mode: llm-pure
-
   rmv-figma:
     provider: claude              # ES: crea wireframes en Figma vía MCP (debe ser Claude) / EN: builds Figma wireframes via MCP (must be Claude)
     model: claude-sonnet-4-6
-    execution_mode: executor      # ES: requiere MCP figma-console / EN: requires MCP figma-console
-
+    execution_mode: executor      # ES: dibuja en Figma vía MCP / EN: draws in Figma via MCP
   rmv-data:
     provider: claude              # ES: diseño de datos/reportes (LLM puro) / EN: data/report design (pure LLM)
     model: claude-sonnet-4-6

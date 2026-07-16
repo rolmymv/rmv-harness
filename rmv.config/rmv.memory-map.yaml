@@ -69,6 +69,12 @@ roles:
     reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/apply-progress"]
     writes: ["rmv/{project}/{change}/review"]
 
+  rmv-judgment-day:
+    # ES: escrutinio dual-blind (escalón de Verify). Lee spec/design/diff/review; escribe su veredicto.
+    # EN: dual-blind scrutiny (Verify escalation). Reads spec/design/diff/review; writes its verdict.
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design", "rmv/{project}/{change}/apply-progress", "rmv/{project}/{change}/review"]
+    writes: ["rmv/{project}/{change}/judgment"]
+
   rmv-documentation:
     reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design", "rmv/{project}/{change}/apply-progress"]
     writes: ["rmv/{project}/{change}/docs", "rmv/{project}/role/documentation"]

@@ -35,11 +35,16 @@ server.tool(
   async ({ role, prompt, system, context }) => {
     try {
       const binding = resolveBinding(role);
-      // ES: Bloquear roles executor — requieren Agent tool, no son invocables vía router.
-      // EN: Block executor roles — they require Agent tool, not invocable via router.
+      // ES: Falla rápido y limpio si el rol es executor: no es ruteable a un LLM
+      //     pelado (necesita Bash/FS/MCP). El orquestador debe usar el Agent tool.
+      // EN: Fail fast and clean if the role is an executor: not routable to a bare
+      //     LLM (needs Bash/FS/MCP). The orchestrator must use the Agent tool.
       if (binding.executionMode === "executor") {
         return {
-          content: [{ type: "text", text: `ERROR [EXECUTOR_ROLE]: el rol "${role}" tiene execution_mode=executor y requiere Agent tool. Solo roles llm-pure son invocables vía rmv_invoke. / Role "${role}" has execution_mode=executor and requires Agent tool. Only llm-pure roles are invocable via rmv_invoke.` }],
+          content: [{
+            type: "text",
+            text: `EXECUTOR_ROLE: el rol "${role}" es executor y no se despacha por rmv_invoke; usá el Agent tool nativo. / role "${role}" is an executor; dispatch it via the native Agent tool, not rmv_invoke.`,
+          }],
           isError: true,
         };
       }
@@ -63,9 +68,9 @@ server.tool("rmv_list_models", {}, async () => {
     role: b.role,
     provider: b.provider,
     model: b.model,
+    execution_mode: b.executionMode,
     endpoint: b.endpoint,
     api_key_env: b.apiKeyEnv,
-    execution_mode: b.executionMode,
   }));
   return { content: [{ type: "text", text: JSON.stringify(rows, null, 2) }] };
 });

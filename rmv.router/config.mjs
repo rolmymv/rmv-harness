@@ -40,15 +40,21 @@ export function resolveBinding(role, config = loadModelsConfig()) {
   if (!providerCfg) {
     throw new Error(`RMV: proveedor no configurado / unconfigured provider: "${provider}"`);
   }
+  // ES: execution_mode decide el despacho (llm-pure vs executor). Default llm-pure
+  //     si el rol lo omite, para no romper configs previas.
+  // EN: execution_mode drives dispatch (llm-pure vs executor). Defaults to llm-pure
+  //     when a role omits it, to keep older configs working.
+  const executionMode =
+    roleCfg.execution_mode || config.defaults?.execution_mode || "llm-pure";
   return {
     role,
     provider,
     kind: providerCfg.kind,
     model: roleCfg.model || config.defaults?.model,
+    executionMode,
     endpoint: expandEnv(providerCfg.endpoint),
     apiKeyEnv: providerCfg.api_key_env || null,
     params: { ...(config.defaults?.params || {}), ...(roleCfg.params || {}) },
-    executionMode: roleCfg.execution_mode ?? "llm-pure",
   };
 }
 
