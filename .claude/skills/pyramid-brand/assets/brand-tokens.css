@@ -1,0 +1,26 @@
+/* Pyramid Consulting — Brand Tokens
+   Fuente: colores extraídos del logo oficial "Imagotipo Pyramid Consulting.png". */
+:root{
+  /* Color */
+  --pyramid-red:        #BC1E2D; /* primario / acento, CTAs, barras, KPIs, "Consulting" */
+  --pyramid-red-dark:   #9A1824; /* hover / énfasis fuerte */
+  --pyramid-ink:        #44474A; /* titulares y cuerpo principal, "Pyramid" */
+  --pyramid-gray:       #808082; /* texto secundario, notas */
+  --pyramid-light:      #E6E7E8; /* fondos de bloque / tablas zebra */
+  --pyramid-white:      #FFFFFF;
+  --pyramid-success:    #2E7D32; /* solo indicadores positivos */
+
+  /* Tipografía */
+  --pyramid-font: "Calibri","Segoe UI",Arial,sans-serif;
+  --pyramid-h1: 700 28px/1.15 var(--pyramid-font);
+  --pyramid-h2: 700 16px/1.2  var(--pyramid-font);
+  --pyramid-body: 400 11pt/1.45 var(--pyramid-font);
+
+  /* Layout */
+  --pyramid-accent-bar: 4px;     /* borde rojo bajo headers */
+  --pyramid-radius: 2px;
+}
+
+/* Equivalentes RGB para python-pptx / python-docx
+   RED=(188,30,45)  INK=(68,71,74)  GRAY=(128,128,130)
+   LIGHT=(230,231,232)  WHITE=(255,255,255)  SUCCESS=(46,125,50) */
