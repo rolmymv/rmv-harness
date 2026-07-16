@@ -71,9 +71,11 @@ EN: Overlap audit across the RMV harness global skills. Report only, no deletion
 
 | Skills | Qué hacen | Problema |
 |---|---|---|
-| `skill-creator` **vs.** `skill-registry` | Crear skills vs. mantener el registro del proyecto | Triggers cercanos ("skills", "actualizar skills") pero funciones distintas: crear una skill nueva vs. actualizar el índice de skills. |
+| `skill-creator` **vs.** `skill-registry` | Crear skills vs. mantener el registro del proyecto | Infraestructura (fabrican/catalogan skills), no roles. `skill-creator` de Gentleman competía con la **oficial de Anthropic** (ya instalada, más potente). `skill-registry` no tiene equivalente oficial. |
 
-- **Recomendación:** complementarias, no chocan de fondo. Riesgo bajo de disparo cruzado. Mantener ambas.
+- **✅ RESUELTO (2026-07-16).**
+  - **`skill-creator`:** se adoptó la **oficial de Anthropic** (`skill-creator@claude-plugins-official`, ya instalada — toolkit con scripts de validación/eval, agentes, benchmarking; muy superior al `SKILL.md` de Gentleman). Se **borró** `~/.claude/skills/skill-creator` (Gentleman) del global. Las reglas de creación propias (author RMV, prefijo `rmv-`, hard max 1000 tokens, idioma del Charter, sin origen externo) se movieron al **CLAUDE.md del proyecto** como convención — así aplican con cualquier creator, no atadas a una skill de terceros.
+  - **`skill-registry`:** NO existe equivalente oficial (revisados los 33 plugins del marketplace). Es infraestructura clave del **memory broker** (compact rules pre-digeridas que `rmv-orchestrator` inyecta a subagentes). Se adoptó como **`rmv-skill-registry`** propia (author RMV, versionada) + su protocolo `references/rmv-skill-resolver.md` (adaptado: `rmv-orchestrator`/`rmv-judgment-day`, sin menciones externas). `skill-creator`/`skill-registry` de Gentleman se retiran del global.
 
 ### 🟢 Bajo — innovación / ideas / procesos (RMV no-harness)
 
@@ -102,7 +104,8 @@ EN: Overlap audit across the RMV harness global skills. Report only, no deletion
 | `go-testing` | `rmv-testing` v2.0 | ✅ RESUELTO |
 | `comment-writer` | `rmv-comment-style` (nueva, transversal) | ✅ RESUELTO |
 | `issue-creation` | `rmv-requirements` v2.0 (estructura) | ✅ RESUELTO |
-| `skill-creator` + `skill-registry` | (infraestructura) | 🔒 decidir al final |
+| `skill-creator` | oficial de Anthropic (adoptada) | ✅ RESUELTO |
+| `skill-registry` | `rmv-skill-registry` (nueva, propia) | ✅ RESUELTO |
 | `pyramid-innovation` (rota, sin SKILL.md) | — | ⏳ revivir o archivar |
 
 ## 5. Otros hallazgos aplicados
