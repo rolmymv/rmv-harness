@@ -57,7 +57,7 @@ EN: Overlap audit across the RMV harness global skills. Report only, no deletion
 |---|---|---|
 | `comment-writer` **vs.** `rmv-vcs` / `rmv-code-review` | Redacción de comentarios de PR/review/issue | `comment-writer` da el MÉTODO para escribir comentarios cálidos y directos (feedback de PR, respuestas de issue). Ningún rol RMV lo cubre hoy explícitamente. |
 
-- **⏳ PENDIENTE de absorción.** Aporta una técnica de comunicación que el harness no tiene. Plan: destilar como método de referencia en el rol que más comenta (probablemente `rmv-code-review` para feedback, o `rmv-vcs` para descripciones de PR). Evaluar al llegar. `comment-writer` se retira del global al final.
+- **✅ RESUELTO (2026-07-16).** Se creó la skill transversal **`rmv-comment-style`** (método de comunicación humano: útil-primero, cálido-directo, fórmula observación→porqué→acción, ejemplos). La referencian `rmv-code-review`, `rmv-vcs` y `rmv-orchestrator` (los roles que le hablan a humanos). **Corrección crítica:** el `comment-writer` original imponía **voceo rioplatense** (`podés`, `tenés`, `dale`) — que el CLAUDE.md global PROHÍBE como regla dura. `rmv-comment-style` REEMPLAZA esa regla por **español colombiano neutro** y reescribe todos los ejemplos en ese registro. `comment-writer` se retira del global al final.
 
 ### 🟡 Medio — creación de issues / requerimientos
 
@@ -100,7 +100,7 @@ EN: Overlap audit across the RMV harness global skills. Report only, no deletion
 | `cognitive-doc-design` | `rmv-documentation` v2.0 | ✅ RESUELTO |
 | `branch-pr` + `chained-pr` + `work-unit-commits` | `rmv-vcs` v2.0 | ✅ RESUELTO (borradas del global) |
 | `go-testing` | `rmv-testing` v2.0 | ✅ RESUELTO |
-| `comment-writer` | `rmv-code-review` / `rmv-vcs` | ⏳ PENDIENTE |
+| `comment-writer` | `rmv-comment-style` (nueva, transversal) | ✅ RESUELTO |
 | `issue-creation` | `rmv-backlog` / `rmv-requirements` | ⏳ PENDIENTE |
 | `skill-creator` + `skill-registry` | (infraestructura) | 🔒 decidir al final |
 | `pyramid-innovation` (rota, sin SKILL.md) | — | ⏳ revivir o archivar |

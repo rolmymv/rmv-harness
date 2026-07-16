@@ -51,6 +51,7 @@ Use when driving a software change through the SDD lifecycle with DevSecOps gate
 Return per delegation: `status, summary, artifacts, risks, next, memory_delta`. Synthesize a phase summary for the user.
 
 ## References
+- `rmv-comment-style` — estilo al comunicar gates/estados a humanos (cálido, directo, español colombiano).
 - `rmv.config/rmv.models.yaml` — bindings de modelo / model bindings
 - `rmv.config/rmv.memory-map.yaml` — scopes de memoria / memory scopes
 - `docs/HARNESS.md` — ciclo SDD + matriz fase→agente / SDD lifecycle + phase matrix

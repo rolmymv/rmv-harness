@@ -40,5 +40,6 @@ Use to assess correctness, standards adherence, and security smells in the chang
 `status (pass|block), summary, artifacts (review), risks, next, memory_delta`.
 
 ## References
+- `rmv-comment-style` — estilo de los comentarios de feedback a humanos (cálido, directo, español colombiano).
 - `rmv.config/rmv.memory-map.yaml` — scope de memoria / memory scope
 - `docs/HARNESS.md` — ciclo SDD / SDD lifecycle
