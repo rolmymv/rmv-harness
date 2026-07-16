@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-16T16:18:52.103Z",
+  "generated_at": "2026-07-16T16:21:53.768Z",
   "source": "C:\\Users\\Rolmy\\OneDrive\\Proyectos Personales\\IA Develop Harness\\.claude\\skills",
   "roles": {
     "rmv-architect": [
@@ -50,6 +50,72 @@
         "text": "**NEVER:** Use the account Notion connector (`mcp__claude_ai_Notion__*`). Only the project MCP (`mcp__notion__*` / official API); if the official API cannot do an operation, degrade and document it — never switch connectors."
       }
     ],
+    "rmv-cloud-architect": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Apply the 6 pillars of the AWS Well-Architected Framework — they encode the failure modes that take production systems down."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Express all infrastructure as declarative IaC (Terraform or CDK); no manual console clicks — undocumented click-ops cannot be reviewed, reproduced, or rolled back."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Secure by default: least-privilege IAM, encryption at rest and in transit, secrets in SSM/Secrets Manager — a permissive default becomes a permanent hole."
+      },
+      {
+        "kind": "ALWAYS",
+        "text": "**ALWAYS:** Justify the compute choice (ECS/EKS/Lambda) by workload shape and cost — compute picked by habit is the most common cloud overspend."
+      }
+    ],
+    "rmv-data": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Work as a pure LLM (no tools) and produce a `data-design` artifact — implementation belongs to later phases."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Justify every report/KPI against a charter goal or a spec criterion — metrics without a purpose become dashboards nobody reads and data nobody should have collected."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Honor the platform policies: sensitive report data comes from the **encrypted DB** and, if exposed via API, over **encrypted comms** — a report is a data-exfiltration path if unprotected."
+      },
+      {
+        "kind": "ALWAYS",
+        "text": "**ALWAYS:** Apply data minimization: never propose metrics that require capturing more data than needed — every extra field is liability, storage, and privacy surface."
+      },
+      {
+        "kind": "ALWAYS",
+        "text": "**ALWAYS:** Distinguish operational (real-time) from analytical (historical/aggregated) reports — they have different freshness, cost, and query patterns; mixing them degrades both."
+      }
+    ],
+    "rmv-figma": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Run Claude-executed (uses the Figma MCP). If the MCP or credentials are missing, report `not-executable` — faking a result would let an unvalidated design pass a blocking gate."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Materialize only what the `ux-spec` defines; no unspecified features or screens — additions here bypass requirements and inflate scope silently."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Deliver wireframe/low-fidelity output to validate flow and content, not polished final UI — high fidelity at this stage anchors the client to visuals instead of function."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Let the slice move to Tasks without client/user approval of the wireframe (UI apps) — this is a blocking gate; skipping it ships a UI nobody signed off."
+      },
+      {
+        "kind": "ALWAYS",
+        "text": "**ALWAYS:** Record the Figma links + screen inventory in the `wireframes` artifact — without trace, the validation cannot be audited."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Use the account Notion connector (`mcp__claude_ai_Notion__*`) for the mirror; only the project MCP (`mcp__notion__*`)."
+      }
+    ],
     "rmv-orchestrator": [
       {
         "kind": "MUST",
@@ -96,6 +162,50 @@
       {
         "kind": "NEVER",
         "text": "**NEVER:** Propose implementation. Describe the WHAT and the WHY, not the HOW — the HOW belongs to Design; mixing them locks technical choices before they are examined."
+      }
+    ],
+    "rmv-security": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Participate from Explore, not only Verify (shift-left) — security discovered late costs multiples of security designed in."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Threat-model with STRIDE and map to OWASP Top 10 where applicable — shared taxonomies make findings comparable and reviewable."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Allow secrets in code; require pre-commit secret scanning — a leaked key compromises everything it touches, retroactively."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Block phase progression on any open CRITICAL or HIGH finding — an acknowledged-but-open critical is a decision to ship a known hole."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Keep the threat model as its OWN artifact (`{change}/threat-model`; its own `.md` in hybrid) with an **open-findings register**: each finding with severity, status (OPEN/ACCEPTED/CLOSED), closure criterion and deadline phase — the Apply and Verify gates READ that register; without it they gate on nothing."
+      }
+    ],
+    "rmv-uxui": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Work as a pure LLM (no tools) and produce a `ux-spec` artifact, not final designs — the design work belongs to `rmv-figma` with real tools."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Derive every critical point from a spec **acceptance criterion**; invent nothing — UX that isn't traceable to a requirement is decoration that will be cut."
+      },
+      {
+        "kind": "ALWAYS",
+        "text": "**ALWAYS:** Skip this skill via a documented Design waiver for apps with no UI (CLI/library/batch) — running it there produces artifacts nobody consumes."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Treat accessibility as optional: contrast, focus, keyboard navigation, screen readers — inaccessible UI excludes users and fails compliance."
+      },
+      {
+        "kind": "ALWAYS",
+        "text": "**ALWAYS:** Cover the non-happy states: loading, empty, error, unauthorized, offline — most real-world UX failures live in the states nobody designed."
       }
     ]
   }
