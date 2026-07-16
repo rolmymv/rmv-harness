@@ -38,7 +38,7 @@ Use across Apply/Release to produce technical docs (ADR, runbook, README, guías
 - **Signposting:** headings, labels, resúmenes — el lector sabe dónde está.
 - **Recognition over recall:** tablas, checklists, ejemplos y plantillas antes que prosa.
 - **Review empathy:** el revisor verifica la intención sin reconstruir toda la historia.
-- ES: Forma por defecto y reglas de PR en `references/cognitive-doc-method.md`.
+- ES: Forma por defecto y reglas de PR en `references/rmv-cognitive-doc-method.md`.
 
 ## Decision Gates
 | Situación | Acción |
@@ -52,14 +52,14 @@ Use across Apply/Release to produce technical docs (ADR, runbook, README, guías
 ## Execution Steps
 1. Leé spec + design + apply-progress; clasificá el doc: técnico o ejecutivo.
 2. Escribí el CONTENIDO en `.md` aplicando el método cognitivo (y lenguaje no-técnico si es ejecutivo).
-3. Si es ejecutivo (o se pide export): el orquestador/executor corre `tools/md_to_docx.py` — ver `references/docgen.md`.
+3. Si es ejecutivo (o se pide export): el orquestador/executor corre `tools/md_to_docx.py` — ver `references/rmv-docgen.md`.
 4. Devolvé los artefactos versionables (`.md` siempre; `.docx` cuando aplique).
 
 ## Output Contract
 `status, summary, artifacts (docs .md, docx cuando aplique), risks, next, memory_delta`.
 
 ## References
-- [references/cognitive-doc-method.md](references/cognitive-doc-method.md) — forma por defecto + reglas de docs de PR/review.
-- [references/docgen.md](references/docgen.md) — cómo exportar a `.docx` con marca (perfiles + brand pack configurable).
+- [references/rmv-cognitive-doc-method.md](references/rmv-cognitive-doc-method.md) — forma por defecto + reglas de docs de PR/review.
+- [references/rmv-docgen.md](references/rmv-docgen.md) — cómo exportar a `.docx` con marca (perfiles + brand pack configurable).
 - `.claude/skills/pyramid-brand/` — brand pack por defecto (intercambiable).
 - `rmv.config/rmv.memory-map.yaml` — scope de memoria; `docs/HARNESS.md` — Client Approval Pack.

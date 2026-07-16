@@ -61,6 +61,6 @@ Activá cuando `rmv-code-review` escala (cambio crítico o arquitectónico) o cu
 `status (APPROVED|ESCALATED), summary, artifacts (judgment: tabla de veredictos, rondas, fixes), risks, next, memory_delta`.
 
 ## References
-- [references/prompts-and-formats.md](references/prompts-and-formats.md) — prompts de juez/fix, rúbrica de warnings, tabla de veredictos.
+- [references/rmv-prompts-and-formats.md](references/rmv-prompts-and-formats.md) — prompts de juez/fix, rúbrica de warnings, tabla de veredictos.
 - `rmv.config/rmv.models.yaml` — binding + `judges.judge_a/judge_b` (modelos distintos).
 - `docs/HARNESS.md` — fase Verify y su gate.

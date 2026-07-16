@@ -59,6 +59,6 @@ Use to branch, plan work-unit commits, and prepare (chained) PRs. EXECUTED BY CL
 `status, summary, artifacts (commits, branch, PRs, delivery_strategy), risks, next, memory_delta`.
 
 ## References
-- [references/chaining-details.md](references/chaining-details.md) — estrategias de PRs encadenados (diagramas, tracker, comandos `gh`).
+- [references/rmv-chaining-details.md](references/rmv-chaining-details.md) — estrategias de PRs encadenados (diagramas, tracker, comandos `gh`).
 - `rmv.config/rmv.memory-map.yaml` — scope de memoria / memory scope.
 - `docs/HARNESS.md` — gates de VCS y doble aprobación (Tech Lead PR + Cliente Notion).
