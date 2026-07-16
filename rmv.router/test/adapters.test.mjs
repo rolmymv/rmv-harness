@@ -85,9 +85,65 @@ test("adaptador propaga error HTTP no-ok", async () => {
   await assert.rejects(() => openaiInvoke(binding, { prompt: "x" }, deps));
 });
 
-test("loadModelsConfig expone 18 roles", () => {
+test("loadModelsConfig expone 19 roles", () => {
   const cfg = loadModelsConfig();
-  assert.equal(Object.keys(cfg.roles).length, 18);
+  assert.equal(Object.keys(cfg.roles).length, 19);
+});
+
+test("rmv-judgment-day es executor con jueces en modelos distintos", () => {
+  // ES: dual-blind: executor + judge_a/judge_b en providers distintos (independencia real).
+  // EN: dual-blind: executor + judge_a/judge_b on different providers (real independence).
+  const cfg = loadModelsConfig();
+  const jd = cfg.roles["rmv-judgment-day"];
+  assert.equal(resolveBinding("rmv-judgment-day").executionMode, "executor");
+  assert.ok(jd.judges?.judge_a && jd.judges?.judge_b, "debe declarar judge_a y judge_b");
+  assert.notEqual(jd.judges.judge_a.provider, jd.judges.judge_b.provider, "jueces deben usar providers distintos");
+});
+
+// ============================================================================
+// ES: Tests de execution_mode: distingue roles llm-pure (ruteables por rmv_invoke)
+//     de executors (Agent tool nativo). Guardarraíl del despacho multi-LLM.
+// EN: execution_mode tests: separates llm-pure roles (routable via rmv_invoke)
+//     from executors (native Agent tool). Guardrail for multi-LLM dispatch.
+// ============================================================================
+
+test("resolveBinding expone execution_mode llm-pure para rmv-developer", () => {
+  const b = resolveBinding("rmv-developer");
+  assert.equal(b.executionMode, "llm-pure");
+});
+
+test("resolveBinding marca rmv-figma como executor", () => {
+  const b = resolveBinding("rmv-figma");
+  assert.equal(b.executionMode, "executor");
+});
+
+test("resolveBinding marca rmv-vcs, rmv-uat, rmv-orchestrator como executor", () => {
+  for (const role of ["rmv-vcs", "rmv-uat", "rmv-orchestrator"]) {
+    assert.equal(resolveBinding(role).executionMode, "executor", `${role} debe ser executor`);
+  }
+});
+
+test("execution_mode default es llm-pure cuando el rol lo omite", () => {
+  // ES: config sintética sin execution_mode -> default llm-pure. EN: synthetic config -> default.
+  const cfg = {
+    defaults: { provider: "claude", model: "m" },
+    providers: { claude: { endpoint: "e", api_key_env: "K", kind: "anthropic" } },
+    roles: { "rmv-x": { provider: "claude" } },
+  };
+  assert.equal(resolveBinding("rmv-x", cfg).executionMode, "llm-pure");
+});
+
+test("todos los llm-pure de la config real NO son executor", () => {
+  // ES: sanity: los 14 roles llm-pure declarados no deben resolverse como executor.
+  // EN: sanity: the 14 declared llm-pure roles must not resolve as executor.
+  const llmPure = [
+    "rmv-backlog", "rmv-requirements", "rmv-architect", "rmv-cloud-architect",
+    "rmv-security", "rmv-developer", "rmv-testing", "rmv-qa", "rmv-devops",
+    "rmv-code-review", "rmv-documentation", "rmv-release", "rmv-uxui", "rmv-data",
+  ];
+  for (const role of llmPure) {
+    assert.equal(resolveBinding(role).executionMode, "llm-pure", `${role} debe ser llm-pure`);
+  }
 });
 
 // ============================================================================
@@ -169,47 +225,4 @@ test("adaptador ollama: error no-timeout se propaga sin reempacar", async () => 
       return true;
     },
   );
-});
-
-// ============================================================================
-// ES: Tests de execution_mode (HRN-05 — orquestación portable).
-// EN: execution_mode tests (HRN-05 — portable orchestration).
-// ============================================================================
-
-test("resolveBinding incluye executionMode llm-pure para rmv-architect", () => {
-  // ES: Roles LLM-puro deben ser invocables vía rmv_invoke desde cualquier entorno.
-  // EN: LLM-pure roles must be invocable via rmv_invoke from any environment.
-  const b = resolveBinding("rmv-architect");
-  assert.equal(b.executionMode, "llm-pure");
-});
-
-test("resolveBinding incluye executionMode executor para rmv-vcs", () => {
-  // ES: Roles executor requieren Agent tool (Claude Code) — no deben enrutarse por rmv_invoke.
-  // EN: Executor roles require Agent tool (Claude Code) — must not route via rmv_invoke.
-  const b = resolveBinding("rmv-vcs");
-  assert.equal(b.executionMode, "executor");
-});
-
-test("todos los roles llm-pure devuelven executionMode llm-pure", () => {
-  // ES: Verifica que los 14 roles LLM-puro están correctamente marcados.
-  // EN: Verifies the 14 llm-pure roles are correctly marked.
-  const llmPureRoles = [
-    "rmv-backlog", "rmv-requirements", "rmv-architect", "rmv-cloud-architect",
-    "rmv-security", "rmv-developer", "rmv-testing", "rmv-qa", "rmv-devops",
-    "rmv-code-review", "rmv-documentation", "rmv-release", "rmv-uxui", "rmv-data",
-  ];
-  for (const role of llmPureRoles) {
-    const b = resolveBinding(role);
-    assert.equal(b.executionMode, "llm-pure", `${role} debe ser llm-pure`);
-  }
-});
-
-test("todos los roles executor devuelven executionMode executor", () => {
-  // ES: Verifica que los 4 roles executor están correctamente marcados.
-  // EN: Verifies the 4 executor roles are correctly marked.
-  const executorRoles = ["rmv-orchestrator", "rmv-vcs", "rmv-uat", "rmv-figma"];
-  for (const role of executorRoles) {
-    const b = resolveBinding(role);
-    assert.equal(b.executionMode, "executor", `${role} debe ser executor`);
-  }
 });

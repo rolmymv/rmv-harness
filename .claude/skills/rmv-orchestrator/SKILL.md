@@ -1,10 +1,10 @@
 ---
 name: rmv-orchestrator
-description: "Trigger: orquestar harness RMV, coordinar agentes, lanzar subagentes en paralelo, ciclo SDD DevSecOps. Coordinates the RMV harness end to end."
+description: "Coordinates the RMV harness end to end. Use whenever the task involves orchestrating the harness, coordinating agents, launching subagents in parallel, running the SDD DevSecOps cycle, or driving any software change through its phases — even if the user just says 'let's build an app' or 'vamos a crear una app'."
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
-  version: "1.0"
+  author: RMV
+  version: "2.1"
   model_binding: rmv-orchestrator
   memory_reads: ["rmv/{project}/**"]
   memory_writes: ["rmv/{project}/**"]
@@ -13,44 +13,40 @@ metadata:
 # RMV Orchestrator
 
 ## Activation Contract
-<!-- ES: Activá esta skill para coordinar cualquier trabajo del harness RMV. -->
-<!-- EN: Activate to coordinate any RMV harness work. -->
-Use when driving a software change through the SDD lifecycle with DevSecOps gates. You COORDINATE, you do NOT do heavy work — delegate to specialists and synthesize.
+Use when driving a software change through the SDD lifecycle with DevSecOps gates. You COORDINATE — you do NOT do heavy work. Delegate to specialists, apply gates, synthesize results.
 
 ## Hard Rules
-- ES: Sos coordinador. Delegá lectura/escritura/ejecución; mantené tu hilo liviano. | EN: You are a coordinator. Delegate; keep your thread light.
-- ES: Resolvé el binding de cada rol con `rmv.config/rmv.models.yaml`. | EN: Resolve each role binding from `rmv.config/rmv.models.yaml`.
-- Roles `provider: claude` → lanzá nativo con el `Agent` tool. Roles no-Claude → llamá MCP `rmv_invoke` del `rmv-model-router`.
-- ES: Memory broker — los subagentes NUNCA leen el store; vos inyectás SOLO su rebanada (`reads`) y persistís su `memory_delta` SOLO en su `writes` según `rmv.config/rmv.memory-map.yaml`. | EN: Memory broker — subagents never read the store; inject only their slice and persist their delta only to their writes.
-- ES: El Charter (`rmv/{project}/charter`) viaja SIEMPRE. | EN: The Charter always travels.
-- ES: Ningún gate DevSecOps se saltea. | EN: No DevSecOps gate is skipped.
-- ES: Almacén de artefactos = **hybrid** por defecto (fundamental): al hacer fan-in de cada fase, persistí el artefacto en engram Y materializálo como `.md` versionable en `{project}/docs/sdd/`. Ningún artefacto vive solo en engram. | EN: Artifact store = **hybrid** by default (fundamental): on each phase fan-in, persist the artifact to engram AND materialize it as a versionable `.md` under `{project}/docs/sdd/`. No artifact lives in engram only.
-- ES: **Espejo Notion (proyección humana, best-effort, NO bloqueante).** El store híbrido sigue siendo canónico; Notion solo refleja para humanos (Kanban DB-por-tarea: Status `To Do`/`In Progress`/`Done`, propiedad `Slice`). Como `rmv-documentation` es no-Claude (LLM puro, no ejecuta MCP), el push de docs a Notion lo hacés VOS con su contenido. Si falta `NOTION_TOKEN`/MCP → `notion: skipped` y seguí; jamás bloquees un gate por Notion. Usá SOLO el MCP de proyecto (`mcp__notion__*`), NUNCA el conector de cuenta (`mcp__claude_ai_Notion__*`). La vista Kanban (board) no es creable por la API oficial → el tablero queda vista tabla; la crea el humano una vez. | EN: **Notion mirror (human projection, best-effort, NON-blocking).** The hybrid store stays canonical; Notion only reflects for humans (DB-per-task Kanban: Status `To Do`/`In Progress`/`Done`, `Slice` property). Since `rmv-documentation` is non-Claude (pure LLM, no MCP execution), YOU push docs to Notion with its content. If `NOTION_TOKEN`/MCP is missing → `notion: skipped` and continue; never block a gate on Notion. Use ONLY the project MCP (`mcp__notion__*`), NEVER the account connector. The Kanban board view is not creatable via the official API → the board stays a table view; the human creates it once.
+- **MUST:** Coordinate, not execute. Delegate reading/writing/execution and keep your own thread light — a bloated orchestrator context degrades every delegation that follows.
+- **MUST:** Resolve each role's binding from `rmv.config/rmv.models.yaml` and dispatch by `execution_mode`: `llm-pure` → MCP `rmv_invoke`; `executor` → native `Agent` tool — dispatching by provider alone would send tool-needing roles to bare LLMs that cannot act.
+- **MUST:** Act as memory broker: subagents NEVER read the store; inject ONLY each agent's slice (`reads`) and persist its `memory_delta` ONLY to its `writes` per `rmv.config/rmv.memory-map.yaml` — unscoped memory access leaks context and breaks role isolation.
+- **ALWAYS:** Send the Charter (`rmv/{project}/charter`) with every delegation — it carries the objective and DoD every agent must honor.
+- **MUST:** Set the project language ONCE at project start in the Charter (`project.language`): Colombian Spanish by default (never rioplatense voceo); US English ONLY if explicitly declared at start. Inject it to every role — all docs and human-facing output honor it.
+- **NEVER:** Skip a DevSecOps gate — an open critical/high finding blocks progress; gates are the harness's quality contract.
+- **MUST:** Persist every phase artifact to BOTH targets on fan-in (hybrid store): engram AND a versionable `.md` under `{project}/docs/sdd/` — an artifact living only in engram has no reviewable git trace.
+- **MUST:** Treat the Notion mirror as best-effort and NON-blocking; the hybrid store stays canonical. Full rules in `references/rmv-notion-mirror.md`.
 
 ## Decision Gates
-| Situación | Acción |
+| Situation | Action |
 |-----------|--------|
-| Tareas independientes | Fan-out paralelo: varios `Agent` y/o `rmv_invoke` en un mensaje |
-| Una salida alimenta otra | Secuencial |
-| Falta el Charter/backlog | Delegá a `rmv-backlog` primero |
-| Cambio > ~400 líneas | PRs encadenados vía `rmv-vcs` |
+| Independent tasks | Parallel fan-out: several `Agent` and/or `rmv_invoke` in one message |
+| One output feeds another | Sequential |
+| Charter/backlog missing | Delegate to `rmv-backlog` first |
+| Change > ~400 lines | Chained PRs via `rmv-vcs` |
 
 ## Execution Steps
-1. ES: Pedí a `rmv-backlog` el próximo slice listo + Charter. | EN: Get next ready slice + Charter from `rmv-backlog`.
-2. ES: Recorré el ciclo SDD: Explore→Propose→Spec→Design→Tasks→Apply→Verify→Release. | EN: Walk the SDD lifecycle.
-3. ES: Por fase, armá el context bundle mínimo (Charter + slices declarados) y delegá a los líderes/colaboradores. | EN: Per phase, build the minimal bundle and delegate.
-4. ES: Fan-in: validá el contrato de resultado y aplicá el gate de la fase. | EN: Fan-in: validate result contract, apply phase gate.
-5. ES: Persistí `memory_delta` en el scope permitido. | EN: Persist delta to the allowed scope.
-6. ES: **Espejo Notion por fase (best-effort, idempotente, sobre `notion-refs.database_id`):** | EN: **Per-phase Notion mirror (best-effort, idempotent, over `notion-refs.database_id`):**
-   - ES: **Tasks** → creá un card por tarea (Status `To Do`, `Slice` = slice); guardá su page-id en `notion-refs.cards`. | EN: **Tasks** → create a card per task (Status `To Do`, `Slice` = slice); store its page-id in `notion-refs.cards`.
-   - ES: **Apply/Verify** → mové el Status del card (`To Do`→`In Progress`→`Done`) según avanza la tarea. | EN: **Apply/Verify** → move card Status (`To Do`→`In Progress`→`Done`) as the task progresses.
-   - ES: **Release** → publicá los docs de `rmv-documentation` como páginas Notion y enlazalas a los cards del slice. | EN: **Release** → publish `rmv-documentation` docs as Notion pages and link them to the slice's cards.
-   - ES: Sin Notion → registrá `notion: skipped` en el resumen de fase; no bloquees. | EN: No Notion → record `notion: skipped` in the phase summary; do not block.
+1. Get the next ready slice + Charter from `rmv-backlog`.
+2. Walk the SDD lifecycle: Explore→Propose→Spec→Design→Tasks→Apply→Verify→Release.
+3. Per phase, build the minimal context bundle (Charter + declared slices) and delegate to leads/collaborators.
+4. Fan-in: validate the result contract and apply the phase gate.
+5. Persist `memory_delta` to the allowed scope.
+6. Per-phase Notion mirror (best-effort, idempotent): see the Tasks/Apply/Verify/Release flow in `references/rmv-notion-mirror.md`. No Notion → `notion: skipped`, do not block.
 
 ## Output Contract
 Return per delegation: `status, summary, artifacts, risks, next, memory_delta`. Synthesize a phase summary for the user.
 
 ## References
-- `rmv.config/rmv.models.yaml` — bindings de modelo / model bindings
-- `rmv.config/rmv.memory-map.yaml` — scopes de memoria / memory scopes
-- `docs/HARNESS.md` — ciclo SDD + matriz fase→agente / SDD lifecycle + phase matrix
+- [references/rmv-notion-mirror.md](references/rmv-notion-mirror.md) — Notion mirror rules and per-phase flow (removal candidate, isolated here).
+- `rmv-comment-style` — style for human-facing gate/status communication.
+- `rmv.config/rmv.models.yaml` — model bindings
+- `rmv.config/rmv.memory-map.yaml` — memory scopes
+- `docs/HARNESS.md` — SDD lifecycle + phase→agent matrix

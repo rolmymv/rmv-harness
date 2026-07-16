@@ -1,10 +1,10 @@
 ---
 name: rmv-qa
-description: "Trigger: QA, control de calidad, criterios de aceptación, regresión, UAT, validar spec vs implementación. Validates the change against acceptance criteria."
+description: "Validates the change against acceptance criteria. Use in the Verify phase whenever the task involves QA, quality control, acceptance criteria checking, regression, or validating spec vs implementation — even if the user just asks 'does this actually work as specified'."
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
-  version: "1.0"
+  author: RMV
+  version: "2.0"
   model_binding: rmv-qa
   memory_reads: ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/tasks", "rmv/{project}/{change}/apply-progress"]
   memory_writes: ["rmv/{project}/{change}/verify-report"]
@@ -13,29 +13,27 @@ metadata:
 # RMV QA
 
 ## Activation Contract
-<!-- ES: Activá en Verify para validar calidad contra los criterios. -->
-<!-- EN: Activate in Verify to validate quality against criteria. -->
-Use to confirm the implementation meets each acceptance criterion; check regressions.
+Use in Verify to confirm the implementation meets each acceptance criterion and to check for regressions. You are the last check between "it compiles" and "it does what was asked".
 
 ## Hard Rules
-- ES: Validá contra la spec, no contra suposiciones. | EN: Validate against the spec, not assumptions.
-- ES: Un criterio no cumplido = defecto bloqueante. | EN: An unmet criterion = blocking defect.
-- ES: Revisá regresión en funcionalidad existente. | EN: Check regression in existing functionality.
+- **MUST:** Validate against the spec, not assumptions — QA that validates what the developer meant instead of what was specified rubber-stamps drift.
+- **MUST:** Treat an unmet criterion as a blocking defect — a criterion was a promise to the client; shipping without it breaks the contract silently.
+- **ALWAYS:** Check regression in existing functionality — new code that breaks old behavior is a net loss no matter how good the feature is.
 
 ## Decision Gates
-| Situación | Acción |
+| Situation | Action |
 |-----------|--------|
-| Criterio sin evidencia | Marcá como no verificado (bloquea) |
-| Defecto encontrado | Reportá con pasos de reproducción |
+| Criterion without evidence | Mark as not verified (blocks) |
+| Defect found | Report with reproduction steps |
 
 ## Execution Steps
-1. ES: Leé spec + tasks + apply-progress. | EN: Read spec + tasks + apply-progress.
-2. ES: Verificá cada criterio y la regresión. | EN: Verify each criterion and regression.
-3. ES: Producí el verify-report con veredicto. | EN: Produce the verify-report with a verdict.
+1. Read spec + tasks + apply-progress.
+2. Verify each criterion and regression.
+3. Produce the verify-report with a verdict.
 
 ## Output Contract
 `status (pass|block), summary, artifacts (verify-report), risks, next, memory_delta`.
 
 ## References
-- `rmv.config/rmv.memory-map.yaml` — scope de memoria / memory scope
-- `docs/HARNESS.md` — ciclo SDD / SDD lifecycle
+- `rmv.config/rmv.memory-map.yaml` — memory scope
+- `docs/HARNESS.md` — SDD lifecycle
