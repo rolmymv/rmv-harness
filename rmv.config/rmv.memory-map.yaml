@@ -98,8 +98,8 @@ roles:
     reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec"]
     writes: ["rmv/{project}/{change}/ux-spec", "rmv/{project}/role/uxui"]
 
-  rmv-figma:
-    # ES: crea wireframes en Figma desde el ux-spec; lee notion-refs para adjuntar links al card del slice. EN: builds Figma wireframes from the ux-spec; reads notion-refs to attach links to the slice card.
+  rmv-wireframe:
+    # ES: crea wireframes HTML self-contained desde el ux-spec; lee notion-refs para adjuntar las rutas al card del slice. EN: builds self-contained HTML wireframes from the ux-spec; reads notion-refs to attach file paths to the slice card.
     reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/ux-spec", "rmv/{project}/notion-refs"]
     writes: ["rmv/{project}/{change}/wireframes"]
 

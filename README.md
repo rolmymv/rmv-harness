@@ -21,7 +21,7 @@ An AI-powered SDD + DevSecOps development harness built on Claude Code.
 ┌───────▼───────────────────▼─────────────┐
 │            SPECIALISTS LAYER            │
 │  backlog · requirements · architect     │
-│  security · uxui · figma · data         │
+│  security · uxui · wireframe · data      │
 │  developer · testing · qa · devops      │
 │  vcs · code-review · docs · release     │
 └───────────────┬─────────────────────────┘
@@ -46,7 +46,7 @@ An AI-powered SDD + DevSecOps development harness built on Claude Code.
 | rmv-cloud-architect | Cloud Architecture | Claude Opus |
 | rmv-security | DevSecOps gatekeeper | Claude Opus |
 | rmv-uxui | UI/UX | Claude Sonnet |
-| rmv-figma | Figma wireframes | Claude Sonnet |
+| rmv-wireframe | HTML wireframes (self-contained) | Claude Sonnet |
 | rmv-data | Data design | Claude Sonnet |
 | rmv-developer | Implementation | Ollama/local |
 | rmv-testing | Testing | Claude Sonnet |
@@ -90,7 +90,6 @@ An AI-powered SDD + DevSecOps development harness built on Claude Code.
 | Integration | Env Var(s) | Purpose |
 |---|---|---|
 | Notion | `NOTION_TOKEN` | Kanban board per project slice |
-| Figma | `FIGMA_ACCESS_TOKEN` | Wireframe gate in Design phase |
 | n8n | `N8N_API_URL`, `N8N_API_KEY` | DevOps automations |
 
 ---

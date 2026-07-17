@@ -74,15 +74,15 @@ EN: RMV harness step-by-step flow: phase, lead, precedes/waits, skill, model, MC
 | Campo | Valor |
 |---|---|
 | **Líderes / Skill** | `rmv-architect` + `rmv-cloud-architect` |
-| **Colaboradores (paralelo)** | `rmv-security`, `rmv-devops`, `rmv-uxui`, `rmv-figma`, `rmv-data` |
+| **Colaboradores (paralelo)** | `rmv-security`, `rmv-devops`, `rmv-uxui`, `rmv-wireframe`, `rmv-data` |
 | **Propósito** | Diseño técnico (`design.md`), threat model STRIDE, pipeline, stack greenfield, UX y datos. |
 | **Espera a** | `spec` (aprobada en gate de Alcance). |
 | **Precede a** | Tasks. |
-| **Modelos** | architect / cloud-architect **claude-opus-4-7** · security **claude-opus-4-7** · devops **claude-sonnet-4-6** · uxui **claude-sonnet-4-6** · figma **claude-sonnet-4-6** · data **claude-sonnet-4-6** |
+| **Modelos** | architect / cloud-architect **claude-opus-4-7** · security **claude-opus-4-7** · devops **claude-sonnet-4-6** · uxui **claude-sonnet-4-6** · wireframe **claude-sonnet-4-6** · data **claude-sonnet-4-6** |
 | **Gates DevSecOps** | Threat model (STRIDE) + pipeline + confirmación de stack greenfield (ADR) + cumplimiento de políticas de plataforma + **Gate de Solución** (doble aprobación sobre `solution.md`, absorbe la validación de wireframe). **BLOQUEA** el paso a Tasks. |
-| **Invocación MCP** | **Figma** → `rmv-figma` (Claude-executed) **llama el Figma MCP directamente** (Execution Step 3: crea wireframes, devuelve links). Sin MCP/token → `not-executable` que **BLOQUEA** el gate de Solución en apps con UI. **Crítico, NO eliminable.** · **Notion** (best-effort) → el **orquestador** llama `mcp__notion__*` para adjuntar los links de wireframe al card del slice y publicar la firma del cliente. Sin token → `notion: skipped`, no bloquea. |
+| **Wireframes** | `rmv-wireframe` (Claude-executed) **escribe HTML self-contained vía FS** (Execution Step 3) en `docs/sdd/{change}/wireframes/` y los enlaza desde `solution.md`. **No usa MCP externo.** Sin `ux-spec` → `not-executable`. La aprobación del cliente **BLOQUEA** el gate de Solución en apps con UI. · **Notion** (best-effort) → el **orquestador** llama `mcp__notion__*` para adjuntar las rutas de los wireframes al card del slice y publicar la firma del cliente. Sin token → `notion: skipped`, no bloquea. |
 
-> **Apps sin UI** (CLI, librería, batch): la fase UI/UX (`rmv-uxui` + `rmv-figma`) se **OMITE** vía waiver documentado.
+> **Apps sin UI** (CLI, librería, batch): la fase UI/UX (`rmv-uxui` + `rmv-wireframe`) se **OMITE** vía waiver documentado.
 
 ## Paso 5 — Tasks
 
@@ -159,7 +159,7 @@ EN: RMV harness step-by-step flow: phase, lead, precedes/waits, skill, model, MC
 | rmv-debugging | claude | claude-sonnet-4-6 | Agent nativo |
 | rmv-uat | claude | claude-sonnet-4-6 | Agent nativo |
 | rmv-uxui | claude | claude-sonnet-4-6 | Agent nativo |
-| rmv-figma | claude | claude-sonnet-4-6 | Agent nativo |
+| rmv-wireframe | claude | claude-sonnet-4-6 | Agent nativo |
 | rmv-data | claude | claude-sonnet-4-6 | Agent nativo |
 | rmv-release | claude | claude-haiku-4-5 | Agent nativo |
 | **rmv-developer** | **ollama** | **gemma4:26b-a4b-it-q4_K_M** | **MCP `rmv_invoke`** |
@@ -171,12 +171,11 @@ EN: RMV harness step-by-step flow: phase, lead, precedes/waits, skill, model, MC
 | MCP | Env | Fase(s) | Rol que lo usa |
 |---|---|---|---|---|
 | MCP | Env | Fase(s) | Rol que lo invoca | Estado |
-| **Notion** | `NOTION_TOKEN` | Explore, Spec, Design, Tasks, Apply, Verify, Release | rmv-backlog (Kanban, invoca directo), orquestador (cards/status/firma cliente/publica docs), rmv-figma (links wireframe) | **Candidato a eliminación** ⚠️ best-effort, nunca bloquea; aislado para retirarlo sin tocar core (ver nota) |
-| **Figma** | `FIGMA_API_KEY` | Design | rmv-figma (invoca el MCP directo) | **Crítico, NO eliminable** — gate bloqueante en apps con UI |
+| **Notion** | `NOTION_TOKEN` | Explore, Spec, Design, Tasks, Apply, Verify, Release | rmv-backlog (Kanban, invoca directo), orquestador (cards/status/firma cliente/publica docs), rmv-wireframe (rutas wireframe) | **Candidato a eliminación** ⚠️ best-effort, nunca bloquea; aislado para retirarlo sin tocar core (ver nota) |
 | **n8n** | `N8N_API_URL`, `N8N_API_KEY` | Release/DevOps | rmv-devops (automatizaciones) | Opcional |
 | **rmv-model-router** | `ANTHROPIC_API_KEY`, etc. | Todas | orquestador (despacha roles no-Claude vía `rmv_invoke`) | Core |
 
-> **Nota — Notion es candidato a eliminación del harness.** El store híbrido (engram + `.md` en git) es el canónico; Notion solo espeja para humanos (best-effort, NUNCA bloquea un gate). Su lógica vive aislada en `rmv-orchestrator/references/rmv-notion-mirror.md` justamente para poder retirarlo sin tocar el core: si se retira, se borra ese reference y su enlace en el `SKILL.md` del orquestador, y nada más depende de él. **Figma NO comparte este estado**: es un gate bloqueante de validación de cliente en apps con UI.
+> **Nota — Notion es candidato a eliminación del harness.** El store híbrido (engram + `.md` en git) es el canónico; Notion solo espeja para humanos (best-effort, NUNCA bloquea un gate). Su lógica vive aislada en `rmv-orchestrator/references/rmv-notion-mirror.md` justamente para poder retirarlo sin tocar el core: si se retira, se borra ese reference y su enlace en el `SKILL.md` del orquestador, y nada más depende de él. **Nota:** el harness ya NO usa Figma — los wireframes se generan como HTML self-contained local (`rmv-wireframe`), sin MCP externo; su aprobación sigue siendo un gate bloqueante de validación de cliente en apps con UI.
 
 ## ⚠️ Inconsistencias detectadas (a resolver)
 

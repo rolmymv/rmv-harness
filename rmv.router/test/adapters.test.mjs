@@ -85,9 +85,11 @@ test("adaptador propaga error HTTP no-ok", async () => {
   await assert.rejects(() => openaiInvoke(binding, { prompt: "x" }, deps));
 });
 
-test("loadModelsConfig expone 19 roles", () => {
+test("loadModelsConfig expone 20 roles", () => {
+  // ES: 18 base + rmv-debugging (HRN, PR #10) + rmv-wireframe (HRN-13, reemplaza rmv-figma) = 20.
+  // EN: 18 base + rmv-debugging + rmv-wireframe (replaces rmv-figma) = 20.
   const cfg = loadModelsConfig();
-  assert.equal(Object.keys(cfg.roles).length, 19);
+  assert.equal(Object.keys(cfg.roles).length, 20);
 });
 
 test("rmv-judgment-day es executor con jueces en modelos distintos", () => {
@@ -112,8 +114,8 @@ test("resolveBinding expone execution_mode llm-pure para rmv-developer", () => {
   assert.equal(b.executionMode, "llm-pure");
 });
 
-test("resolveBinding marca rmv-figma como executor", () => {
-  const b = resolveBinding("rmv-figma");
+test("resolveBinding marca rmv-wireframe como executor", () => {
+  const b = resolveBinding("rmv-wireframe");
   assert.equal(b.executionMode, "executor");
 });
 

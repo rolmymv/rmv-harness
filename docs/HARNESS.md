@@ -29,12 +29,12 @@ Cada rol declara `execution_mode` en `rmv.config/rmv.models.yaml`. El orquestado
 
 **Roles `llm-pure` (14):** rmv-backlog, rmv-requirements, rmv-architect, rmv-cloud-architect, rmv-security, rmv-developer, rmv-testing, rmv-qa, rmv-devops, rmv-code-review, rmv-documentation, rmv-release, rmv-uxui, rmv-data.
 
-**Roles `executor` (4):** rmv-orchestrator, rmv-vcs, rmv-uat, rmv-figma.
+**Roles `executor` (4):** rmv-orchestrator, rmv-vcs, rmv-uat, rmv-wireframe.
 
-> ES: Los roles `executor` necesitan herramientas reales (Bash, FS, MCP figma). En entornos sin
+> ES: Los roles `executor` necesitan herramientas reales (Bash, FS). En entornos sin
 > `Agent tool`, el orquestador debe devolver un error claro indicando qué rol está bloqueado.
 > La portabilidad completa de ejecutores es objetivo de HRN-06.
-> EN: `executor` roles need real tools (Bash, FS, MCP figma). In environments without `Agent tool`,
+> EN: `executor` roles need real tools (Bash, FS). In environments without `Agent tool`,
 > the orchestrator must return a clear error indicating which role is blocked.
 > Full executor portability is the goal of HRN-06.
 
@@ -60,7 +60,7 @@ cuando una salida alimenta a otra. / Independent roles fan out in one batch; seq
 | rmv-cloud-architect | Arquitectura cloud (AWS) | Claude Opus |
 | rmv-security | Seguridad / DevSecOps | Claude Opus |
 | rmv-uxui | Puntos críticos de UI/UX | Claude Sonnet |
-| rmv-figma | Wireframes en Figma / validación cliente | Claude (ejecutor) |
+| rmv-wireframe | Wireframes HTML self-contained / validación cliente | Claude (ejecutor) |
 | rmv-data | Diseño de datos y reportes / Data design | Claude Sonnet |
 | rmv-developer | Implementación / código | DeepSeek |
 | rmv-testing | Testing | Claude Sonnet |
@@ -82,7 +82,7 @@ Seguridad shift-left: participa en cada fase. / Security shift-left in every pha
 | Explore | rmv-requirements | rmv-architect, rmv-security | superficie de riesgo |
 | Propose | rmv-orchestrator | rmv-architect, rmv-cloud-architect | — |
 | Spec | rmv-requirements | rmv-qa | seguridad como criterios de aceptación + **gate de Alcance** (doble aprobación Tech Lead + Cliente sobre `scope.md`) |
-| Design | rmv-architect + rmv-cloud-architect | rmv-security, rmv-devops, rmv-uxui, rmv-figma, rmv-data | threat model (STRIDE) + pipeline + confirmación de stack (greenfield) + **gate de Solución** (doble aprobación Tech Lead + Cliente sobre `solution.md`; absorbe la validación de wireframe, apps con UI) + cumplimiento de políticas de plataforma (o waiver ADR) |
+| Design | rmv-architect + rmv-cloud-architect | rmv-security, rmv-devops, rmv-uxui, rmv-wireframe, rmv-data | threat model (STRIDE) + pipeline + confirmación de stack (greenfield) + **gate de Solución** (doble aprobación Tech Lead + Cliente sobre `solution.md`; absorbe la validación de wireframe, apps con UI) + cumplimiento de políticas de plataforma (o waiver ADR) |
 | Tasks | rmv-orchestrator | rmv-testing | tareas de seguridad inyectadas |
 | Apply | rmv-developer | rmv-testing, rmv-documentation, rmv-vcs | secret-scan + SAST pre-commit + registro de hallazgos (sin crítico/alto abierto) |
 | Verify | rmv-qa + rmv-code-review + rmv-security | rmv-testing, rmv-uat | SAST/DAST/SCA · smoke/UAT en vivo · registro de hallazgos cerrado · no push a main |
@@ -116,23 +116,25 @@ Seguridad shift-left: participa en cada fase. / Security shift-left in every pha
 > is unavailable it reports `not-executable` (never fakes a pass).
 
 > ES: **Diseño de UI/UX y validación de wireframe.** En apps CON interfaz, `rmv-uxui` define los
-> puntos críticos de UI/UX (artefacto `ux-spec`) y `rmv-figma` (ejecutada por Claude) materializa
-> wireframes/pantallas iniciales en Figma para validación del cliente/usuario. La aprobación del
-> wireframe es un **gate bloqueante**: no se pasa de Design a Tasks sin ella. En apps SIN UI
-> (CLI, librería, batch) la fase UI/UX se OMITE vía waiver documentado. En paralelo, `rmv-data`
-> define los reportes/analítica de la app (artefacto `data-design`).
+> puntos críticos de UI/UX (artefacto `ux-spec`) y `rmv-wireframe` (ejecutada por Claude) materializa
+> wireframes/pantallas iniciales como **HTML self-contained** (en `docs/sdd/{change}/wireframes/`) para
+> validación del cliente/usuario; el dev los abre en un navegador. La aprobación del wireframe es un
+> **gate bloqueante**: no se pasa de Design a Tasks sin ella. En apps SIN UI (CLI, librería, batch) la
+> fase UI/UX se OMITE vía waiver documentado. En paralelo, `rmv-data` define los reportes/analítica de
+> la app (artefacto `data-design`).
 > EN: **UI/UX design and wireframe validation.** In apps WITH a UI, `rmv-uxui` defines the critical
-> UI/UX points (`ux-spec` artifact) and `rmv-figma` (Claude-executed) builds wireframes/initial
-> screens in Figma for client/user validation. Wireframe approval is a **blocking gate**: no move
-> from Design to Tasks without it. Apps with NO UI skip the UI/UX phase via a documented waiver.
-> In parallel, `rmv-data` defines the app's reports/analytics (`data-design` artifact).
+> UI/UX points (`ux-spec` artifact) and `rmv-wireframe` (Claude-executed) builds wireframes/initial
+> screens as **self-contained HTML** (under `docs/sdd/{change}/wireframes/`) for client/user validation;
+> the dev opens them in a browser. Wireframe approval is a **blocking gate**: no move from Design to
+> Tasks without it. Apps with NO UI skip the UI/UX phase via a documented waiver. In parallel,
+> `rmv-data` defines the app's reports/analytics (`data-design` artifact).
 
 > ES: **Proyección humana en Notion (espejo, best-effort, NO bloqueante).** El store híbrido
 > (engram + `.md` en git) es canónico; Notion solo proyecta para humanos. Modelo: un **Kanban
 > DB-por-tarea** (Status `To Do`/`In Progress`/`Done`, propiedad `Slice` agrupadora). Reparto:
 > `rmv-backlog` asegura la DB y registra los slices en **Explore/Propose**; el orquestador crea un
-> card por tarea en **Tasks** y mueve su Status en **Apply/Verify**; `rmv-figma` adjunta los links
-> de wireframe al card del slice en **Design**; en **Release** el orquestador publica los docs de
+> card por tarea en **Tasks** y mueve su Status en **Apply/Verify**; `rmv-wireframe` adjunta las rutas
+> de los wireframes HTML al card del slice en **Design**; en **Release** el orquestador publica los docs de
 > `rmv-documentation` (rol no-Claude que NO ejecuta MCP) y los enlaza por slice. Los punteros
 > (`database_id`, `slices`, `cards`) viven en `rmv/{project}/notion-refs`. Sin `NOTION_TOKEN`/MCP →
 > `notion: skipped` y el ciclo continúa; ningún gate se bloquea por Notion.
@@ -144,8 +146,8 @@ Seguridad shift-left: participa en cada fase. / Security shift-left in every pha
 > (engram + git `.md`) is canonical; Notion is only a human projection. Model: a **DB-per-task
 > Kanban** (Status `To Do`/`In Progress`/`Done`, grouping `Slice` property). Split: `rmv-backlog`
 > ensures the DB and registers slices in **Explore/Propose**; the orchestrator creates a card per
-> task in **Tasks** and moves its Status in **Apply/Verify**; `rmv-figma` attaches wireframe links
-> to the slice card in **Design**; in **Release** the orchestrator publishes `rmv-documentation`
+> task in **Tasks** and moves its Status in **Apply/Verify**; `rmv-wireframe` attaches the HTML wireframe
+> paths to the slice card in **Design**; in **Release** the orchestrator publishes `rmv-documentation`
 > docs (a non-Claude role that does NOT run MCP) and links them per slice. Pointers (`database_id`,
 > `slices`, `cards`) live in `rmv/{project}/notion-refs`. No `NOTION_TOKEN`/MCP → `notion: skipped`
 > and the cycle continues; no gate blocks on Notion.
@@ -164,7 +166,7 @@ changes, the pack is regenerated.
 | Documento / Document | Se deriva de / Derived from | Se emite tras / Issued after | Plantilla / Template |
 |----------------------|------------------------------|------------------------------|----------------------|
 | `scope.md` — Alcance | `explore.md` + `spec.md` | Spec | `templates/client-pack/scope.template.md` |
-| `solution.md` — Solución y diseño | `design.md` + wireframes | Design | `templates/client-pack/solution.template.md` |
+| `solution.md` — Solución y diseño | `design.md` + wireframes HTML | Design | `templates/client-pack/solution.template.md` |
 | `delivery.md` — Acta de entrega | `verify` + criterios de aceptación | Verify | `templates/client-pack/delivery.template.md` |
 
 ES: Genera el contenido `rmv-documentation` (rol llm-pure); lo materializa el orquestador como
@@ -341,7 +343,6 @@ secrets**). They stay **unverified** until credentials are loaded and `rmv_healt
 | MCP | Env | Lo usa / Used by |
 |-----|-----|------------------|
 | Notion | `NOTION_TOKEN` | rmv-backlog (Kanban/seguimiento), rmv-documentation (docs) |
-| Figma | `FIGMA_API_KEY` | rmv-figma (wireframes) |
 | n8n | `N8N_API_URL`, `N8N_API_KEY` | rmv-devops (automatizaciones) |
 
 > ES: **Notion no reemplaza el almacén híbrido.** Es una proyección para humanos (tablero Kanban,
