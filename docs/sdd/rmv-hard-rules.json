@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-17T10:03:35.125Z",
+  "generated_at": "2026-07-17T14:16:20.973Z",
   "source": "C:\\Users\\Rolmy\\OneDrive\\Proyectos Personales\\IA Develop Harness\\.claude\\skills",
   "roles": {
     "rmv-architect": [
@@ -308,6 +308,10 @@
       {
         "kind": "ALWAYS",
         "text": "**ALWAYS:** Check regression in existing functionality — new code that breaks old behavior is a net loss no matter how good the feature is."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Report a criterion as met without captured evidence — an assertion of \"done\" without proof is how unverified work reaches Release."
       }
     ],
     "rmv-release": [
