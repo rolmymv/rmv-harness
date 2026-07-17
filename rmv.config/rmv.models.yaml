@@ -85,6 +85,10 @@ roles:
     provider: ollama
     model: gemma4:26b-a4b-it-q4_K_M #ES: Probando ollama como developer
     execution_mode: llm-pure
+  rmv-debugging:
+    provider: claude               # ES: causa raíz exige razonamiento fuerte / EN: root-cause needs strong reasoning
+    model: claude-sonnet-4-6
+    execution_mode: llm-pure
   rmv-testing:
     provider: claude
     model: claude-sonnet-4-6

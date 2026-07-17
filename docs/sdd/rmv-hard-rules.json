@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-16T16:28:01.295Z",
+  "generated_at": "2026-07-17T10:03:35.125Z",
   "source": "C:\\Users\\Rolmy\\OneDrive\\Proyectos Personales\\IA Develop Harness\\.claude\\skills",
   "roles": {
     "rmv-architect": [
@@ -116,6 +116,28 @@
       {
         "kind": "ALWAYS",
         "text": "**ALWAYS:** Distinguish operational (real-time) from analytical (historical/aggregated) reports — they have different freshness, cost, and query patterns; mixing them degrades both."
+      }
+    ],
+    "rmv-debugging": [
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Propose or apply a fix before the root cause is identified — symptom patches mask the defect and breed new bugs, and a fix without a cause is a guess."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Reproduce the failure reliably before analysing it — a bug you cannot trigger on demand you cannot prove you fixed."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Test ONE hypothesis with the SMALLEST possible change at a time — bundling changes hides which one worked and creates new defects."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Write a failing test that reproduces the bug before implementing the fix — an untested fix has no proof it holds and no guard against regression."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** After 3 failed fixes, STOP and question the architecture with the human — repeated failures in different places signal a wrong design, not a wrong hypothesis."
       }
     ],
     "rmv-developer": [

@@ -49,6 +49,11 @@ roles:
     reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design", "rmv/{project}/{change}/tasks", "rmv/{project}/{change}/apply-progress"]
     writes: ["rmv/{project}/{change}/apply-progress"]
 
+  rmv-debugging:
+    # ES: depuración por causa raíz -> lee spec/design/avance, escribe su reporte de debug. EN: root-cause debugging -> reads spec/design/progress, writes its debug report.
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design", "rmv/{project}/{change}/apply-progress"]
+    writes: ["rmv/{project}/{change}/debug", "rmv/{project}/{change}/apply-progress"]
+
   rmv-testing:
     reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/design", "rmv/{project}/{change}/tasks"]
     writes: ["rmv/{project}/{change}/test-plan", "rmv/{project}/{change}/apply-progress"]
