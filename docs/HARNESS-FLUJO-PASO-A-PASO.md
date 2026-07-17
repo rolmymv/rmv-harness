@@ -5,9 +5,10 @@ EN: RMV harness step-by-step flow: phase, lead, precedes/waits, skill, model, MC
 
 # Harness RMV — Flujo de desarrollo paso a paso
 
-> **Fecha:** 2026-07-16 · **Fuentes:** `~/.claude/rmv/HARNESS.md`, `rmv.config/rmv.models.yaml`, `rmv.config/rmv.memory-map.yaml`.
+> **Fecha:** 2026-07-17 · **Fuentes:** `~/.claude/rmv/HARNESS.md`, `rmv.config/rmv.models.yaml`, `rmv.config/rmv.memory-map.yaml`.
 > **Ciclo SDD:** Explore → Propose → Spec → Design → Tasks → Apply → Verify → Release/Archive.
 > Seguridad **shift-left**: `rmv-security` participa en cada fase.
+> Debugging **reactivo**: `rmv-debugging` se activa ante cualquier bug, fallo de test o comportamiento inesperado en CUALQUIER fase, y exige causa raíz ANTES de proponer un fix (Iron Law + 4 fases).
 
 ## Cómo leer este documento
 
@@ -102,6 +103,7 @@ EN: RMV harness step-by-step flow: phase, lead, precedes/waits, skill, model, MC
 |---|---|
 | **Líder / Skill** | `rmv-developer` |
 | **Colaboradores (paralelo)** | `rmv-testing`, `rmv-documentation`, `rmv-vcs` |
+| **Colaborador reactivo** | `rmv-debugging` (ante un bug o fallo de test durante la implementación). |
 | **Propósito** | Implementar el código bajo TDD. Produce `apply-progress`. |
 | **Espera a** | `spec` + `design` + `tasks`. |
 | **Precede a** | Verify. |
@@ -117,6 +119,7 @@ EN: RMV harness step-by-step flow: phase, lead, precedes/waits, skill, model, MC
 |---|---|
 | **Líderes / Skill** | `rmv-qa` + `rmv-code-review` + `rmv-security` |
 | **Colaboradores** | `rmv-testing`, `rmv-uat` |
+| **Colaborador reactivo** | `rmv-debugging` (ante un fallo de QA/smoke: causa raíz antes de devolver el fix a Apply). |
 | **Propósito** | Validar contra criterios de aceptación; review; smoke/UAT en vivo. |
 | **Espera a** | `apply-progress`. |
 | **Precede a** | Release/Archive. |
@@ -152,6 +155,7 @@ EN: RMV harness step-by-step flow: phase, lead, precedes/waits, skill, model, MC
 | rmv-devops | claude | claude-sonnet-4-6 | Agent nativo |
 | rmv-vcs | claude | claude-sonnet-4-6 | Agent nativo |
 | rmv-code-review | claude | claude-sonnet-4-6 | Agent nativo |
+| rmv-debugging | claude | claude-sonnet-4-6 | Agent nativo |
 | rmv-uat | claude | claude-sonnet-4-6 | Agent nativo |
 | rmv-uxui | claude | claude-sonnet-4-6 | Agent nativo |
 | rmv-figma | claude | claude-sonnet-4-6 | Agent nativo |
