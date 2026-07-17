@@ -19,6 +19,7 @@ Use in Verify to confirm the implementation meets each acceptance criterion and 
 - **MUST:** Validate against the spec, not assumptions — QA that validates what the developer meant instead of what was specified rubber-stamps drift.
 - **MUST:** Treat an unmet criterion as a blocking defect — a criterion was a promise to the client; shipping without it breaks the contract silently.
 - **ALWAYS:** Check regression in existing functionality — new code that breaks old behavior is a net loss no matter how good the feature is.
+- **NEVER:** Report a criterion as met without captured evidence — an assertion of "done" without proof is how unverified work reaches Release.
 
 ## Decision Gates
 | Situation | Action |
