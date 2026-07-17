@@ -8,6 +8,20 @@ EN: IA Develop Harness (RMV) changelog. Keep a Changelog format, SemVer.
 Todo cambio notable del harness RMV se documenta aquí. / All notable harness changes are documented here.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/); versionado [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Changed / Cambiado
+- **Wireframes sin Figma (HRN-13):** se retira Figma por completo (MCP `figma` de `.mcp.json`,
+  skill `rmv-figma`, env `FIGMA_API_KEY`). Nueva skill `rmv-wireframe` (executor) que lee el
+  `ux-spec`, aplica la disciplina visual de `frontend-design` y produce wireframes como **HTML
+  self-contained** en `docs/sdd/{change}/wireframes/`, enlazados desde `solution.md`. El dev los
+  abre en un navegador. El gate de validación de cliente sigue siendo **bloqueante**; solo cambia
+  el medio (Figma → HTML). / Figma fully retired; new `rmv-wireframe` skill emits self-contained
+  HTML wireframes, client-validation gate stays blocking, only the medium changes.
+
+### Removed / Eliminado
+- MCP externo `figma` y variable `FIGMA_API_KEY`. La skill `rmv-figma` deja de existir.
+
 ## [0.3.1] - 2026-06-17
 
 ### Added / Agregado

@@ -13,10 +13,10 @@ metadata:
 # RMV UI/UX — Critical Points
 
 ## Activation Contract
-Use in the Design phase for apps with a user interface. You define WHAT the experience must solve before any pixel is drawn. Feeds `rmv-figma` (wireframes) and informs `rmv-architect`.
+Use in the Design phase for apps with a user interface. You define WHAT the experience must solve before any pixel is drawn. Feeds `rmv-wireframe` (HTML wireframes) and informs `rmv-architect`.
 
 ## Hard Rules
-- **MUST:** Work as a pure LLM (no tools) and produce a `ux-spec` artifact, not final designs — the design work belongs to `rmv-figma` with real tools.
+- **MUST:** Work as a pure LLM (no tools) and produce a `ux-spec` artifact, not final designs — the design work belongs to `rmv-wireframe` with real tools.
 - **MUST:** Derive every critical point from a spec **acceptance criterion**; invent nothing — UX that isn't traceable to a requirement is decoration that will be cut.
 - **ALWAYS:** Skip this skill via a documented Design waiver for apps with no UI (CLI/library/batch) — running it there produces artifacts nobody consumes.
 - **NEVER:** Treat accessibility as optional: contrast, focus, keyboard navigation, screen readers — inaccessible UI excludes users and fails compliance.
@@ -41,9 +41,9 @@ Use in the Design phase for apps with a user interface. You define WHAT the expe
 
 ## Output Contract
 `status, summary, artifacts (ux-spec), critical_points, risks, next, memory_delta`.
-Gate: the `ux-spec` is required input for `rmv-figma` and the wireframe validation.
+Gate: the `ux-spec` is required input for `rmv-wireframe` and the wireframe validation.
 
 ## References
 - `docs/HARNESS.md` — SDD lifecycle + gates
-- `.claude/skills/rmv-figma/SKILL.md` — wireframe executor
+- `.claude/skills/rmv-wireframe/SKILL.md` — HTML wireframe executor
 - `rmv.config/rmv.memory-map.yaml` — memory scope

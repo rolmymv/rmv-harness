@@ -1,6 +1,6 @@
 <!--
 PLANTILLA — Client Approval Pack · Solución y diseño
-Se DERIVA de: docs/sdd/{change}/design.md + wireframes (Figma)
+Se DERIVA de: docs/sdd/{change}/design.md + wireframes (HTML self-contained en docs/sdd/{change}/wireframes/)
 La genera: rmv-documentation · La materializa: rmv-orchestrator en docs/client-pack/{change}/solution.md
 Reglas: idioma del cliente, SIN jerga técnica. El diagrama es Mermaid AGNÓSTICO de proveedor (DD-6):
   cajas conceptuales + notas de beneficio, NUNCA iconos ni nombres de servicio AWS/GCP.
@@ -20,7 +20,7 @@ A continuación, las pantallas principales de la aplicación tal como las usará
 
 {{enlaces_o_imagenes_wireframes}}
 
-> Estos son los diseños iniciales (wireframes). Su aprobación nos permite avanzar a construir.
+> Estos son los diseños iniciales (wireframes HTML — se abren en un navegador). Su aprobación nos permite avanzar a construir.
 
 ## ¿Cómo funciona por dentro? (en simple)
 

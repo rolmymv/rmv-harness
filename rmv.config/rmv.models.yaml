@@ -45,7 +45,7 @@ providers:
 #     `execution_mode` decide CÓMO despacha el orquestador, NO qué modelo piensa:
 #       - llm-pure: rol texto->texto. Se despacha por `rmv_invoke` (router MCP) y
 #         admite CUALQUIER provider (ollama/claude/api). Libertad total de modelo.
-#       - executor: rol que necesita herramientas reales (Bash/FS/MCP figma). Se
+#       - executor: rol que necesita herramientas reales (Bash/FS). Se
 #         lanza con el `Agent tool` nativo (solo Claude Code). NO ruteable a un LLM
 #         pelado; `rmv_invoke` lo rechaza con código EXECUTOR_ROLE.
 #     `provider`/`model` siguen siendo libres por rol; `execution_mode` es el
@@ -53,7 +53,7 @@ providers:
 # EN: Role -> provider + model + execution mode.
 #     `execution_mode` decides HOW the orchestrator dispatches, NOT which model
 #     thinks: `llm-pure` = text->text, dispatched via `rmv_invoke`, any provider;
-#     `executor` = needs real tools (Bash/FS/figma MCP), launched via native
+#     `executor` = needs real tools (Bash/FS), launched via native
 #     `Agent tool` (Claude Code only), rejected by `rmv_invoke` with EXECUTOR_ROLE.
 # ============================================================================
 roles:
@@ -138,10 +138,10 @@ roles:
     provider: claude              # ES: define puntos críticos de UI/UX (LLM puro) / EN: defines critical UI/UX points (pure LLM)
     model: claude-sonnet-4-6
     execution_mode: llm-pure
-  rmv-figma:
-    provider: claude              # ES: crea wireframes en Figma vía MCP (debe ser Claude) / EN: builds Figma wireframes via MCP (must be Claude)
+  rmv-wireframe:
+    provider: claude              # ES: escribe HTML self-contained vía FS (debe ser Claude) / EN: writes self-contained HTML via FS (must be Claude)
     model: claude-sonnet-4-6
-    execution_mode: executor      # ES: dibuja en Figma vía MCP / EN: draws in Figma via MCP
+    execution_mode: executor      # ES: escribe el archivo .html vía FS / EN: writes the .html file via FS
   rmv-data:
     provider: claude              # ES: diseño de datos/reportes (LLM puro) / EN: data/report design (pure LLM)
     model: claude-sonnet-4-6

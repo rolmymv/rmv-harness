@@ -196,6 +196,26 @@ refuerza el #10 (Notion como portal de cliente listo para vender).
 
 ---
 
+## HRN-13 — Retirar Figma → wireframes HTML `[IN PROGRESS]` ★★
+
+**Prioridad**: retiro de dependencia externa. Simplifica el harness y elimina la cuenta Figma
++ `FIGMA_API_KEY` como prerequisito, sin perder el gate de validación de cliente.
+
+Retiro total de Figma (MCP + skill `rmv-figma` + env + menciones). Nueva skill `rmv-wireframe`
+(executor) que lee el `ux-spec`, aplica `frontend-design` y produce wireframes como **HTML
+self-contained** en `docs/sdd/{change}/wireframes/`, enlazados desde `solution.md`. El dev los
+abre en un navegador o los carga manualmente en una herramienta de diseño (fuera del harness).
+
+**Criterios de aceptación**:
+- Ninguna referencia viva a Figma en config/skills/docs operativos (históricos conservados)
+- Skill `rmv-wireframe` (author RMV, inglés, reglas MUST/NEVER) que lee `ux-spec` y produce `.html`
+- HTML self-contained (CSS/JS inline, sin CDNs), abre offline en browser
+- `.html` en `docs/sdd/{change}/wireframes/`, enlazado desde `solution.md` (Approval Pack intacto)
+- Gate de validación de cliente sigue **bloqueante** (Design → Tasks)
+- `.mcp.json` sin server `figma`; el harness arranca sin `FIGMA_API_KEY`
+
+---
+
 ## Ledger
 
 | Fecha | Evento |
@@ -212,3 +232,4 @@ refuerza el #10 (Notion como portal de cliente listo para vender).
 | 2026-06-19 | HRN-07 DONE (SDD liviano): gate de doble aprobación. approvals.template.md (fuente de verdad de firmas), regla en docs/HARNESS.md + tabla del ciclo (Spec→gate Alcance, Design→gate Solución que absorbe wireframe). Firma humana por versión, changes-requested, awaiting-approval en CI. HRN-07+08 van en un mismo PR. |
 | 2026-06-19 | HRN-07 DD-7 (superficies de firma): Tech Lead firma con botón Approve del PR de GitHub; Cliente firma con dropdown en página Notion. approvals.md = espejo que el orquestador escribe leyendo ambas superficies (el humano nunca lo edita a mano). Ausencia de superficie ≠ approved. Mini-app de aprobación = evolución futura (#10). |
 | 2026-06-19 | HRN-12 DONE (SDD completo): módulo rmv.approvals/ automatiza el gate. state.mjs fail-closed, security.mjs (sanitize tokens + identidad), surfaces/{github-pr,notion-doc}, render/{mermaid,md-to-blocks}, approvals-file, index (syncApprovals idempotente). 33/33 tests verde, secret-scan PASS. Hexagonal: puertos inyectables. Pendiente: commit en branch propia feat/hrn-12-approval-automation + PR. |
+| 2026-07-17 | HRN-13 iniciado: retiro total de Figma (MCP + skill `rmv-figma` + `FIGMA_API_KEY`). Nueva skill `rmv-wireframe` (executor) genera wireframes HTML self-contained desde el `ux-spec` + `frontend-design`, enlazados desde `solution.md`. Gate de validación de cliente sigue bloqueante; cambia solo el medio (Figma → HTML). SDD: Explore + diseño consolidado (Propose+Spec+Design+Tasks) en `docs/sdd/hrn-13-wireframe-html/`. |

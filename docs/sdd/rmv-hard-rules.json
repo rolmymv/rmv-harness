@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-17T14:16:20.973Z",
+  "generated_at": "2026-07-17T15:53:16.086Z",
   "source": "C:\\Users\\Rolmy\\OneDrive\\Proyectos Personales\\IA Develop Harness\\.claude\\skills",
   "roles": {
     "rmv-architect": [
@@ -200,32 +200,6 @@
       {
         "kind": "MUST",
         "text": "**MUST:** Keep docs in sync with the current spec/design; if the `.md` changes, regenerate the `.docx` — a stale signed docx misrepresents the current agreement."
-      }
-    ],
-    "rmv-figma": [
-      {
-        "kind": "MUST",
-        "text": "**MUST:** Run Claude-executed (uses the Figma MCP). If the MCP or credentials are missing, report `not-executable` — faking a result would let an unvalidated design pass a blocking gate."
-      },
-      {
-        "kind": "MUST",
-        "text": "**MUST:** Materialize only what the `ux-spec` defines; no unspecified features or screens — additions here bypass requirements and inflate scope silently."
-      },
-      {
-        "kind": "MUST",
-        "text": "**MUST:** Deliver wireframe/low-fidelity output to validate flow and content, not polished final UI — high fidelity at this stage anchors the client to visuals instead of function."
-      },
-      {
-        "kind": "NEVER",
-        "text": "**NEVER:** Let the slice move to Tasks without client/user approval of the wireframe (UI apps) — this is a blocking gate; skipping it ships a UI nobody signed off."
-      },
-      {
-        "kind": "ALWAYS",
-        "text": "**ALWAYS:** Record the Figma links + screen inventory in the `wireframes` artifact — without trace, the validation cannot be audited."
-      },
-      {
-        "kind": "NEVER",
-        "text": "**NEVER:** Use the account Notion connector (`mcp__claude_ai_Notion__*`) for the mirror; only the project MCP (`mcp__notion__*`)."
       }
     ],
     "rmv-judgment-day": [
@@ -433,7 +407,7 @@
     "rmv-uxui": [
       {
         "kind": "MUST",
-        "text": "**MUST:** Work as a pure LLM (no tools) and produce a `ux-spec` artifact, not final designs — the design work belongs to `rmv-figma` with real tools."
+        "text": "**MUST:** Work as a pure LLM (no tools) and produce a `ux-spec` artifact, not final designs — the design work belongs to `rmv-wireframe` with real tools."
       },
       {
         "kind": "MUST",
@@ -480,6 +454,36 @@
       {
         "kind": "NEVER",
         "text": "**NEVER:** Push directly to main, and nothing destructive without explicit OK — main is the protected trunk everyone builds on."
+      }
+    ],
+    "rmv-wireframe": [
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Emit self-contained HTML — all CSS/JS inline, no external CDNs, fonts, or remote assets; the client must open it offline in a browser."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Materialize only what the `ux-spec` defines (screens, states, flows); invent no screen or feature — additions bypass requirements and inflate scope silently."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Apply the `frontend-design` skill for visual discipline — a raw wireframe with no typographic/spacing intent reads as broken, not as low-fidelity."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Deliver low/mid-fidelity wireframes, not polished final UI — high fidelity here anchors the client to visuals instead of function."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Write the `.html` under `docs/sdd/{change}/wireframes/` and link it from `solution.md` by relative path — an unlinked wireframe never reaches the Solution gate."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Let the slice move to Tasks without client/user approval of the wireframe (UI apps) — this is a blocking gate; skipping it ships a UI nobody signed off."
+      },
+      {
+        "kind": "ALWAYS",
+        "text": "**ALWAYS:** Record the `.html` paths + screen inventory in the `wireframes` artifact — without trace the validation cannot be audited."
       }
     ]
   }
