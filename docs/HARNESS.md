@@ -129,35 +129,12 @@ Seguridad shift-left: participa en cada fase. / Security shift-left in every pha
 > Tasks without it. Apps with NO UI skip the UI/UX phase via a documented waiver. In parallel,
 > `rmv-data` defines the app's reports/analytics (`data-design` artifact).
 
-> ES: **Proyección humana en Notion (espejo, best-effort, NO bloqueante).** El store híbrido
-> (engram + `.md` en git) es canónico; Notion solo proyecta para humanos. Modelo: un **Kanban
-> DB-por-tarea** (Status `To Do`/`In Progress`/`Done`, propiedad `Slice` agrupadora). Reparto:
-> `rmv-backlog` asegura la DB y registra los slices en **Explore/Propose**; el orquestador crea un
-> card por tarea en **Tasks** y mueve su Status en **Apply/Verify**; `rmv-wireframe` adjunta las rutas
-> de los wireframes HTML al card del slice en **Design**; en **Release** el orquestador publica los docs de
-> `rmv-documentation` (rol no-Claude que NO ejecuta MCP) y los enlaza por slice. Los punteros
-> (`database_id`, `slices`, `cards`) viven en `rmv/{project}/notion-refs`. Sin `NOTION_TOKEN`/MCP →
-> `notion: skipped` y el ciclo continúa; ningún gate se bloquea por Notion.
-> **Reglas duras del espejo:** (1) usar SOLO el MCP de proyecto (`mcp__notion__*`), NUNCA el conector
-> de cuenta (`mcp__claude_ai_Notion__*`); (2) la API oficial crea database + propiedades + cards, pero
-> **NO crea la vista Kanban (board)** —es solo-UI—, así que el tablero queda como **vista tabla** y el
-> humano crea la vista Kanban una vez agrupando por `Status`.
-> EN: **Human projection in Notion (mirror, best-effort, NON-blocking).** The hybrid store
-> (engram + git `.md`) is canonical; Notion is only a human projection. Model: a **DB-per-task
-> Kanban** (Status `To Do`/`In Progress`/`Done`, grouping `Slice` property). Split: `rmv-backlog`
-> ensures the DB and registers slices in **Explore/Propose**; the orchestrator creates a card per
-> task in **Tasks** and moves its Status in **Apply/Verify**; `rmv-wireframe` attaches the HTML wireframe
-> paths to the slice card in **Design**; in **Release** the orchestrator publishes `rmv-documentation`
-> docs (a non-Claude role that does NOT run MCP) and links them per slice. Pointers (`database_id`,
-> `slices`, `cards`) live in `rmv/{project}/notion-refs`. No `NOTION_TOKEN`/MCP → `notion: skipped`
-> and the cycle continues; no gate blocks on Notion.
-
 ## Client Approval Pack — entregables para el cliente / client deliverables
 
 ES: De fases clave del ciclo se DERIVAN documentos que un cliente NO-técnico entiende y firma.
 No duplican los artefactos SDD técnicos: los traducen al idioma del cliente, SIN jerga (STRIDE,
 SAST, DAST, threat model). Fuente de verdad: el `.md` técnico en git; el pack es una proyección
-humana — mismo principio que el espejo Notion. Si el artefacto técnico cambia, el pack se regenera.
+humana. Si el artefacto técnico cambia, el pack se regenera.
 EN: Key phases DERIVE documents a NON-technical client understands and signs. They do not duplicate
 the technical SDD artifacts: they translate them to the client's language, jargon-free. Source of
 truth stays the technical `.md` in git; the pack is a human projection. If the technical artifact
@@ -226,40 +203,39 @@ The approval block inside each pack document is its readable projection. Hard ru
 - ES: Lo opera **`rmv-orchestrator`** (ya es aplicador de gates + memory broker); no hay rol nuevo.
   | EN: Operated by **`rmv-orchestrator`** (already the gate-applier + memory broker); no new role.
 
-### Superficies de firma — dónde hace click cada humano / Signing surfaces
+### Superficie de firma — dónde hace click el humano / Signing surface
 
-ES: `approvals.md` NO es donde se firma; es el ESPEJO versionado de dos superficies reales. Cada
-rol firma donde YA trabaja; el orquestador lee ambas y escribe `approvals.md`.
-EN: `approvals.md` is NOT where signing happens; it's the versioned MIRROR of two real surfaces.
-Each role signs where they already work; the orchestrator reads both and writes `approvals.md`.
+ES: `approvals.md` NO es donde se firma; es el ESPEJO versionado de la superficie real. El Tech
+Lead firma donde YA trabaja (el PR); el orquestador la lee y escribe `approvals.md`.
+EN: `approvals.md` is NOT where signing happens; it's the versioned MIRROR of the real surface.
+The Tech Lead signs where they already work (the PR); the orchestrator reads it and writes `approvals.md`.
 
 | Rol / Role | Superficie / Surface | El click / The click | Lectura del orquestador / Orchestrator read |
 |------------|----------------------|----------------------|----------------------------------------------|
 | **Tech Lead** | Pull Request de GitHub | Botón **"Approve"** del review | Estado del review (`gh`/API); `changes-requested` → gate `changes-requested` |
-| **Cliente / Client** | Página Notion (espejo ya cableado) | **Dropdown** `pending → approved` | Propiedad de estado vía `mcp__notion__*` |
 
-ES: **Reglas duras de las superficies:** (1) el humano NUNCA edita `approvals.md` a mano —el
-orquestador lo escribe leyendo las superficies; (2) la ausencia de una superficie NUNCA equivale a
-`approved` —sin `gh` la firma del Tech Lead se registra manual con traza; sin Notion la firma del
-Cliente queda `awaiting-approval` y `notion: skipped`, pero el gate NO se aprueba; (3) gate abierto
-solo si ambas superficies = `approved` sobre la versión vigente.
+> ES: **Nota (HRN-14):** el gate es de UNA firma (Tech Lead). La aprobación del CLIENTE se gestiona
+> FUERA del harness —el PM la maneja con los documentos del Client Approval Pack como insumo (p. ej.
+> Word por email)—; el harness nunca está expuesto al cliente y NO captura su firma.
+> EN: **Note (HRN-14):** single-signature gate (Tech Lead). Client approval is handled OUTSIDE the
+> harness —the PM manages it with the Client Approval Pack docs as input (e.g. Word by email)—; the
+> harness is never exposed to the client and does NOT capture its signature.
+
+ES: **Reglas duras de la superficie:** (1) el humano NUNCA edita `approvals.md` a mano —el
+orquestador lo escribe leyendo la superficie; (2) la ausencia de la superficie NUNCA equivale a
+`approved` —sin `gh` la firma del Tech Lead se registra manual con traza; el gate NO se aprueba solo;
+(3) gate abierto solo si la firma = `approved` sobre la versión vigente (fail-closed).
 EN: **Surface hard rules:** (1) the human NEVER hand-edits `approvals.md` —the orchestrator writes
-it from the surfaces; (2) a missing surface NEVER equals `approved` —no `gh` → Tech Lead signs
-manually with trace; no Notion → Client stays `awaiting-approval` and `notion: skipped`, but the
-gate is NOT approved; (3) gate opens only if both surfaces = `approved` on the current version.
+it from the surface; (2) a missing surface NEVER equals `approved` —no `gh` → Tech Lead signs
+manually with trace; the gate is NOT auto-approved; (3) gate opens only if the signature =
+`approved` on the current version (fail-closed).
 
-ES: **Automatización (HRN-12 · módulo `rmv.approvals/`).** El orquestador no opera el gate a mano:
-invoca `syncApprovals(slice, ctx)`, que publica el documento a Notion (página hija del card del
-slice + diagrama renderizado a imagen), lee ambas superficies, evalúa el gate **fail-closed** y
-escribe `approvals.md`. El cliente lee Y firma en Notion (portal único). Disparo manual, idempotente.
-EN: **Automation (HRN-12 · `rmv.approvals/` module).** The orchestrator doesn't operate the gate by
-hand: it calls `syncApprovals(slice, ctx)`, which publishes the document to Notion (child page of
-the slice card + diagram rendered to image), reads both surfaces, evaluates the gate **fail-closed**
-and writes `approvals.md`. The client reads AND signs in Notion (single portal). Manual, idempotent.
-
-> ES: Evolución futura: mini-app de aprobación propia como superficie única del cliente (#10). Notion
-> cubre el caso hoy. / EN: Future: a dedicated approval mini-app as the client's surface (#10). Notion
-> covers it today.
+ES: **Automatización (módulo `rmv.approvals/`).** El orquestador no opera el gate a mano: invoca
+`syncApprovals(slice, ctx)`, que lee la firma del Tech Lead (PR de GitHub), evalúa el gate
+**fail-closed** y escribe `approvals.md`. Disparo manual, idempotente.
+EN: **Automation (`rmv.approvals/` module).** The orchestrator doesn't operate the gate by hand: it
+calls `syncApprovals(slice, ctx)`, which reads the Tech Lead signature (GitHub PR), evaluates the
+gate **fail-closed** and writes `approvals.md`. Manual, idempotent.
 
 ## Memoria por rebanadas / Sliced memory
 
@@ -342,13 +318,7 @@ secrets**). They stay **unverified** until credentials are loaded and `rmv_healt
 
 | MCP | Env | Lo usa / Used by |
 |-----|-----|------------------|
-| Notion | `NOTION_TOKEN` | rmv-backlog (Kanban/seguimiento), rmv-documentation (docs) |
 | n8n | `N8N_API_URL`, `N8N_API_KEY` | rmv-devops (automatizaciones) |
-
-> ES: **Notion no reemplaza el almacén híbrido.** Es una proyección para humanos (tablero Kanban,
-> docs); el `.md` versionable en git sigue siendo la fuente canónica. Notion espeja, no sustituye.
-> EN: **Notion does not replace the hybrid store.** It is a human-facing projection (Kanban board,
-> docs); the versionable `.md` in git remains canonical. Notion mirrors, it does not substitute.
 
 ## Contrato de resultado / Result contract
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-17T15:53:16.086Z",
+  "generated_at": "2026-07-18T10:29:59.440Z",
   "source": "C:\\Users\\Rolmy\\OneDrive\\Proyectos Personales\\IA Develop Harness\\.claude\\skills",
   "roles": {
     "rmv-architect": [
@@ -36,18 +36,6 @@
       {
         "kind": "NEVER",
         "text": "**NEVER:** Design or implement — that belongs to other roles; crossing that line duplicates work and blurs accountability."
-      },
-      {
-        "kind": "MUST",
-        "text": "**MUST:** Treat the Notion mirror as best-effort and NON-blocking. The hybrid store (engram + git `.md`) is the source of truth; if `NOTION_TOKEN` is missing or the MCP is down, report `notion: skipped` and continue — no gate ever blocks on Notion."
-      },
-      {
-        "kind": "ALWAYS",
-        "text": "**ALWAYS:** Search-before-create (idempotency): keep pointers in `notion-refs` (`database_id`, `slices:{slice→option}`) and reuse them — recreating the board on each run duplicates the human's view."
-      },
-      {
-        "kind": "NEVER",
-        "text": "**NEVER:** Use the account Notion connector (`mcp__claude_ai_Notion__*`). Only the project MCP (`mcp__notion__*` / official API); if the official API cannot do an operation, degrade and document it — never switch connectors."
       }
     ],
     "rmv-cloud-architect": [
@@ -264,10 +252,6 @@
       {
         "kind": "MUST",
         "text": "**MUST:** Persist every phase artifact to BOTH targets on fan-in (hybrid store): engram AND a versionable `.md` under `{project}/docs/sdd/` — an artifact living only in engram has no reviewable git trace."
-      },
-      {
-        "kind": "MUST",
-        "text": "**MUST:** Treat the Notion mirror as best-effort and NON-blocking; the hybrid store stays canonical. Full rules in `references/rmv-notion-mirror.md`."
       }
     ],
     "rmv-qa": [

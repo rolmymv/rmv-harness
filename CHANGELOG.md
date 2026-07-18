@@ -18,9 +18,19 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/); versionado [S
   abre en un navegador. El gate de validación de cliente sigue siendo **bloqueante**; solo cambia
   el medio (Figma → HTML). / Figma fully retired; new `rmv-wireframe` skill emits self-contained
   HTML wireframes, client-validation gate stays blocking, only the medium changes.
+- **Gate de aprobación de una firma, sin Notion (HRN-14):** se retira Notion por completo (MCP
+  `notion`, superficie `rmv.approvals/surfaces/notion-doc.mjs` + render, reference
+  `rmv-notion-mirror.md`, env `NOTION_TOKEN`). El gate de doble aprobación se colapsa a **una
+  firma: el Tech Lead vía review del PR de GitHub**, preservando la invariante fail-closed. La
+  aprobación del CLIENTE se elimina del harness: es un acto de negocio que el PM gestiona FUERA,
+  con los documentos del Client Approval Pack como insumo (el harness nunca está expuesto al
+  cliente). / Notion fully retired; dual-approval gate collapsed to a single Tech Lead signature
+  (fail-closed preserved); client approval removed from the harness (handled by the PM outside).
 
 ### Removed / Eliminado
 - MCP externo `figma` y variable `FIGMA_API_KEY`. La skill `rmv-figma` deja de existir.
+- MCP externo `notion` y variable `NOTION_TOKEN`. Superficie Notion del módulo de aprobaciones,
+  su render y el reference `rmv-notion-mirror.md`. La firma del cliente sale del gate.
 
 ## [0.3.1] - 2026-06-17
 

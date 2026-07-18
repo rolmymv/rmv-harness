@@ -24,7 +24,7 @@ function row(role, sig) {
 // EN: Builds the approvals.md Markdown content from evaluated state. Deterministic:
 //     same input → same text (supports idempotency F9).
 // ----------------------------------------------------------------------------
-export function renderApprovalsMarkdown({ slice, version, gate, techLead, client }) {
+export function renderApprovalsMarkdown({ slice, version, gate, techLead }) {
   return [
     `# Estado de aprobaciones — ${sanitize(slice)}`,
     "",
@@ -34,7 +34,6 @@ export function renderApprovalsMarkdown({ slice, version, gate, techLead, client
     `| Rol | Estado | Aprobado por | Versión | Nota |`,
     `|-----|--------|--------------|---------|------|`,
     row("Tech Lead", techLead),
-    row("Cliente", client),
     "",
   ].join("\n");
 }

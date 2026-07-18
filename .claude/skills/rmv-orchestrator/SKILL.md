@@ -23,7 +23,6 @@ Use when driving a software change through the SDD lifecycle with DevSecOps gate
 - **MUST:** Set the project language ONCE at project start in the Charter (`project.language`): Colombian Spanish by default (never rioplatense voceo); US English ONLY if explicitly declared at start. Inject it to every role — all docs and human-facing output honor it.
 - **NEVER:** Skip a DevSecOps gate — an open critical/high finding blocks progress; gates are the harness's quality contract.
 - **MUST:** Persist every phase artifact to BOTH targets on fan-in (hybrid store): engram AND a versionable `.md` under `{project}/docs/sdd/` — an artifact living only in engram has no reviewable git trace.
-- **MUST:** Treat the Notion mirror as best-effort and NON-blocking; the hybrid store stays canonical. Full rules in `references/rmv-notion-mirror.md`.
 
 ## Decision Gates
 | Situation | Action |
@@ -39,13 +38,11 @@ Use when driving a software change through the SDD lifecycle with DevSecOps gate
 3. Per phase, build the minimal context bundle (Charter + declared slices) and delegate to leads/collaborators.
 4. Fan-in: validate the result contract and apply the phase gate.
 5. Persist `memory_delta` to the allowed scope.
-6. Per-phase Notion mirror (best-effort, idempotent): see the Tasks/Apply/Verify/Release flow in `references/rmv-notion-mirror.md`. No Notion → `notion: skipped`, do not block.
 
 ## Output Contract
 Return per delegation: `status, summary, artifacts, risks, next, memory_delta`. Synthesize a phase summary for the user.
 
 ## References
-- [references/rmv-notion-mirror.md](references/rmv-notion-mirror.md) — Notion mirror rules and per-phase flow (removal candidate, isolated here).
 - `rmv-comment-style` — style for human-facing gate/status communication.
 - `rmv.config/rmv.models.yaml` — model bindings
 - `rmv.config/rmv.memory-map.yaml` — memory scopes

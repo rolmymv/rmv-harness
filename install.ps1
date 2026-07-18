@@ -331,7 +331,7 @@ $RmvMarker
     if (Test-Path $destEnv) {
         $envContent = Get-Content $destEnv -Raw
         $pendingVars = @()
-        foreach ($v in @("ANTHROPIC_API_KEY","NOTION_TOKEN","N8N_API_URL","N8N_API_KEY")) {
+        foreach ($v in @("ANTHROPIC_API_KEY","N8N_API_URL","N8N_API_KEY")) {
             if ($envContent -notmatch "^$v=.+") { $pendingVars += $v }
         }
         if ($pendingVars.Count -gt 0) {

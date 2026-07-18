@@ -89,7 +89,6 @@ An AI-powered SDD + DevSecOps development harness built on Claude Code.
 
 | Integration | Env Var(s) | Purpose |
 |---|---|---|
-| Notion | `NOTION_TOKEN` | Kanban board per project slice |
 | n8n | `N8N_API_URL`, `N8N_API_KEY` | DevOps automations |
 
 ---
