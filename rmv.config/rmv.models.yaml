@@ -11,7 +11,7 @@
 # EN: Fallback values when a role omits a field.
 defaults:
   provider: claude
-  model: claude-sonnet-4-6
+  model: claude-sonnet-5
   params:
     temperature: 0.2
     max_tokens: 4096
@@ -59,55 +59,55 @@ providers:
 roles:
   rmv-orchestrator:
     provider: claude
-    model: claude-opus-4-7        # ES: coordina y decide / EN: coordinates and decides
+    model: claude-opus-4-8        # ES: coordina y decide / EN: coordinates and decides
     execution_mode: executor      # ES: orquesta con herramientas / EN: orchestrates with tools
   rmv-backlog:
-    provider: claude
-    model: claude-sonnet-4-6
+    provider: ollama              # ES: fronterizo a probar; texto estructurado / EN: borderline, to validate; structured text
+    model: qwen2.5-coder:7b
     execution_mode: llm-pure
   rmv-requirements:
-    provider: claude
-    model: claude-sonnet-4-6
+    provider: ollama              # ES: fronterizo a probar; criterios verificables / EN: borderline, to validate; verifiable criteria
+    model: qwen2.5-coder:7b
     execution_mode: llm-pure
   rmv-architect:
     provider: claude
-    model: claude-opus-4-7        # ES: decisiones arquitectónicas / EN: architectural decisions
+    model: claude-opus-4-8        # ES: decisiones arquitectónicas / EN: architectural decisions
     execution_mode: llm-pure
   rmv-cloud-architect:
     provider: claude
-    model: claude-opus-4-7
+    model: claude-opus-4-8
     execution_mode: llm-pure
   rmv-security:
     provider: claude
-    model: claude-opus-4-7        # ES: gatekeeper DevSecOps / EN: DevSecOps gatekeeper
+    model: claude-opus-4-8        # ES: gatekeeper DevSecOps / EN: DevSecOps gatekeeper
     execution_mode: llm-pure
   rmv-developer:
     provider: ollama
-    model: gemma4:26b-a4b-it-q4_K_M #ES: Probando ollama como developer
+    model: qwen2.5-coder:7b       # ES: coder local, cabe en 8GB, 40 tok/s medido / EN: local coder, fits 8GB, measured 40 tok/s
     execution_mode: llm-pure
   rmv-debugging:
     provider: claude               # ES: causa raíz exige razonamiento fuerte / EN: root-cause needs strong reasoning
-    model: claude-sonnet-4-6
+    model: claude-sonnet-5
     execution_mode: llm-pure
   rmv-testing:
-    provider: claude
-    model: claude-sonnet-4-6
+    provider: ollama              # ES: fronterizo a probar; diseño de tests estructurado / EN: borderline, to validate; structured test design
+    model: qwen2.5-coder:7b
     execution_mode: llm-pure
   rmv-qa:
     provider: ollama
-    model: qwen2.5:14b-instruct-q4_K_M # ES: Probando ollama como QA
+    model: qwen2.5-coder:7b       # ES: chequeo de criterios; el 14b desbordaba 8GB / EN: criteria check; 14b overflowed 8GB
     execution_mode: llm-pure
   rmv-devops:
     provider: claude
-    model: claude-sonnet-4-6
+    model: claude-sonnet-5
     execution_mode: llm-pure
   rmv-vcs:
     provider: claude              # ES: ejecuta git por Bash (debe ser Claude) / EN: runs git via Bash (must be Claude)
-    model: claude-sonnet-4-6
+    model: claude-sonnet-5
     execution_mode: executor      # ES: necesita Bash real / EN: needs real Bash
   rmv-code-review:
     provider: claude
-    model: claude-sonnet-4-6
+    model: claude-sonnet-5
     execution_mode: llm-pure
   rmv-judgment-day:
     # ES: dual-blind adversarial. Es executor: lanza 2 jueces y un fix agent con herramientas.
@@ -115,16 +115,16 @@ roles:
     # EN: dual-blind adversarial. Executor: launches 2 judges + a fix agent with tools.
     #     Judges run on DIFFERENT LLMs for real independence.
     provider: claude
-    model: claude-opus-4-7        # ES: síntesis y triage de veredictos / EN: verdict synthesis and triage
+    model: claude-opus-4-8        # ES: síntesis y triage de veredictos / EN: verdict synthesis and triage
     execution_mode: executor
     judges:
       # ES: Juez A y Juez B en modelos distintos -> independencia de sesgo de entrenamiento.
       # EN: Judge A and Judge B on different models -> training-bias independence.
-      judge_a: { provider: claude, model: claude-sonnet-4-6 }
-      judge_b: { provider: ollama, model: qwen2.5:14b-instruct-q4_K_M }
+      judge_a: { provider: claude, model: claude-sonnet-5 }
+      judge_b: { provider: ollama, model: qwen2.5-coder:7b }
   rmv-documentation:
-    provider: ollama              # ES: ejemplo Ollama+Gemma / EN: Ollama+Gemma example
-    model: gemma4:latest
+    provider: ollama              # ES: redacción de docs, tolera lentitud local / EN: doc writing, tolerates local latency
+    model: qwen2.5-coder:7b
     execution_mode: llm-pure
   rmv-release:
     provider: claude
@@ -132,17 +132,17 @@ roles:
     execution_mode: llm-pure
   rmv-uat:
     provider: claude              # ES: levanta la app por herramientas (debe ser Claude) / EN: launches the app via tools (must be Claude)
-    model: claude-sonnet-4-6
+    model: claude-sonnet-5
     execution_mode: executor      # ES: levanta la app / EN: launches the app
   rmv-uxui:
     provider: claude              # ES: define puntos críticos de UI/UX (LLM puro) / EN: defines critical UI/UX points (pure LLM)
-    model: claude-sonnet-4-6
+    model: claude-sonnet-5
     execution_mode: llm-pure
   rmv-wireframe:
     provider: claude              # ES: escribe HTML self-contained vía FS (debe ser Claude) / EN: writes self-contained HTML via FS (must be Claude)
-    model: claude-sonnet-4-6
+    model: claude-sonnet-5
     execution_mode: executor      # ES: escribe el archivo .html vía FS / EN: writes the .html file via FS
   rmv-data:
-    provider: claude              # ES: diseño de datos/reportes (LLM puro) / EN: data/report design (pure LLM)
-    model: claude-sonnet-4-6
+    provider: ollama              # ES: fronterizo a probar; diseño de reportes/KPIs / EN: borderline, to validate; report/KPI design
+    model: qwen2.5-coder:7b
     execution_mode: llm-pure
