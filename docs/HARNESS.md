@@ -51,26 +51,30 @@ cuando una salida alimenta a otra. / Independent roles fan out in one batch; seq
 
 ## Roster (18 skills)
 
-| Skill | Rol | Modelo sugerido |
-|-------|-----|-----------------|
-| rmv-orchestrator | Orquestador / broker de memoria | Claude Opus |
-| rmv-backlog | Backlog / Product Owner | Claude Sonnet |
-| rmv-requirements | Análisis de requerimientos | Claude Sonnet |
-| rmv-architect | Arquitectura de aplicación | Claude Opus |
-| rmv-cloud-architect | Arquitectura cloud (AWS) | Claude Opus |
-| rmv-security | Seguridad / DevSecOps | Claude Opus |
-| rmv-uxui | Puntos críticos de UI/UX | Claude Sonnet |
-| rmv-wireframe | Wireframes HTML self-contained / validación cliente | Claude (ejecutor) |
-| rmv-data | Diseño de datos y reportes / Data design | Claude Sonnet |
-| rmv-developer | Implementación / código | DeepSeek |
-| rmv-testing | Testing | Claude Sonnet |
-| rmv-qa | QA | Claude Sonnet |
-| rmv-devops | DevOps / CI-CD | Claude Sonnet |
-| rmv-vcs | Control de versiones / Git | Claude Sonnet (ejecutor) |
-| rmv-code-review | Code review | Claude Sonnet |
-| rmv-documentation | Documentación | Ollama + Gemma |
-| rmv-release | Release / Compliance | Claude Haiku |
-| rmv-uat | Prueba de usuario en vivo / Live smoke | Claude (ejecutor) |
+<!-- ES: Fuente de verdad de bindings = rmv.config/rmv.models.yaml. Esta tabla es un resumen legible del mix real (HRN-15). EN: Source of truth = rmv.models.yaml; this table mirrors the real mix. -->
+
+| Skill | Rol | Modelo real (config) |
+|-------|-----|----------------------|
+| rmv-orchestrator | Orquestador / broker de memoria | claude-opus-4-8 |
+| rmv-architect | Arquitectura de aplicación | claude-opus-4-8 |
+| rmv-cloud-architect | Arquitectura cloud (AWS) | claude-opus-4-8 |
+| rmv-security | Seguridad / DevSecOps | claude-opus-4-8 |
+| rmv-judgment-day | Revisión dual-blind adversarial | claude-opus-4-8 |
+| rmv-debugging | Depuración por causa raíz | claude-sonnet-5 |
+| rmv-code-review | Code review | claude-sonnet-5 |
+| rmv-devops | DevOps / CI-CD | claude-sonnet-5 |
+| rmv-vcs | Control de versiones / Git | claude-sonnet-5 (ejecutor) |
+| rmv-uat | Prueba de usuario en vivo / Live smoke | claude-sonnet-5 (ejecutor) |
+| rmv-uxui | Puntos críticos de UI/UX | claude-sonnet-5 |
+| rmv-wireframe | Wireframes HTML self-contained / validación cliente | claude-sonnet-5 (ejecutor) |
+| rmv-release | Release / Compliance | claude-haiku-4-5 |
+| rmv-developer | Implementación / código | qwen2.5-coder:7b (ollama) |
+| rmv-qa | QA | qwen2.5-coder:7b (ollama) |
+| rmv-documentation | Documentación | qwen2.5-coder:7b (ollama) |
+| rmv-backlog | Backlog / Product Owner | qwen2.5-coder:7b (ollama, fronterizo) |
+| rmv-requirements | Análisis de requerimientos | qwen2.5-coder:7b (ollama, fronterizo) |
+| rmv-testing | Testing | qwen2.5-coder:7b (ollama, fronterizo) |
+| rmv-data | Diseño de datos y reportes / Data design | qwen2.5-coder:7b (ollama, fronterizo) |
 
 ## Ciclo SDD + gates DevSecOps / SDD lifecycle + gates
 
