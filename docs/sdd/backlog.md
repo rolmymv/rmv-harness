@@ -167,7 +167,14 @@ Licenciamiento, versionado del propio harness, docs de venta, separación produc
 
 ---
 
-## HRN-12 — Automatización de aprobaciones: Portal Notion `[DONE]` ★★★
+## HRN-12 — Automatización de aprobaciones: Portal Notion `[SUPERSEDED por HRN-14]` ★★★
+
+> **SUPERSEDED (2026-07-17):** HRN-14 retiró Notion del harness. La superficie Notion del
+> gate (publicación de página + firma del cliente vía dropdown) se eliminó; el gate quedó de
+> UNA firma (Tech Lead vía PR de GitHub). La aprobación del cliente ya no vive en el harness
+> (la gestiona el PM afuera). El módulo `rmv.approvals/` sobrevive con solo la superficie
+> GitHub. El registro histórico de HRN-12 se conserva abajo como trazabilidad.
+
 
 **Prioridad**: complemento directo de HRN-07/08 (Fase A). Convierte el gate de doble aprobación
 (hoy proceso manual del orquestador) en sincronización automática entre git, GitHub y Notion.
@@ -216,6 +223,28 @@ abre en un navegador o los carga manualmente en una herramienta de diseño (fuer
 
 ---
 
+## HRN-14 — Retirar Notion → gate de una firma `[IN PROGRESS]` ★★★
+
+**Prioridad**: retiro de dependencia externa + corrección de modelo. Simplifica el gate de
+aprobación y elimina la cuenta Notion + `NOTION_TOKEN` como prerequisito.
+
+Retiro total de Notion (MCP + superficie `notion-doc.mjs` + render + reference `rmv-notion-mirror.md`
++ env). El gate de doble aprobación se colapsa a **una firma: el Tech Lead vía review del PR de
+GitHub**, preservando la invariante fail-closed. La aprobación del CLIENTE se elimina del harness:
+el harness nunca está expuesto al cliente; su aprobación es un acto de negocio que el PM gestiona
+FUERA, con los documentos del Client Approval Pack como insumo.
+
+**Criterios de aceptación**:
+- Gate `evaluateGate` abre solo con la firma del Tech Lead `approved` sobre la versión vigente (fail-closed)
+- Sin superficie ni lógica de firma de cliente en `rmv.approvals/`
+- Notion retirado por completo (MCP, `notion-doc.mjs`, render, reference, `NOTION_TOKEN`)
+- Tests fail-closed conservados (baseline 33 → 25 sin regresión de cobertura de seguridad); suite verde
+- Approval Pack sigue como insumo del PM; su bloque de aprobación refleja UNA firma
+- Ninguna referencia viva a Notion en config/skills/código/docs operativos (históricos conservados)
+- Gate `rmv-security` sobre `state.mjs` aprobado
+
+---
+
 ## Ledger
 
 | Fecha | Evento |
@@ -233,3 +262,5 @@ abre en un navegador o los carga manualmente en una herramienta de diseño (fuer
 | 2026-06-19 | HRN-07 DD-7 (superficies de firma): Tech Lead firma con botón Approve del PR de GitHub; Cliente firma con dropdown en página Notion. approvals.md = espejo que el orquestador escribe leyendo ambas superficies (el humano nunca lo edita a mano). Ausencia de superficie ≠ approved. Mini-app de aprobación = evolución futura (#10). |
 | 2026-06-19 | HRN-12 DONE (SDD completo): módulo rmv.approvals/ automatiza el gate. state.mjs fail-closed, security.mjs (sanitize tokens + identidad), surfaces/{github-pr,notion-doc}, render/{mermaid,md-to-blocks}, approvals-file, index (syncApprovals idempotente). 33/33 tests verde, secret-scan PASS. Hexagonal: puertos inyectables. Pendiente: commit en branch propia feat/hrn-12-approval-automation + PR. |
 | 2026-07-17 | HRN-13 iniciado: retiro total de Figma (MCP + skill `rmv-figma` + `FIGMA_API_KEY`). Nueva skill `rmv-wireframe` (executor) genera wireframes HTML self-contained desde el `ux-spec` + `frontend-design`, enlazados desde `solution.md`. Gate de validación de cliente sigue bloqueante; cambia solo el medio (Figma → HTML). SDD: Explore + diseño consolidado (Propose+Spec+Design+Tasks) en `docs/sdd/hrn-13-wireframe-html/`. |
+| 2026-07-17 | HRN-13 DONE: mergeado en PR #15. Figma fuera del harness; wireframes = HTML self-contained. |
+| 2026-07-18 | HRN-14 iniciado: retiro total de Notion (MCP + superficie `notion-doc.mjs` + render + reference + `NOTION_TOKEN`). Gate de doble aprobación colapsado a UNA firma (Tech Lead vía PR de GitHub), fail-closed preservado. Aprobación del cliente eliminada del harness (la gestiona el PM afuera). HRN-12 marcado SUPERSEDED. Tests 33→25 sin regresión de seguridad. SDD: Explore + diseño consolidado en `docs/sdd/hrn-14-retire-notion/`. Gate rmv-security sobre `state.mjs`. |

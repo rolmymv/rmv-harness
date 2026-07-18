@@ -23,10 +23,8 @@ roles:
     writes: ["rmv/{project}/**"]
 
   rmv-backlog:
-    # ES: notion-refs = punteros al espejo humano (DB Kanban + opciones de Slice). Notion espeja, no sustituye.
-    # EN: notion-refs = pointers to the human mirror (Kanban DB + Slice options). Notion mirrors, does not substitute.
-    reads:  ["rmv/{project}/charter", "rmv/{project}/backlog", "rmv/{project}/ledger", "rmv/{project}/notion-refs"]
-    writes: ["rmv/{project}/backlog", "rmv/{project}/ledger", "rmv/{project}/charter", "rmv/{project}/notion-refs"]
+    reads:  ["rmv/{project}/charter", "rmv/{project}/backlog", "rmv/{project}/ledger"]
+    writes: ["rmv/{project}/backlog", "rmv/{project}/ledger", "rmv/{project}/charter"]
 
   rmv-requirements:
     reads:  ["rmv/{project}/charter", "rmv/{project}/backlog", "rmv/{project}/{change}/explore"]
@@ -99,8 +97,8 @@ roles:
     writes: ["rmv/{project}/{change}/ux-spec", "rmv/{project}/role/uxui"]
 
   rmv-wireframe:
-    # ES: crea wireframes HTML self-contained desde el ux-spec; lee notion-refs para adjuntar las rutas al card del slice. EN: builds self-contained HTML wireframes from the ux-spec; reads notion-refs to attach file paths to the slice card.
-    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/ux-spec", "rmv/{project}/notion-refs"]
+    # ES: crea wireframes HTML self-contained desde el ux-spec. EN: builds self-contained HTML wireframes from the ux-spec.
+    reads:  ["rmv/{project}/charter", "rmv/{project}/{change}/spec", "rmv/{project}/{change}/ux-spec"]
     writes: ["rmv/{project}/{change}/wireframes"]
 
   rmv-data:

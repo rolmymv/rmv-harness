@@ -1,9 +1,9 @@
 <!--
 ES: Estructura de un reporte bien formado (bug / feature) del harness RMV. Autor: RMV.
-    Agnóstica de herramienta (GitHub, Jira, Notion…). El harness NO usa flujo issue-first
-    ni labels externos; la aprobación va por el gate de doble aprobación del ciclo SDD.
+    Agnóstica de herramienta (GitHub, Jira…). El harness NO usa flujo issue-first
+    ni labels externos; la aprobación va por el gate de aprobación del ciclo SDD.
 EN: Well-formed report structure (bug / feature), RMV harness. Author: RMV. Tool-agnostic;
-    approval goes through the SDD double-approval gate, not an external issue-first flow.
+    approval goes through the SDD approval gate, not an external issue-first flow.
 -->
 
 # Estructura de reportes / Report structure

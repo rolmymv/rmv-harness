@@ -3,14 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ES: Automatiza el gate de doble aprobación: publica a Notion, lee firmas (PR GitHub + dropdown Notion), escribe approvals.md. | EN: Automates the double-approval gate: publishes to Notion, reads signatures (GitHub PR + Notion dropdown), writes approvals.md.",
+  "description": "ES: Automatiza el gate de aprobación de una firma: lee la firma del Tech Lead (review del PR de GitHub), escribe approvals.md. | EN: Automates the single-signature approval gate: reads the Tech Lead signature (GitHub PR review), writes approvals.md.",
   "engines": {
     "node": ">=22.0.0"
   },
   "scripts": {
     "test": "node --test"
-  },
-  "dependencies": {
-    "@notionhq/client": "^2.2.0"
   }
 }

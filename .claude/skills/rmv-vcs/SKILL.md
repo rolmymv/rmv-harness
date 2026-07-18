@@ -59,4 +59,4 @@ Use to branch, plan work-unit commits, and prepare (chained) PRs. EXECUTED BY CL
 - [references/rmv-chaining-details.md](references/rmv-chaining-details.md) — chained-PR strategies (diagrams, tracker, `gh` commands).
 - `rmv-comment-style` — style for PR descriptions and human-facing messages.
 - `rmv.config/rmv.memory-map.yaml` — memory scope.
-- `docs/HARNESS.md` — VCS gates and double approval (Tech Lead PR + Client Notion).
+- `docs/HARNESS.md` — VCS gates and approval (Tech Lead PR).

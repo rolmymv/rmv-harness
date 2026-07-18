@@ -42,18 +42,19 @@ test("gh lanza error → pending con error saneado (fail-closed)", async () => {
 // ----------------------------------------------------------------------------
 // ES: F5 — serialización de approvals.md. EN: F5 — approvals.md serialization.
 // ----------------------------------------------------------------------------
-test("renderApprovalsMarkdown produce tabla con gate y firmas", () => {
+test("renderApprovalsMarkdown produce tabla con gate y la firma del Tech Lead", () => {
   const md = renderApprovalsMarkdown({
     slice: "hrn-99-demo",
     version: "v1",
     gate: "blocked",
     techLead: { state: "approved", actor: "lead@x.com", version: "v1", error: null },
-    client: { state: "pending", actor: null, version: null, error: null },
   });
   assert.ok(md.includes("Gate: **blocked**"));
   assert.ok(md.includes("Tech Lead"));
   assert.ok(md.includes("approved"));
   assert.ok(md.includes("NO editar a mano"));
+  // ES: gate de una firma → no hay fila de Cliente / EN: single-signature gate → no Client row
+  assert.ok(!md.includes("Cliente"));
 });
 
 test("writeApprovalsFile usa el fsWriter inyectable y es determinista", async () => {
@@ -63,7 +64,6 @@ test("writeApprovalsFile usa el fsWriter inyectable y es determinista", async ()
     path: "docs/sdd/x/approvals.md", fsWriter,
     slice: "x", version: "v1", gate: "open",
     techLead: { state: "approved", actor: "a", version: "v1" },
-    client: { state: "approved", actor: "b", version: "v1" },
   };
   const c1 = await writeApprovalsFile({ ...state });
   const c2 = await writeApprovalsFile({ ...state });

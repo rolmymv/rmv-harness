@@ -75,5 +75,5 @@ gh pr create --base feat/mi-feature-01-core --title "feat(scope): próximo slice
 - ES: Un diff contaminado es un **bug de branching**: retarget/rebase hasta ver solo la work unit actual.
   EN: A polluted diff is a **branching bug**: retarget/rebase until only the current work unit shows.
 - ES: No mezcles estrategias de cadena una vez elegida. | EN: Don't mix chain strategies after choosing.
-- ES: El gate de doble aprobación del harness (Tech Lead vía review + Cliente vía Notion) sigue vigente por PR.
-  EN: The harness double-approval gate (Tech Lead review + Client Notion) still applies per PR.
+- ES: El gate de aprobación del harness (Tech Lead vía review del PR) sigue vigente por PR.
+  EN: The harness approval gate (Tech Lead PR review) still applies per PR.

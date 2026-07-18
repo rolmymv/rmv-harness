@@ -27,7 +27,7 @@ EN: RMV harness step-by-step flow: phase, lead, precedes/waits, skill, model, MC
 | **Espera a** | Al humano (charter/objetivo). |
 | **Precede a** | Todas las fases: lanza y recoge cada subagente. |
 | **Modelo LLM** | **claude-opus-4-7** |
-| **MCP** | `rmv-model-router` (`rmv_invoke`, `rmv_list_models`, `rmv_health`) · `mcp__notion__*` (espejo humano) · Nunca el conector de cuenta. |
+| **MCP** | `rmv-model-router` (`rmv_invoke`, `rmv_list_models`, `rmv_health`). |
 
 ---
 
@@ -42,7 +42,6 @@ EN: RMV harness step-by-step flow: phase, lead, precedes/waits, skill, model, MC
 | **Precede a** | Propose / Spec. |
 | **Modelos** | rmv-requirements **claude-sonnet-4-6** · rmv-architect **claude-opus-4-7** · rmv-security **claude-opus-4-7** |
 | **Gate DevSecOps** | Superficie de riesgo inicial. |
-| **Invocación MCP** | **Notion** (best-effort) → `rmv-backlog` (Claude) **llama `mcp__notion__*` directamente** para asegurar la DB Kanban y registrar los slices. Sin token → `notion: skipped`, no bloquea. **Candidato a eliminación.** |
 
 ## Paso 2 — Propose
 
@@ -66,8 +65,7 @@ EN: RMV harness step-by-step flow: phase, lead, precedes/waits, skill, model, MC
 | **Espera a** | `explore` + `proposal`. |
 | **Precede a** | Design. |
 | **Modelos** | requirements **claude-sonnet-4-6** · qa **qwen2.5:14b (ollama)** → vía `rmv_invoke` |
-| **Gate DevSecOps** | Seguridad como criterios + **Gate de Alcance**: doble aprobación (Tech Lead vía PR GitHub + Cliente vía Notion) sobre `scope.md`. **BLOQUEA** el paso a Design. |
-| **Invocación MCP** | **Notion** → el **orquestador** llama `mcp__notion__*` para publicar `scope.md` y registrar la firma del cliente. Nota: lo que bloquea el gate es la **doble aprobación humana**, no Notion en sí; Notion es el canal (best-effort). Sin token → la firma se recoge por otra vía y `notion: skipped`. **Candidato a eliminación.** |
+| **Gate DevSecOps** | Seguridad como criterios + **Gate de Alcance**: aprobación del Tech Lead (vía review del PR de GitHub) sobre `scope.md`. **BLOQUEA** el paso a Design. La aprobación del cliente se gestiona FUERA del harness (el PM, con `scope.md` como insumo). |
 
 ## Paso 4 — Design
 
@@ -79,8 +77,8 @@ EN: RMV harness step-by-step flow: phase, lead, precedes/waits, skill, model, MC
 | **Espera a** | `spec` (aprobada en gate de Alcance). |
 | **Precede a** | Tasks. |
 | **Modelos** | architect / cloud-architect **claude-opus-4-7** · security **claude-opus-4-7** · devops **claude-sonnet-4-6** · uxui **claude-sonnet-4-6** · wireframe **claude-sonnet-4-6** · data **claude-sonnet-4-6** |
-| **Gates DevSecOps** | Threat model (STRIDE) + pipeline + confirmación de stack greenfield (ADR) + cumplimiento de políticas de plataforma + **Gate de Solución** (doble aprobación sobre `solution.md`, absorbe la validación de wireframe). **BLOQUEA** el paso a Tasks. |
-| **Wireframes** | `rmv-wireframe` (Claude-executed) **escribe HTML self-contained vía FS** (Execution Step 3) en `docs/sdd/{change}/wireframes/` y los enlaza desde `solution.md`. **No usa MCP externo.** Sin `ux-spec` → `not-executable`. La aprobación del cliente **BLOQUEA** el gate de Solución en apps con UI. · **Notion** (best-effort) → el **orquestador** llama `mcp__notion__*` para adjuntar las rutas de los wireframes al card del slice y publicar la firma del cliente. Sin token → `notion: skipped`, no bloquea. |
+| **Gates DevSecOps** | Threat model (STRIDE) + pipeline + confirmación de stack greenfield (ADR) + cumplimiento de políticas de plataforma + **Gate de Solución** (aprobación del Tech Lead sobre `solution.md`, absorbe la validación de wireframe). **BLOQUEA** el paso a Tasks. |
+| **Wireframes** | `rmv-wireframe` (Claude-executed) **escribe HTML self-contained vía FS** (Execution Step 3) en `docs/sdd/{change}/wireframes/` y los enlaza desde `solution.md`. **No usa MCP externo.** Sin `ux-spec` → `not-executable`. La aprobación del Tech Lead sobre `solution.md` **BLOQUEA** el gate de Solución en apps con UI. |
 
 > **Apps sin UI** (CLI, librería, batch): la fase UI/UX (`rmv-uxui` + `rmv-wireframe`) se **OMITE** vía waiver documentado.
 
@@ -95,7 +93,6 @@ EN: RMV harness step-by-step flow: phase, lead, precedes/waits, skill, model, MC
 | **Precede a** | Apply. |
 | **Modelos** | testing **claude-sonnet-4-6** |
 | **Gate** | Tareas de seguridad inyectadas. |
-| **Invocación MCP** | **Notion** (best-effort) → el **orquestador** llama `mcp__notion__*` para crear un card por tarea (Status `To Do`, `Slice`) y guarda el page-id en `notion-refs.cards`. Sin token → `notion: skipped`. **Notion es candidato a eliminación** (ver nota al pie). |
 
 ## Paso 6 — Apply
 
@@ -109,7 +106,6 @@ EN: RMV harness step-by-step flow: phase, lead, precedes/waits, skill, model, MC
 | **Precede a** | Verify. |
 | **Modelos** | developer **gemma4:26b (ollama)** → `rmv_invoke` · testing **claude-sonnet-4-6** · documentation **gemma4:latest (ollama)** → `rmv_invoke` · vcs **claude-sonnet-4-6** |
 | **Gate DevSecOps** | secret-scan + SAST pre-commit + registro de hallazgos. **Un crítico/alto abierto BLOQUEA.** |
-| **Invocación MCP** | **Notion** (best-effort) → el **orquestador** llama `mcp__notion__*` para mover el Status del card (`To Do`→`In Progress`→`Done`). Sin token → `notion: skipped`. **Candidato a eliminación.** |
 
 > **Git:** solo `rmv-vcs` (Claude) ejecuta git. Conventional commits, sin atribución AI, nunca push directo a main.
 
@@ -125,7 +121,6 @@ EN: RMV harness step-by-step flow: phase, lead, precedes/waits, skill, model, MC
 | **Precede a** | Release/Archive. |
 | **Modelos** | qa **qwen2.5:14b (ollama)** → `rmv_invoke` · code-review **claude-sonnet-4-6** · security **claude-opus-4-7** · testing **claude-sonnet-4-6** · uat **claude-sonnet-4-6** |
 | **Gate DevSecOps** | SAST/DAST/SCA · smoke/UAT en vivo (`rmv-uat` levanta el producto ensamblado) · registro de hallazgos cerrado · **no push a main**. Smoke que falla **BLOQUEA Release**. |
-| **Invocación MCP** | **Notion** (best-effort) → el **orquestador** llama `mcp__notion__*` para mover el Status del card según el resultado de Verify. Sin token → `notion: skipped`. **Candidato a eliminación.** |
 
 ## Paso 8 — Release / Archive
 
@@ -138,7 +133,6 @@ EN: RMV harness step-by-step flow: phase, lead, precedes/waits, skill, model, MC
 | **Precede a** | — (cierra el ciclo). |
 | **Modelos** | devops **claude-sonnet-4-6** · release **claude-haiku-4-5** · documentation **gemma4:latest (ollama)** → `rmv_invoke` · vcs **claude-sonnet-4-6** |
 | **Gate DevSecOps** | supply-chain + sign-off · tag/changelog. |
-| **Invocación MCP** | **Notion** (best-effort) → el **orquestador** llama `mcp__notion__*` para publicar los docs de `rmv-documentation` como páginas y enlazarlas a los cards del slice (lo hace el orquestador porque `rmv-documentation` es no-Claude y no ejecuta MCP). Sin token → `notion: skipped`. **Candidato a eliminación.** |
 
 ---
 
@@ -168,14 +162,12 @@ EN: RMV harness step-by-step flow: phase, lead, precedes/waits, skill, model, MC
 
 ## MCP externos usados en el flujo
 
-| MCP | Env | Fase(s) | Rol que lo usa |
-|---|---|---|---|---|
 | MCP | Env | Fase(s) | Rol que lo invoca | Estado |
-| **Notion** | `NOTION_TOKEN` | Explore, Spec, Design, Tasks, Apply, Verify, Release | rmv-backlog (Kanban, invoca directo), orquestador (cards/status/firma cliente/publica docs), rmv-wireframe (rutas wireframe) | **Candidato a eliminación** ⚠️ best-effort, nunca bloquea; aislado para retirarlo sin tocar core (ver nota) |
+|---|---|---|---|---|
 | **n8n** | `N8N_API_URL`, `N8N_API_KEY` | Release/DevOps | rmv-devops (automatizaciones) | Opcional |
 | **rmv-model-router** | `ANTHROPIC_API_KEY`, etc. | Todas | orquestador (despacha roles no-Claude vía `rmv_invoke`) | Core |
 
-> **Nota — Notion es candidato a eliminación del harness.** El store híbrido (engram + `.md` en git) es el canónico; Notion solo espeja para humanos (best-effort, NUNCA bloquea un gate). Su lógica vive aislada en `rmv-orchestrator/references/rmv-notion-mirror.md` justamente para poder retirarlo sin tocar el core: si se retira, se borra ese reference y su enlace en el `SKILL.md` del orquestador, y nada más depende de él. **Nota:** el harness ya NO usa Figma — los wireframes se generan como HTML self-contained local (`rmv-wireframe`), sin MCP externo; su aprobación sigue siendo un gate bloqueante de validación de cliente en apps con UI.
+> **Nota (HRN-13/HRN-14) — Figma y Notion retirados.** El harness ya NO usa Figma (wireframes = HTML self-contained local vía `rmv-wireframe`, sin MCP) ni Notion (el gate de aprobación es de UNA firma, el Tech Lead vía review del PR de GitHub). La aprobación del cliente se gestiona FUERA del harness (el PM, con los documentos del Client Approval Pack como insumo); el harness nunca está expuesto al cliente. El store híbrido (engram + `.md` en git) es la fuente canónica.
 
 ## ⚠️ Inconsistencias detectadas (a resolver)
 

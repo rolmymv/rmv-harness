@@ -346,7 +346,7 @@ echo ""
 # ES: Detectar variables pendientes en .env
 # EN: Detect pending variables in .env
 pending_vars=()
-for var in ANTHROPIC_API_KEY NOTION_TOKEN N8N_API_URL N8N_API_KEY; do
+for var in ANTHROPIC_API_KEY N8N_API_URL N8N_API_KEY; do
   if [ -f "${INSTALL_DIR}/.env" ]; then
     val=$(grep "^${var}=" "${INSTALL_DIR}/.env" 2>/dev/null | cut -d= -f2-)
     [ -z "${val}" ] && pending_vars+=("${var}")
