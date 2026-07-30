@@ -140,6 +140,7 @@ roles:
     execution_mode: llm-pure
     params:
       temperature: 1            # ES: Kimi (kimi-k2.7-code) EXIGE temperature=1; validado con HTTP 400 "only 1 is allowed" / EN: Kimi (kimi-k2.7-code) REQUIRES temperature=1; validated via HTTP 400 "only 1 is allowed"
+      max_tokens: 16000          # ES: kimi-k2.7-code razona en reasoning_content antes del content final, y ese razonamiento consume el mismo presupuesto de max_tokens; con el default (4096) el thinking sobre un diff real puede agotarlo y truncar el content a vacío (finish_reason=length). Validado reproduciendo el fallo con max_tokens bajo. / EN: kimi-k2.7-code reasons in reasoning_content before the final content, and that reasoning shares the same max_tokens budget; the default (4096) can be exhausted by thinking over a real diff, truncating content to empty (finish_reason=length). Confirmed by reproducing the failure with a low max_tokens.
   rmv-judgment-day:
     # ES: dual-blind adversarial. Es executor: lanza 2 jueces y un fix agent con herramientas.
     #     Los jueces corren en LLMs DISTINTOS para independencia real (ver judge_a/judge_b).
@@ -157,7 +158,7 @@ roles:
       # EN: Judge A and Judge B on different models -> training-bias independence.
       #     Each judge carries its own params.temperature: Kimi REQUIRES 1 (see rmv-code-review);
       #     Ollama/qwen uses 0.2 for a reproducible verdict.
-      judge_a: { provider: kimi, model: kimi-k2.7-code, params: { temperature: 1 } }
+      judge_a: { provider: kimi, model: kimi-k2.7-code, params: { temperature: 1, max_tokens: 16000 } }  # ES: mismo motivo que rmv-code-review: reasoning_content comparte presupuesto con max_tokens / EN: same reason as rmv-code-review: reasoning_content shares the max_tokens budget
       judge_b: { provider: ollama, model: qwen2.5-coder:7b, params: { temperature: 0.2 } }
   rmv-documentation:
     provider: ollama              # ES: redacción de docs, tolera lentitud local / EN: doc writing, tolerates local latency

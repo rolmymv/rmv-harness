@@ -38,6 +38,22 @@ export async function invoke(binding, { system, prompt }, deps = {}) {
     throw new Error(`RMV/openai-compatible: HTTP ${res.status} -> ${body}`);
   }
   const data = await res.json();
+  const choice = data.choices?.[0];
   // ES: Texto en choices[0].message.content. EN: Text at choices[0].message.content.
-  return { text: data.choices?.[0]?.message?.content ?? "", raw: data };
+  const text = choice?.message?.content ?? "";
+  // ES: finish_reason="length" + content vacío = el modelo agotó max_tokens
+  //     ANTES de emitir el content final (p.ej. razonando en reasoning_content,
+  //     como hace kimi-k2.7-code). Fallar explícito en vez de devolver "" en
+  //     silencio: cualquier proveedor openai-compatible con salida de razonamiento
+  //     puede truncarse así, no es un caso puntual de un proveedor.
+  // EN: finish_reason="length" + empty content = the model exhausted max_tokens
+  //     BEFORE emitting the final content (e.g. reasoning into reasoning_content,
+  //     as kimi-k2.7-code does). Fail explicitly instead of returning "" silently:
+  //     any openai-compatible provider with reasoning output can truncate this way.
+  if (!text && choice?.finish_reason === "length") {
+    throw new Error(
+      `RMV/openai-compatible: respuesta truncada por max_tokens (finish_reason=length) con content vacío — subí max_tokens para el rol/binding / response truncated by max_tokens (finish_reason=length) with empty content — raise max_tokens for the role/binding`
+    );
+  }
+  return { text, raw: data };
 }

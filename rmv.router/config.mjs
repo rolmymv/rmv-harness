@@ -17,7 +17,7 @@ const DEFAULT_MODELS_PATH = resolve(__dirname, "..", "rmv.config", "rmv.models.y
 
 // ES: Sustituye ${VAR} por process.env.VAR (para endpoints configurables).
 // EN: Replaces ${VAR} with process.env.VAR (for configurable endpoints).
-function expandEnv(value) {
+export function expandEnv(value) {
   if (typeof value !== "string") return value;
   return value.replace(/\$\{([A-Z0-9_]+)\}/g, (_, name) => process.env[name] ?? "");
 }

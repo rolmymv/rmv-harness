@@ -15,7 +15,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { loadModelsConfig, resolveBinding, listBindings } from "./config.mjs";
+import { loadModelsConfig, resolveBinding, listBindings, expandEnv } from "./config.mjs";
 import { dispatch } from "./adapters/index.mjs";
 // ES: Hard rules por rol (extraídas por código de cada SKILL.md); el router las
 //     inyecta SIEMPRE en rmv_invoke — la garantía vive en código, no en memoria
@@ -107,6 +107,48 @@ server.tool("rmv_health", {}, async () => {
       try {
         const base = (p.endpoint || "").replace(/\/api\/.*$/, "");
         const res = await fetch(`${base}/api/tags`, { signal: AbortSignal.timeout(1500) });
+        reachable = res.ok;
+      } catch {
+        reachable = false;
+      }
+    } else if (p.kind === "anthropic" && keyPresent) {
+      // ES: Mismo criterio que openai-compatible: ping real vía Messages API con
+      //     max_tokens=1, en vez de dejar reachable=null sin nunca comprobarlo.
+      // EN: Same criterion as openai-compatible: real ping via Messages API with
+      //     max_tokens=1, instead of leaving reachable=null forever unverified.
+      const apiKey = process.env[p.api_key_env];
+      const anyModel = Object.values(config.roles || {}).find((r) => (r.provider || config.defaults?.provider) === name)?.model
+        || config.defaults?.model;
+      try {
+        const res = await fetch(expandEnv(p.endpoint), {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+          body: JSON.stringify({ model: anyModel, max_tokens: 1, messages: [{ role: "user", content: "ping" }] }),
+          signal: AbortSignal.timeout(5000),
+        });
+        reachable = res.ok;
+      } catch {
+        reachable = false;
+      }
+    } else if (p.kind === "openai-compatible" && keyPresent) {
+      // ES: No hay endpoint de ping para openai-compatible; solo /chat/completions.
+      //     Llamada mínima (max_tokens=1) con el primer modelo que use este
+      //     provider, para no reportar reachable=null en silencio como pasó con
+      //     Kimi (ver bugfix del adaptador). Sin key no se intenta: no hay nada que probar.
+      // EN: No ping endpoint for openai-compatible; only /chat/completions.
+      //     Minimal call (max_tokens=1) using the first model bound to this
+      //     provider, so we stop silently reporting reachable=null like we did
+      //     with Kimi (see the adapter bugfix). Skipped without a key: nothing to probe.
+      const apiKey = process.env[p.api_key_env];
+      const anyModel = Object.values(config.roles || {}).find((r) => (r.provider || config.defaults?.provider) === name)?.model
+        || config.defaults?.model;
+      try {
+        const res = await fetch(expandEnv(p.endpoint), {
+          method: "POST",
+          headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify({ model: anyModel, messages: [{ role: "user", content: "ping" }], max_tokens: 1, stream: false }),
+          signal: AbortSignal.timeout(5000),
+        });
         reachable = res.ok;
       } catch {
         reachable = false;
