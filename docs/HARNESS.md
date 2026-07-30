@@ -92,6 +92,23 @@ Seguridad shift-left: participa en cada fase. / Security shift-left in every pha
 | Verify | rmv-qa + rmv-code-review + rmv-security | rmv-testing, rmv-uat | SAST/DAST/SCA · smoke/UAT en vivo · registro de hallazgos cerrado · no push a main |
 | Release/Archive | rmv-devops + rmv-release | rmv-documentation, rmv-vcs | supply-chain + sign-off · tag/changelog |
 
+> ES: **Gate de auto-verificación (Verify).** Todo hallazgo de `rmv-code-review` que el
+> orquestador no acepte tal cual (lo cree falso positivo, dude, o quiera descartarlo) escala
+> OBLIGATORIAMENTE a `rmv-judgment-day` — el orquestador NUNCA "verifica contra el código real"
+> por su cuenta y lo retira. Es juez y parte de su propia coordinación/código, y ese sesgo de
+> confirmación es exactamente lo que el dual-blind existe para bloquear. El contexto que ve
+> `rmv-code-review`/`rmv-judgment-day` se arma con `tools/rmv-build-review-context.mjs`
+> (charter + spec + design + apply-verify + diff real de git), nunca a mano — así el
+> orquestador tampoco controla qué ve el revisor.
+> EN: **Self-verification gate (Verify).** Any `rmv-code-review` finding the orchestrator does
+> not accept as-is (believes it's a false positive, is unsure, wants to dismiss it) escalates
+> MANDATORILY to `rmv-judgment-day` — the orchestrator NEVER "checks it against the real code"
+> on its own and withdraws it. It is judge and party over its own coordination/code, and that
+> confirmation bias is exactly what dual-blind exists to block. The context `rmv-code-review`/
+> `rmv-judgment-day` see is built with `tools/rmv-build-review-context.mjs` (charter + spec +
+> design + apply-verify + real git diff), never by hand — so the orchestrator doesn't control
+> what the reviewer sees either.
+
 > ES: **Gate de stack (greenfield).** Si el proyecto no tiene stack que detectar, la fase Design
 > NO asume tecnología: `rmv-architect` propone un stack coherente por capa (UI, estado, persistencia,
 > testing, empaquetado) con un ADR por decisión y lo CONFIRMA con el humano en un único gate antes

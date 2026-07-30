@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-18T10:29:59.440Z",
+  "generated_at": "2026-07-30T20:28:22.891Z",
   "source": "C:\\Users\\Rolmy\\OneDrive\\Proyectos Personales\\IA Develop Harness\\.claude\\skills",
   "roles": {
     "rmv-architect": [
@@ -72,6 +72,14 @@
       {
         "kind": "MUST",
         "text": "**MUST:** Escalate to `rmv-judgment-day` (dual-blind adversarial review, two different LLMs) before passing critical or architectural changes — a single reviewer's blind spots are exactly what dual-blind exists to catch."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Build the reviewed context with `tools/rmv-build-review-context.mjs`, never by hand-picking or summarizing what goes into the prompt — a hand-assembled context lets the orchestrator control what the reviewer sees, reopening the exact selection bias this mechanism exists to close."
+      },
+      {
+        "kind": "NEVER",
+        "text": "**NEVER:** Confirm or dismiss your own finding as the orchestrator — a finding you disagree with is either accepted as-is or escalated to `rmv-judgment-day` for an independent verdict; deciding \"I checked the code myself and it's a false positive\" makes you judge and party over your own delegation."
       }
     ],
     "rmv-comment-style": [
@@ -192,8 +200,16 @@
     ],
     "rmv-judgment-day": [
       {
+        "kind": "NEVER",
+        "text": "**NEVER:** Review the code yourself or accept/dismiss a judge's verdict on your own — the orchestrator only synthesizes what both judges agree on; deciding a verdict is wrong by re-checking the code personally is exactly the judge-and-party bias this skill exists to remove."
+      },
+      {
         "kind": "MUST",
         "text": "**MUST:** Launch two blind judges in parallel with IDENTICAL target and criteria; never review the code yourself — the method's power comes from independent agreement."
+      },
+      {
+        "kind": "MUST",
+        "text": "**MUST:** Build the judges' context with `tools/rmv-build-review-context.mjs`, never by hand-picking what to show each judge — a hand-assembled context defeats blind independence even when the verdicts themselves are separate."
       },
       {
         "kind": "MUST",

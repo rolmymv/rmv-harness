@@ -21,7 +21,9 @@ Use when `rmv-code-review` escalates (critical or architectural change) or on ex
 - **Bias independence:** Judge A and Judge B run on **DIFFERENT LLMs** (`judges.judge_a`/`judge_b` in `rmv.models.yaml`) — two instances of the same model share the same training blind spots; different models catch what the other normalizes.
 
 ## Hard Rules
+- **NEVER:** Review the code yourself or accept/dismiss a judge's verdict on your own — the orchestrator only synthesizes what both judges agree on; deciding a verdict is wrong by re-checking the code personally is exactly the judge-and-party bias this skill exists to remove.
 - **MUST:** Launch two blind judges in parallel with IDENTICAL target and criteria; never review the code yourself — the method's power comes from independent agreement.
+- **MUST:** Build the judges' context with `tools/rmv-build-review-context.mjs`, never by hand-picking what to show each judge — a hand-assembled context defeats blind independence even when the verdicts themselves are separate.
 - **MUST:** Dispatch Judge A via `rmv_invoke(judge_a)` and Judge B via `rmv_invoke(judge_b)` on different models — same-model judges only fake independence.
 - **MUST:** Wait for BOTH judges before synthesizing; never accept a partial verdict — one judge alone is exactly the single-reviewer problem this skill exists to solve.
 - **MUST:** Classify a WARNING as real only if normal intended use can trigger it; contrived/impossible paths downgrade to `WARNING (theoretical)` = INFO — theoretical alarms drown the real ones.
