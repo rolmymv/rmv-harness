@@ -66,54 +66,80 @@ roles:
     provider: claude
     model: claude-opus-4-8        # ES: coordina y decide / EN: coordinates and decides
     execution_mode: executor      # ES: orquesta con herramientas / EN: orchestrates with tools
+    params:
+      temperature: 0.2           # ES: coordinación determinista, no creativa / EN: deterministic coordination, not creative
   rmv-backlog:
     provider: ollama              # ES: fronterizo a probar; texto estructurado / EN: borderline, to validate; structured text
     model: qwen2.5-coder:7b
     execution_mode: llm-pure
+    params:
+      temperature: 0.2           # ES: prioriza consistencia en backlog/Charter / EN: favors consistent backlog/Charter output
   rmv-requirements:
     provider: ollama              # ES: fronterizo a probar; criterios verificables / EN: borderline, to validate; verifiable criteria
     model: qwen2.5-coder:7b
     execution_mode: llm-pure
+    params:
+      temperature: 0.15          # ES: criterios de aceptación verificables, casi sin variación / EN: verifiable acceptance criteria, near-zero variance
   rmv-architect:
     provider: claude
     model: claude-opus-4-8        # ES: decisiones arquitectónicas / EN: architectural decisions
     execution_mode: llm-pure
+    params:
+      temperature: 0.4           # ES: explora alternativas de diseño antes de fijar ADRs / EN: explores design alternatives before locking ADRs
   rmv-cloud-architect:
     provider: claude
     model: claude-opus-4-8
     execution_mode: llm-pure
+    params:
+      temperature: 0.4           # ES: mismo margen exploratorio que architect para trade-offs de infra / EN: same exploratory margin as architect for infra trade-offs
   rmv-security:
     provider: claude
     model: claude-opus-4-8        # ES: gatekeeper DevSecOps / EN: DevSecOps gatekeeper
     execution_mode: llm-pure
+    params:
+      temperature: 0.1           # ES: gate crítico, exige el hallazgo más determinista posible / EN: critical gate, needs the most deterministic finding possible
   rmv-developer:
     provider: ollama
     model: qwen2.5-coder:7b       # ES: coder local, cabe en 8GB, 40 tok/s medido / EN: local coder, fits 8GB, measured 40 tok/s
     execution_mode: llm-pure
+    params:
+      temperature: 0.2           # ES: código reproducible sobre spec/design/tasks / EN: reproducible code against spec/design/tasks
   rmv-debugging:
     provider: claude               # ES: causa raíz exige razonamiento fuerte / EN: root-cause needs strong reasoning
     model: claude-sonnet-5
     execution_mode: llm-pure
+    params:
+      temperature: 0.2           # ES: causa raíz determinista, no especulación creativa / EN: deterministic root-cause, no creative speculation
   rmv-testing:
     provider: ollama              # ES: fronterizo a probar; diseño de tests estructurado / EN: borderline, to validate; structured test design
     model: qwen2.5-coder:7b
     execution_mode: llm-pure
+    params:
+      temperature: 0.2           # ES: diseño de tests estructurado y repetible / EN: structured, repeatable test design
   rmv-qa:
     provider: ollama
     model: qwen2.5-coder:7b       # ES: chequeo de criterios; el 14b desbordaba 8GB / EN: criteria check; 14b overflowed 8GB
     execution_mode: llm-pure
+    params:
+      temperature: 0.1           # ES: checklist binario spec-vs-implementación, sin creatividad / EN: binary spec-vs-implementation checklist, no creativity
   rmv-devops:
     provider: claude
     model: claude-sonnet-5
     execution_mode: llm-pure
+    params:
+      temperature: 0.2           # ES: pipelines/IaC reproducibles / EN: reproducible pipelines/IaC
   rmv-vcs:
     provider: claude              # ES: ejecuta git por Bash (debe ser Claude) / EN: runs git via Bash (must be Claude)
     model: claude-sonnet-5
     execution_mode: executor      # ES: necesita Bash real / EN: needs real Bash
+    params:
+      temperature: 0.1           # ES: mensajes de commit y operaciones git deterministas / EN: deterministic commit messages and git ops
   rmv-code-review:
     provider: kimi              # ES: independiente de Claude para revisión real / EN: independent of Claude for real review
     model: kimi-k2.7-code
     execution_mode: llm-pure
+    params:
+      temperature: 1            # ES: Kimi (kimi-k2.7-code) EXIGE temperature=1; validado con HTTP 400 "only 1 is allowed" / EN: Kimi (kimi-k2.7-code) REQUIRES temperature=1; validated via HTTP 400 "only 1 is allowed"
   rmv-judgment-day:
     # ES: dual-blind adversarial. Es executor: lanza 2 jueces y un fix agent con herramientas.
     #     Los jueces corren en LLMs DISTINTOS para independencia real (ver judge_a/judge_b).
@@ -122,32 +148,50 @@ roles:
     provider: claude
     model: claude-opus-4-8        # ES: síntesis y triage de veredictos / EN: verdict synthesis and triage
     execution_mode: executor
+    params:
+      temperature: 0.2           # ES: síntesis/triage de veredictos, no el juicio en sí (eso lo hacen los jueces) / EN: verdict synthesis/triage, not the judging itself (judges do that)
     judges:
       # ES: Juez A y Juez B en modelos distintos -> independencia de sesgo de entrenamiento.
+      #     Cada juez lleva su propio params.temperature: Kimi EXIGE 1 (ver rmv-code-review);
+      #     Ollama/qwen usa 0.2 para un veredicto reproducible.
       # EN: Judge A and Judge B on different models -> training-bias independence.
-      judge_a: { provider: kimi, model: kimi-k2.7-code }
-      judge_b: { provider: ollama, model: qwen2.5-coder:7b }
+      #     Each judge carries its own params.temperature: Kimi REQUIRES 1 (see rmv-code-review);
+      #     Ollama/qwen uses 0.2 for a reproducible verdict.
+      judge_a: { provider: kimi, model: kimi-k2.7-code, params: { temperature: 1 } }
+      judge_b: { provider: ollama, model: qwen2.5-coder:7b, params: { temperature: 0.2 } }
   rmv-documentation:
     provider: ollama              # ES: redacción de docs, tolera lentitud local / EN: doc writing, tolerates local latency
     model: qwen2.5-coder:7b
     execution_mode: llm-pure
+    params:
+      temperature: 0.3           # ES: redacción con algo de fluidez natural / EN: writing with some natural fluency
   rmv-release:
     provider: claude
     model: claude-haiku-4-5-20251001
     execution_mode: llm-pure
+    params:
+      temperature: 0.1           # ES: changelog/versionado determinista / EN: deterministic changelog/versioning
   rmv-uat:
     provider: claude              # ES: levanta la app por herramientas (debe ser Claude) / EN: launches the app via tools (must be Claude)
     model: claude-sonnet-5
     execution_mode: executor      # ES: levanta la app / EN: launches the app
+    params:
+      temperature: 0.2           # ES: smoke test reproducible / EN: reproducible smoke test
   rmv-uxui:
     provider: claude              # ES: define puntos críticos de UI/UX (LLM puro) / EN: defines critical UI/UX points (pure LLM)
     model: claude-sonnet-5
     execution_mode: llm-pure
+    params:
+      temperature: 0.4           # ES: explora flujos/estados de UI antes de fijar el diseño / EN: explores UI flows/states before locking the design
   rmv-wireframe:
     provider: claude              # ES: escribe HTML self-contained vía FS (debe ser Claude) / EN: writes self-contained HTML via FS (must be Claude)
     model: claude-sonnet-5
     execution_mode: executor      # ES: escribe el archivo .html vía FS / EN: writes the .html file via FS
+    params:
+      temperature: 0.3           # ES: maquetación con algo de libertad visual / EN: layout with some visual freedom
   rmv-data:
     provider: ollama              # ES: fronterizo a probar; diseño de reportes/KPIs / EN: borderline, to validate; report/KPI design
     model: qwen2.5-coder:7b
     execution_mode: llm-pure
+    params:
+      temperature: 0.3           # ES: diseño de reportes/KPIs con algo de exploración / EN: report/KPI design with some exploration
