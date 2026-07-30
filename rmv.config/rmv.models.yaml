@@ -39,6 +39,11 @@ providers:
     endpoint: ${OPENAI_COMPAT_ENDPOINT}
     api_key_env: OPENAI_COMPAT_API_KEY
     kind: openai-compatible
+  kimi:
+    # ES: Kimi (Moonshot AI), compatible con el esquema OpenAI. EN: Kimi (Moonshot AI), OpenAI-compatible schema.
+    endpoint: https://api.moonshot.ai/v1/chat/completions
+    api_key_env: KIMI_API_KEY
+    kind: openai-compatible
 
 # ============================================================================
 # ES: Asignación rol -> proveedor + modelo + modo de ejecución.
@@ -106,8 +111,8 @@ roles:
     model: claude-sonnet-5
     execution_mode: executor      # ES: necesita Bash real / EN: needs real Bash
   rmv-code-review:
-    provider: claude
-    model: claude-sonnet-5
+    provider: kimi              # ES: independiente de Claude para revisión real / EN: independent of Claude for real review
+    model: kimi-k2.7-code
     execution_mode: llm-pure
   rmv-judgment-day:
     # ES: dual-blind adversarial. Es executor: lanza 2 jueces y un fix agent con herramientas.
@@ -120,7 +125,7 @@ roles:
     judges:
       # ES: Juez A y Juez B en modelos distintos -> independencia de sesgo de entrenamiento.
       # EN: Judge A and Judge B on different models -> training-bias independence.
-      judge_a: { provider: claude, model: claude-sonnet-5 }
+      judge_a: { provider: kimi, model: kimi-k2.7-code }
       judge_b: { provider: ollama, model: qwen2.5-coder:7b }
   rmv-documentation:
     provider: ollama              # ES: redacción de docs, tolera lentitud local / EN: doc writing, tolerates local latency
