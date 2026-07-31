@@ -159,7 +159,7 @@ roles:
       #     Each judge carries its own params.temperature: Kimi REQUIRES 1 (see rmv-code-review);
       #     Ollama/qwen uses 0.2 for a reproducible verdict.
       judge_a: { provider: kimi, model: kimi-k2.7-code, params: { temperature: 1, max_tokens: 16000 } }  # ES: mismo motivo que rmv-code-review: reasoning_content comparte presupuesto con max_tokens / EN: same reason as rmv-code-review: reasoning_content shares the max_tokens budget
-      judge_b: { provider: ollama, model: qwen2.5-coder:7b, params: { temperature: 0.2 } }
+      judge_b: { provider: ollama, model: qwen3:8b, params: { temperature: 0.2, max_tokens: 16000 } }  # ES: qwen2.5-coder:7b fallaba casos de control básicos (división por cero, falso positivo ignorando contrato explícito); qwen3:8b acertó 4/4 en la misma evaluación. Es modelo de razonamiento (thinking) — max_tokens generoso por el mismo motivo que Kimi (ver rmv-code-review), para no truncar el content a mitad del pensamiento. Más lento (~15-20min en la evaluación de 4 casos), aceptable para un rol que corre en Verify/judgment-day, no en el hot path. / EN: qwen2.5-coder:7b failed basic control cases (division by zero, false positive ignoring an explicit contract); qwen3:8b scored 4/4 on the same evaluation. Reasoning model (thinking) — generous max_tokens for the same reason as Kimi (see rmv-code-review), to avoid truncating content mid-thought. Slower (~15-20min across the 4-case eval), acceptable for a Verify/judgment-day role, not the hot path.
   rmv-documentation:
     provider: ollama              # ES: redacción de docs, tolera lentitud local / EN: doc writing, tolerates local latency
     model: qwen2.5-coder:7b
