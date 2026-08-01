@@ -16,6 +16,27 @@ export async function invoke(binding, { system, prompt }, deps = {}) {
   if (system) messages.push({ role: "system", content: system });
   messages.push({ role: "user", content: prompt });
 
+  // ES: options base; solo lleva temperature siempre presente.
+  // EN: base options; always carries temperature.
+  const options = { temperature: binding.params?.temperature ?? 0.2 };
+  // ES: num_ctx SOLO se reenvía si viene declarado en params. Medido en esta
+  //     máquina (GPU 8GB) con `ollama ps`: sin num_ctx explícito Ollama usa su
+  //     default de servicio (hoy 131072) -> huella 8.5GB / 43% CPU; con
+  //     num_ctx:16384 -> 8.0GB / 25% CPU; con 262144 (default anterior del
+  //     servicio) -> 9.0GB / 56% CPU y el router fallaba con `fetch failed`
+  //     al cargar. No inventamos un default acá: si el rol no lo declara,
+  //     dejamos que Ollama decida el suyo.
+  // EN: num_ctx is ONLY forwarded if declared in params. Measured on this
+  //     machine (8GB GPU) via `ollama ps`: without explicit num_ctx Ollama
+  //     uses its service default (currently 131072) -> 8.5GB footprint / 43%
+  //     CPU; with num_ctx:16384 -> 8.0GB / 25% CPU; with 262144 (previous
+  //     service default) -> 9.0GB / 56% CPU and the router failed with
+  //     `fetch failed` on load. We do not invent a default here: if the role
+  //     omits it, Ollama's own default applies.
+  if (binding.params?.num_ctx !== undefined) {
+    options.num_ctx = binding.params.num_ctx;
+  }
+
   let res;
   try {
     res = await fetchFn(
@@ -27,7 +48,7 @@ export async function invoke(binding, { system, prompt }, deps = {}) {
           model: binding.model,
           messages,
           stream: false, // ES: respuesta completa, no streaming / EN: full response, no streaming
-          options: { temperature: binding.params?.temperature ?? 0.2 },
+          options,
         }),
         // ES: AbortSignal.timeout cancela el fetch si Ollama tarda más de `ms`.
         // EN: AbortSignal.timeout cancels the fetch if Ollama takes longer than `ms`.
