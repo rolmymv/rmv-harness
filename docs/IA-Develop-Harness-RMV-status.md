@@ -1,0 +1,269 @@
+# IA Develop Harness (RMV) — Estado actual
+
+> **Qué es este documento.** Refleja el harness **como es hoy**, no como se planeó.
+> Para el diseño original, ver [IA-Develop-Harness-Plan.md](IA-Develop-Harness-Plan.md)
+> (documento histórico, congelado).
+>
+> **Fuente de verdad:** este `.md`. El `.docx` es un export derivado — nunca se edita a mano.
+
+| | |
+|---|---|
+| **Versión del harness** | v0.3.0 |
+| **Fecha de corte** | 2026-08-01 |
+| **Skills instaladas** | 22 versionadas + 1 huérfana |
+| **Roles con binding** | 20 |
+| **Proveedores activos** | Claude, Ollama, Kimi |
+
+---
+
+## 1. Arquitectura
+
+Tres capas:
+
+1. **Orquestación** — `rmv-orchestrator` (Claude Opus). Coordina, **no** ejecuta trabajo pesado.
+   Actúa como *memory broker*: los subagentes nunca leen el store.
+2. **Agentes especialistas** — 21 roles, cada uno con su skill y su binding de modelo.
+3. **Ruteo de modelos** — `rmv.config/rmv.models.yaml` + servidor MCP `rmv-model-router`
+   + adaptadores por proveedor.
+
+### 1.1 Despacho por `execution_mode` (no por `provider`)
+
+Este es el cambio más importante frente al plan original.
+
+| `execution_mode` | Cómo se despacha | Tiene herramientas |
+|---|---|---|
+| `executor` | `Agent` tool nativo de Claude Code | Sí (FS, Bash, MCP) |
+| `llm-pure` | MCP `rmv_invoke` del router | No — texto→texto |
+
+**El `provider` NO determina el despacho.** Un rol puede ser `provider: claude` y
+`execution_mode: llm-pure` (razona fuerte, no necesita tocar disco). Despachar por
+provider mandaría roles que necesitan herramientas a LLMs pelados que no pueden actuar.
+
+> ⚠️ **Divergencia conocida:** el `CLAUDE.md` del proyecto todavía describe el despacho
+> por `provider`. Ver §6, hallazgo H-02.
+
+---
+
+## 2. Roster de roles y bindings
+
+Estado real de `~/.claude/rmv/rmv.config/rmv.models.yaml` (la copia que **corre**).
+
+### 2.1 Ciclo SDD
+
+| Rol | Provider | Modelo | Modo | Nota de binding |
+|---|---|---|---|---|
+| `rmv-orchestrator` | claude | `claude-opus-4-8` | executor | Coordina y decide |
+| `rmv-backlog` | ollama | `qwen2.5-coder:7b` | llm-pure | ⚠️ *fronterizo a probar* |
+| `rmv-requirements` | ollama | `qwen2.5-coder:7b` | llm-pure | ⚠️ *fronterizo a probar* |
+| `rmv-architect` | claude | `claude-opus-4-8` | executor | Decisiones arquitectónicas |
+| `rmv-cloud-architect` | claude | `claude-opus-4-8` | executor | AWS / IaC |
+| `rmv-security` | kimi | `kimi-k2.7-code` | llm-pure | Gatekeeper DevSecOps |
+| `rmv-developer` | ollama | `qwen2.5-coder:7b` | llm-pure | Cabe en 8 GB, 40 tok/s medido |
+| `rmv-debugging` | claude | `claude-sonnet-5` | executor | Causa raíz exige razonamiento |
+| `rmv-testing` | ollama | `qwen2.5-coder:7b` | llm-pure | ⚠️ *fronterizo a probar* |
+| `rmv-qa` | ollama | `qwen2.5-coder:7b` | llm-pure | El 14b desbordaba 8 GB |
+| `rmv-devops` | claude | `claude-sonnet-5` | executor | CI/CD |
+| `rmv-vcs` | claude | `claude-sonnet-5` | executor | Git por Bash — **debe** ser Claude |
+| `rmv-code-review` | kimi | `kimi-k2.7-code` | llm-pure | Independiente de Claude |
+| `rmv-judgment-day` | claude | `claude-opus-4-8` | executor | Síntesis de veredictos |
+| `rmv-documentation` | ollama | `qwen2.5-coder:7b` | llm-pure | Tolera latencia local |
+| `rmv-release` | claude | `claude-haiku-4-5-20251001` | llm-pure | |
+| `rmv-uat` | claude | `claude-sonnet-5` | executor | Levanta la app — **debe** ser Claude |
+| `rmv-uxui` | claude | `claude-sonnet-5` | executor | Puntos críticos UI/UX |
+| `rmv-wireframe` | claude | `claude-sonnet-5` | executor | Escribe HTML vía FS |
+| `rmv-data` | ollama | `qwen2.5-coder:7b` | llm-pure | ⚠️ *fronterizo a probar* |
+
+### 2.2 Jueces de `rmv-judgment-day`
+
+Revisión dual a ciegas con dos LLM **distintos**:
+
+| Juez | Provider | Modelo | Temp | max_tokens |
+|---|---|---|---|---|
+| `judge_a` | kimi | `kimi-k2.7-code` | 1 | 16000 |
+| `judge_b` | ollama | `qwen3:8b` | 0.2 | 16000 |
+
+`judge_b` migró de `qwen2.5-coder:7b` a `qwen3:8b`: el 7b fallaba casos de control básicos
+(división por cero, falso positivo ignorando contrato explícito); el 8b acertó **4/4** en la
+misma evaluación. Es modelo de razonamiento — `max_tokens` generoso para no truncar el
+`content` a mitad del pensamiento. Más lento (~15-20 min en la eval de 4 casos), aceptable
+para un rol de Verify, no de hot path.
+
+### 2.3 Skills sin binding de modelo
+
+| Skill | Por qué |
+|---|---|
+| `rmv-comment-style` | Guía de estilo, no rol ejecutable |
+| `rmv-skill-registry` | Corre fuera del ciclo SDD |
+
+### 2.4 Defaults
+
+```yaml
+defaults:
+  provider: claude
+  model: claude-sonnet-5
+  params: { temperature: 0.2, max_tokens: 4096 }
+```
+
+---
+
+## 3. Proveedores y estado de salud
+
+Verificado con `rmv_health` el 2026-08-01:
+
+| Proveedor | Tipo | API key | Alcanzable |
+|---|---|---|---|
+| `ollama` | ollama (local) | ✅ | ✅ |
+| `kimi` | openai-compatible | ✅ | ✅ |
+| `claude` | anthropic | ❌ | — |
+| `deepseek` | openai-compatible | ❌ | — |
+| `openai-compatible` | genérico | ❌ | — |
+
+Los roles `provider: claude` con `execution_mode: executor` **no** usan la API key: corren
+por el `Agent` tool nativo. La key solo haría falta para un rol Claude en `llm-pure`.
+
+### 3.1 Hardware local (límite real de los modelos Ollama)
+
+| | |
+|---|---|
+| GPU | NVIDIA RTX 4060 Laptop — **8 GB VRAM** |
+| RAM | 63 GB |
+| CPU | AMD Ryzen 9 7940HX — 16C / 32T |
+
+**La VRAM es el único cuello de botella.** Los 63 GB de RAM no compensan: lo que no cabe en
+VRAM cae a CPU y el throughput se desploma. Presupuesto práctico de peso de modelo:
+**≤ 6.5 GB** (el resto lo consume el KV cache del contexto).
+
+Modelos Ollama instalados que **caben**: `qwen3:8b` (5.2 GB), `qwen2.5-coder:7b` (4.7 GB),
+`qwen3:4b` (2.5 GB). `gemma4:12b` (7.6 GB) queda al filo. Todo lo demás del catálogo
+(`qwen2.5:14b-q4` 9 GB, `gemma4:latest` 9.6 GB, `gemma4:26b` 17 GB, `qwen3.6` 23 GB) desborda.
+
+---
+
+## 4. Servidores MCP
+
+| MCP | Estado | Uso |
+|---|---|---|
+| `rmv-model-router` | ✅ activo (local) | Despacho de roles `llm-pure` |
+| `n8n` | Externo | Automatizaciones (`rmv-devops`) |
+
+**Retirados:** `figma` (HRN-13), `notion` (HRN-14).
+
+Los conectores de la cuenta Claude (`mcp__claude_ai_*`) **no** son parte del harness y no se
+gestionan en `.mcp.json`.
+
+---
+
+## 5. Reglas duras vigentes
+
+### 5.1 Orquestación
+
+- **MUST:** El orquestador coordina, no ejecuta. Un contexto de orquestador inflado degrada
+  cada delegación posterior.
+- **MUST:** Resolver el binding por rol y despachar por `execution_mode`.
+- **MUST:** Memory broker — los subagentes **nunca** leen el store. Inyectar solo su rebanada
+  (`reads`) y persistir su `memory_delta` solo en sus `writes`.
+- **ALWAYS:** El Charter viaja con **toda** delegación.
+- **MUST:** `project.language` se fija **una vez** al inicio en el Charter. Default: español
+  colombiano (nunca voceo rioplatense).
+
+### 5.2 Prohibición de auto-verificación
+
+- **NEVER:** Asumir en silencio que una fase no usa el harness. Antes de ejecutar, autoverificar:
+  ¿esta fase tiene rol RMV asignado? ¿Estoy por ejecutarla yo en vez de delegar? Si sí →
+  **PARAR**, informar el desvío y **PREGUNTAR**. Aplica retroactivamente.
+- **NEVER:** Verificar o revisar código escrito por uno mismo. Si un revisor delegado levanta un
+  hallazgo sobre tu código, confirmarlo o descartarlo **no** te corresponde: sos parte interesada.
+- **NEVER:** Un modelo chico detrás de un rol **no** es permiso para saltarse el rol. Es
+  configuración del usuario.
+- **NEVER:** Diferir gates de revisión "para el final" si eso deja trabajo propio sin revisar
+  mientras se sigue construyendo encima.
+
+> **Por qué.** El razonamiento *"esto ya está claro, solo hay que escribirlo"* es exactamente
+> el que el harness existe para bloquear — siempre parece claro desde adentro.
+
+### 5.3 Gates DevSecOps
+
+- **NEVER:** Saltar un gate. Un hallazgo abierto **crítico o alto** bloquea el avance.
+- **MUST:** Gate fail-closed — ante duda o error, el gate **no** pasa.
+- **MUST:** `changes-requested` detiene el avance y **devuelve el slice** a la fase que produjo
+  el documento. Consecuencia: un slice puede pasar por la misma fase más de una vez.
+- Aprobación colapsada a **una firma**: Tech Lead vía review del PR de GitHub (HRN-14). La
+  aprobación del cliente salió del harness — es un acto de negocio que el PM gestiona fuera.
+
+### 5.4 Artefactos y memoria
+
+- **MUST:** Almacén **hybrid** — cada artefacto de fase se persiste en engram **Y** como `.md`
+  versionable bajo `{project}/docs/sdd/`. Un artefacto que vive solo en engram no tiene traza
+  revisable en git.
+
+### 5.5 Git
+
+- **MUST:** Toda operación git la ejecuta `rmv-vcs`.
+- **MUST:** Conventional commits, **sin** atribución AI.
+- **MUST:** Gate secret-scan / SAST pre-commit.
+- **NEVER:** Push directo a `main`.
+- Cambios > ~400 líneas → PRs encadenados.
+
+### 5.6 Convención de código y skills
+
+- **MUST:** Comentarios de código **bilingües** (español + inglés).
+- **MUST:** Skills del harness con prefijo `rmv-` y `metadata.author: RMV`. Excepción:
+  `pyramid-brand`.
+- **MUST:** `SKILL.md` en **inglés**, cuerpo 180–450 tokens (máximo duro 1000). Lo voluminoso
+  va a `references/`.
+- **MUST:** Reglas duras en formato parseable: `- **MUST:** <regla> — <por qué en una frase>.`
+  (también `**NEVER:**`, `**ALWAYS:**`). El extractor las recoge **textuales** — nunca
+  parafrasear un MUST al destilar.
+- Idioma de humanos ≠ idioma de skills: la interacción y los docs exportados siguen
+  `project.language`; las skills son inglés; los comentarios de código son bilingües.
+
+---
+
+## 6. Hallazgos abiertos
+
+| ID | Severidad | Hallazgo | Detalle |
+|---|---|---|---|
+| **H-01** | ✅ **Cerrado** | **Divergencia entre las dos copias de `rmv.models.yaml` y `HARNESS.md`** | Resuelto por merge bidireccional el 2026-08-01. El global aportó los bindings correctos (`rmv-security`→kimi con `temperature: 1` y `max_tokens: 16000`; `executor` en architect, cloud-architect, debugging, devops, uxui). El repo aportó `HARNESS.md` con HRN-13 aplicado (Figma retirado, `rmv-wireframe` en su lugar) — **el global todavía tenía Figma y habría revertido HRN-13**. `rmv-release` se fijó en `claude-haiku-4-5-20251001` por decisión del usuario. Verificado: los tres archivos (`rmv.models.yaml`, `rmv.memory-map.yaml`, `HARNESS.md`) idénticos en ambas copias, y `rmv_list_models` confirma el estado en vivo. |
+| **H-02** | 🔴 Alta | **`CLAUDE.md` documenta el despacho por `provider`** | Contradice a `rmv.models.yaml` y a la skill `rmv-orchestrator`, que despachan por `execution_mode`. |
+| **H-03** | 🟠 Media | **`rmv-harness-audit` no está versionada** | Existe y corre desde `~/.claude/skills/`, pero nunca entró al repo. Si se pierde `~/.claude`, se pierde la skill. Trae `assets/run-audit-headless.ps1` y `register-task.ps1`. |
+| **H-04** | 🟠 Media | **`qwen2.5-coder:7b` es binding de 8 roles, varios marcados *"fronterizo a probar"*** | Evidencia empírica de insuficiencia: reprobó el gate de Spec en HRN-15 (criterios de aceptación contradictorios, cruce de dimensiones acopladas) y había fallado casos de control en `judge_b`. Afecta a `rmv-backlog`, `rmv-requirements`, `rmv-testing`, `rmv-data`, `rmv-documentation`, `rmv-release`, `rmv-qa`, `rmv-developer`. |
+| **H-05** | 🟡 Baja | **`IA-Develop-Harness-Plan.docx` desactualizado** | Export de junio, dos versiones menores atrás. Queda como documento histórico. |
+| **H-06** | 🔴 Alta | **No existe mecanismo de sincronización entre las dos copias del harness** | El harness vive en `~/.claude/rmv/` (la que **ejecuta**) y en el repo (la **versionada**), sin symlink, script de deploy ni verificación automática. El drift es silencioso y bidireccional: H-01 mostró que **cada copia tenía cambios que la otra no**, y que copiar en un solo sentido habría destruido trabajo (HRN-13). No hay regla escrita que exija la sincronización — solo un registro de memoria que documenta el problema. Mitigación propuesta: script de sync con diff previo obligatorio, o symlink. Candidato natural a hallazgo de `rmv-improve`. |
+
+---
+
+## 7. Ciclo SDD
+
+```
+Explore → Propose → Spec → Design → Tasks → Apply → Verify → Release/Archive
+```
+
+Cada fase aplica su gate DevSecOps. Un `changes-requested` devuelve el slice a la fase que
+produjo el documento.
+
+**Unidad de trabajo: el slice.** `rmv-backlog` registra los slices; el orquestador crea una
+card por slice; los artefactos se persisten por slice bajo `docs/sdd/`.
+
+---
+
+## 8. Trabajo en curso
+
+**HRN-15 — Observabilidad y auto-mejora del harness.** Charter aprobado, partición validada,
+gate de Spec **rechazado** (ver H-04).
+
+| Slice | Contenido | Estado |
+|---|---|---|
+| S01 | Log de ejecución JSONL + instrumentación de las 22 skills | Spec rechazado |
+| S02 | Skills `rmv-audit` (audita el ciclo SDD) + `rmv-improve` (audita el harness, absorbe `rmv-harness-audit`) | Bloqueado por S01 |
+
+Decisiones abiertas: binding de `rmv-requirements` y de `rmv-documentation` (ambas dependen
+de la evaluación de modelos nuevos en curso).
+
+---
+
+## 9. Mantenimiento de este documento
+
+1. Este `.md` es la fuente. El `.docx` se **genera** desde aquí.
+2. Actualizar tras: cambio de binding, alta/baja de skill, cambio de regla dura, cierre de
+   hallazgo, bump de versión.
+3. Los hallazgos de §6 se cierran con evidencia, no por antigüedad.
