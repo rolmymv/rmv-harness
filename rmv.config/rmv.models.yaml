@@ -83,21 +83,22 @@ roles:
   rmv-architect:
     provider: claude
     model: claude-opus-4-8        # ES: decisiones arquitectónicas / EN: architectural decisions
-    execution_mode: llm-pure
+    execution_mode: executor
     params:
       temperature: 0.4           # ES: explora alternativas de diseño antes de fijar ADRs / EN: explores design alternatives before locking ADRs
   rmv-cloud-architect:
     provider: claude
     model: claude-opus-4-8
-    execution_mode: llm-pure
+    execution_mode: executor
     params:
       temperature: 0.4           # ES: mismo margen exploratorio que architect para trade-offs de infra / EN: same exploratory margin as architect for infra trade-offs
   rmv-security:
-    provider: claude
-    model: claude-opus-4-8        # ES: gatekeeper DevSecOps / EN: DevSecOps gatekeeper
+    provider: kimi
+    model: kimi-k2.7-code        # ES: gatekeeper DevSecOps / EN: DevSecOps gatekeeper
     execution_mode: llm-pure
     params:
-      temperature: 0.1           # ES: gate crítico, exige el hallazgo más determinista posible / EN: critical gate, needs the most deterministic finding possible
+      temperature: 1             # ES: Kimi (kimi-k2.7-code) EXIGE temperature=1; validado con HTTP 400 "only 1 is allowed" (ver rmv-code-review) / EN: Kimi (kimi-k2.7-code) REQUIRES temperature=1; validated via HTTP 400 "only 1 is allowed" (see rmv-code-review)
+      max_tokens: 16000           # ES: kimi-k2.7-code razona en reasoning_content antes del content final, compartiendo el mismo presupuesto de max_tokens; con el default puede truncar el content a vacío (ver rmv-code-review) / EN: kimi-k2.7-code reasons in reasoning_content before the final content, sharing the same max_tokens budget; the default can truncate content to empty (see rmv-code-review)
   rmv-developer:
     provider: ollama
     model: qwen2.5-coder:7b       # ES: coder local, cabe en 8GB, 40 tok/s medido / EN: local coder, fits 8GB, measured 40 tok/s
@@ -107,7 +108,7 @@ roles:
   rmv-debugging:
     provider: claude               # ES: causa raíz exige razonamiento fuerte / EN: root-cause needs strong reasoning
     model: claude-sonnet-5
-    execution_mode: llm-pure
+    execution_mode: executor
     params:
       temperature: 0.2           # ES: causa raíz determinista, no especulación creativa / EN: deterministic root-cause, no creative speculation
   rmv-testing:
@@ -125,7 +126,7 @@ roles:
   rmv-devops:
     provider: claude
     model: claude-sonnet-5
-    execution_mode: llm-pure
+    execution_mode: executor
     params:
       temperature: 0.2           # ES: pipelines/IaC reproducibles / EN: reproducible pipelines/IaC
   rmv-vcs:
@@ -181,7 +182,7 @@ roles:
   rmv-uxui:
     provider: claude              # ES: define puntos críticos de UI/UX (LLM puro) / EN: defines critical UI/UX points (pure LLM)
     model: claude-sonnet-5
-    execution_mode: llm-pure
+    execution_mode: executor
     params:
       temperature: 0.4           # ES: explora flujos/estados de UI antes de fijar el diseño / EN: explores UI flows/states before locking the design
   rmv-wireframe:
