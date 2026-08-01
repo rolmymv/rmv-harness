@@ -61,6 +61,53 @@ providers:
 #     `executor` = needs real tools (Bash/FS), launched via native
 #     `Agent tool` (Claude Code only), rejected by `rmv_invoke` with EXECUTOR_ROLE.
 # ============================================================================
+
+# ============================================================================
+# PERFILES DE EJECUCIÓN / EXECUTION PROFILES
+# ============================================================================
+# ES: Un solo archivo, dos perfiles. Cada rol declara en `profiles:` SOLO lo que
+#     cambia respecto de su binding base; todo lo no declarado se hereda. No se
+#     duplica el archivo: duplicar es la causa raíz del hallazgo H-01 (drift
+#     silencioso entre copias).
+#
+#     - `local`  (DEFAULT): prioriza costo cero y privacidad. Modelos en Ollama
+#       donde el rol lo tolera. Lento por diseño: en una GPU de 8 GB los modelos
+#       12B corren parcialmente en CPU. Sin presión de entrega.
+#     - `fast`: prioriza latencia y calidad. Roles `llm-pure` que hoy corren
+#       local se mueven a un proveedor remoto. Para proyectos con compromiso
+#       de tiempo.
+#
+#     REGLAS DEL PERFIL / PROFILE RULES:
+#     1. Un rol `executor` NUNCA cambia de proveedor por perfil. Corre por el
+#        `Agent tool` nativo: necesita Bash/FS reales. Mandarlo a un LLM pelado
+#        no lo acelera, lo ROMPE (`rmv_invoke` lo rechaza con EXECUTOR_ROLE).
+#        Estos roles llevan `profiles: {}` — explícito, no olvidado.
+#     2. Los gates de revisión independiente (`rmv-security`, `rmv-code-review`,
+#        y los jueces de `rmv-judgment-day`) NO cambian por perfil. Están en un
+#        proveedor distinto de Claude por INDEPENDENCIA del revisor, no por
+#        velocidad. Cambiarlos rompe la garantía del gate.
+#     3. El perfil activo se fija UNA VEZ en el Charter del proyecto y se
+#        registra en el log de ejecución. Cambiarlo a mitad de ciclo hace
+#        incomparables los artefactos del mismo slice y le impide a `rmv-audit`
+#        distinguir un fallo de proceso de un fallo de binding.
+#
+# EN: One file, two profiles. Each role declares under `profiles:` ONLY what
+#     changes from its base binding; anything undeclared is inherited. The file
+#     is NOT duplicated — duplication is the root cause of finding H-01.
+#     `local` (default) favors zero cost and privacy; `fast` favors latency and
+#     quality. Rules: (1) `executor` roles never switch provider — they need real
+#     tools; (2) independent-review gates never switch — they are on a non-Claude
+#     provider for reviewer independence, not speed; (3) the profile is set once
+#     in the project Charter and recorded in the execution log.
+# ============================================================================
+profiles:
+  default: local
+  available:
+    local:
+      description: "ES: Costo cero, sin límite de tiempo. / EN: Zero cost, no time pressure."
+    fast:
+      description: "ES: Latencia y calidad, con costo por token. / EN: Latency and quality, token cost."
+
 roles:
   rmv-orchestrator:
     provider: claude
@@ -68,30 +115,48 @@ roles:
     execution_mode: executor      # ES: orquesta con herramientas / EN: orchestrates with tools
     params:
       temperature: 0.2           # ES: coordinación determinista, no creativa / EN: deterministic coordination, not creative
+    profiles: {}          # ES/EN: executor: coordina con herramientas / coordinates with tools
   rmv-backlog:
     provider: ollama              # ES: fronterizo a probar; texto estructurado / EN: borderline, to validate; structured text
     model: qwen2.5-coder:7b
     execution_mode: llm-pure
     params:
       temperature: 0.2           # ES: prioriza consistencia en backlog/Charter / EN: favors consistent backlog/Charter output
+    profiles:               # ES/EN: estructura el backlog; gana con un modelo mas capaz / structures the backlog
+      fast: { provider: kimi, model: kimi-k2.7-code, params: { temperature: 1, max_tokens: 16000 } }
   rmv-requirements:
-    provider: ollama              # ES: fronterizo a probar; criterios verificables / EN: borderline, to validate; verifiable criteria
-    model: qwen2.5-coder:7b
+    provider: ollama
+    # ES: Evaluado por Claude (Opus 5) el 2026-08-01 contra el Spec de S01/HRN-15, el mismo caso
+    #     que qwen2.5-coder:7b reprobó. Único de tres candidatos que resolvió los tres puntos de
+    #     diseño sin contradicciones (attempt_number, filtrado por booleano, null en tokens).
+    #     El fine-tune "coder" evaluado en paralelo FALLÓ el punto A: los roles de razonamiento
+    #     no quieren modelos afinados a código. Ver docs/IA-Develop-Harness-RMV-status.md §3.2.
+    # EN: Evaluated by Claude (Opus 5) on 2026-08-01 against the S01/HRN-15 Spec, the same case
+    #     qwen2.5-coder:7b failed. Only candidate of three to resolve all three design points
+    #     without contradictions. The "coder" fine-tune failed point A: reasoning roles do not
+    #     want code-tuned models. See docs/IA-Develop-Harness-RMV-status.md §3.2.
+    model: hf.co/unsloth/gemma-4-12B-it-qat-GGUF:UD-Q4_K_XL
     execution_mode: llm-pure
     params:
       temperature: 0.15          # ES: criterios de aceptación verificables, casi sin variación / EN: verifiable acceptance criteria, near-zero variance
+      timeout_ms: 1800000        # ES: 30 min. En la evaluación cortó con el default de 10 min sin haber terminado; local no tiene presión de costo por tiempo. / EN: 30 min. It hit the 10-min default mid-generation; local models have no time-based cost pressure.
+      num_ctx: 16384             # ES: OBLIGATORIO. Sin este valor Ollama asigna 262144 por defecto: la huella sube a 9.0 GB con 56% en CPU y el router falla con `fetch failed` al cargar. Con 16384 la huella baja a 8.0 GB / 25% CPU. / EN: MANDATORY. Without it Ollama defaults to 262144: footprint rises to 9.0 GB with 56% on CPU and the router fails with `fetch failed` on load. At 16384 the footprint drops to 8.0 GB / 25% CPU.
+    profiles:               # ES/EN: criterios verificables; el 7b reprobo el gate (H-04) / verifiable criteria; the 7b failed the gate
+      fast: { provider: kimi, model: kimi-k2.7-code, params: { temperature: 1, max_tokens: 16000 } }
   rmv-architect:
     provider: claude
     model: claude-opus-4-8        # ES: decisiones arquitectónicas / EN: architectural decisions
     execution_mode: executor
     params:
       temperature: 0.4           # ES: explora alternativas de diseño antes de fijar ADRs / EN: explores design alternatives before locking ADRs
+    profiles: {}          # ES/EN: executor: lee el repo para decidir / reads the repo to decide
   rmv-cloud-architect:
     provider: claude
     model: claude-opus-4-8
     execution_mode: executor
     params:
       temperature: 0.4           # ES: mismo margen exploratorio que architect para trade-offs de infra / EN: same exploratory margin as architect for infra trade-offs
+    profiles: {}          # ES/EN: executor: lee el repo para decidir / reads the repo to decide
   rmv-security:
     provider: kimi
     model: kimi-k2.7-code        # ES: gatekeeper DevSecOps / EN: DevSecOps gatekeeper
@@ -99,42 +164,52 @@ roles:
     params:
       temperature: 1             # ES: Kimi (kimi-k2.7-code) EXIGE temperature=1; validado con HTTP 400 "only 1 is allowed" (ver rmv-code-review) / EN: Kimi (kimi-k2.7-code) REQUIRES temperature=1; validated via HTTP 400 "only 1 is allowed" (see rmv-code-review)
       max_tokens: 16000           # ES: kimi-k2.7-code razona en reasoning_content antes del content final, compartiendo el mismo presupuesto de max_tokens; con el default puede truncar el content a vacío (ver rmv-code-review) / EN: kimi-k2.7-code reasons in reasoning_content before the final content, sharing the same max_tokens budget; the default can truncate content to empty (see rmv-code-review)
+    profiles: {}          # ES/EN: gate: en Kimi por INDEPENDENCIA del revisor, no por velocidad / on Kimi for reviewer INDEPENDENCE, not speed
   rmv-developer:
     provider: ollama
     model: qwen2.5-coder:7b       # ES: coder local, cabe en 8GB, 40 tok/s medido / EN: local coder, fits 8GB, measured 40 tok/s
     execution_mode: llm-pure
     params:
       temperature: 0.2           # ES: código reproducible sobre spec/design/tasks / EN: reproducible code against spec/design/tasks
+    profiles:               # ES/EN: implementa codigo bajo TDD / implements code under TDD
+      fast: { provider: kimi, model: kimi-k2.7-code, params: { temperature: 1, max_tokens: 16000 } }
   rmv-debugging:
     provider: claude               # ES: causa raíz exige razonamiento fuerte / EN: root-cause needs strong reasoning
     model: claude-sonnet-5
     execution_mode: executor
     params:
       temperature: 0.2           # ES: causa raíz determinista, no especulación creativa / EN: deterministic root-cause, no creative speculation
+    profiles: {}          # ES/EN: executor: reproduce el fallo con herramientas / reproduces failures with tools
   rmv-testing:
     provider: ollama              # ES: fronterizo a probar; diseño de tests estructurado / EN: borderline, to validate; structured test design
     model: qwen2.5-coder:7b
     execution_mode: llm-pure
     params:
       temperature: 0.2           # ES: diseño de tests estructurado y repetible / EN: structured, repeatable test design
+    profiles:               # ES/EN: disena la estrategia de test / designs the test strategy
+      fast: { provider: kimi, model: kimi-k2.7-code, params: { temperature: 1, max_tokens: 16000 } }
   rmv-qa:
     provider: ollama
     model: qwen2.5-coder:7b       # ES: chequeo de criterios; el 14b desbordaba 8GB / EN: criteria check; 14b overflowed 8GB
     execution_mode: llm-pure
     params:
       temperature: 0.1           # ES: checklist binario spec-vs-implementación, sin creatividad / EN: binary spec-vs-implementation checklist, no creativity
+    profiles:               # ES/EN: valida criterios de aceptacion / validates acceptance criteria
+      fast: { provider: kimi, model: kimi-k2.7-code, params: { temperature: 1, max_tokens: 16000 } }
   rmv-devops:
     provider: claude
     model: claude-sonnet-5
     execution_mode: executor
     params:
       temperature: 0.2           # ES: pipelines/IaC reproducibles / EN: reproducible pipelines/IaC
+    profiles: {}          # ES/EN: executor: toca pipelines e IaC / touches pipelines and IaC
   rmv-vcs:
     provider: claude              # ES: ejecuta git por Bash (debe ser Claude) / EN: runs git via Bash (must be Claude)
     model: claude-sonnet-5
     execution_mode: executor      # ES: necesita Bash real / EN: needs real Bash
     params:
       temperature: 0.1           # ES: mensajes de commit y operaciones git deterministas / EN: deterministic commit messages and git ops
+    profiles: {}          # ES/EN: executor: ejecuta git por Bash / runs git via Bash
   rmv-code-review:
     provider: kimi              # ES: independiente de Claude para revisión real / EN: independent of Claude for real review
     model: kimi-k2.7-code
@@ -142,6 +217,7 @@ roles:
     params:
       temperature: 1            # ES: Kimi (kimi-k2.7-code) EXIGE temperature=1; validado con HTTP 400 "only 1 is allowed" / EN: Kimi (kimi-k2.7-code) REQUIRES temperature=1; validated via HTTP 400 "only 1 is allowed"
       max_tokens: 16000          # ES: kimi-k2.7-code razona en reasoning_content antes del content final, y ese razonamiento consume el mismo presupuesto de max_tokens; con el default (4096) el thinking sobre un diff real puede agotarlo y truncar el content a vacío (finish_reason=length). Validado reproduciendo el fallo con max_tokens bajo. / EN: kimi-k2.7-code reasons in reasoning_content before the final content, and that reasoning shares the same max_tokens budget; the default (4096) can be exhausted by thinking over a real diff, truncating content to empty (finish_reason=length). Confirmed by reproducing the failure with a low max_tokens.
+    profiles: {}          # ES/EN: gate: en Kimi por INDEPENDENCIA del revisor, no por velocidad / on Kimi for reviewer INDEPENDENCE, not speed
   rmv-judgment-day:
     # ES: dual-blind adversarial. Es executor: lanza 2 jueces y un fix agent con herramientas.
     #     Los jueces corren en LLMs DISTINTOS para independencia real (ver judge_a/judge_b).
@@ -161,39 +237,48 @@ roles:
       #     Ollama/qwen uses 0.2 for a reproducible verdict.
       judge_a: { provider: kimi, model: kimi-k2.7-code, params: { temperature: 1, max_tokens: 16000 } }  # ES: mismo motivo que rmv-code-review: reasoning_content comparte presupuesto con max_tokens / EN: same reason as rmv-code-review: reasoning_content shares the max_tokens budget
       judge_b: { provider: ollama, model: qwen3:8b, params: { temperature: 0.2, max_tokens: 16000 } }  # ES: qwen2.5-coder:7b fallaba casos de control básicos (división por cero, falso positivo ignorando contrato explícito); qwen3:8b acertó 4/4 en la misma evaluación. Es modelo de razonamiento (thinking) — max_tokens generoso por el mismo motivo que Kimi (ver rmv-code-review), para no truncar el content a mitad del pensamiento. Más lento (~15-20min en la evaluación de 4 casos), aceptable para un rol que corre en Verify/judgment-day, no en el hot path. / EN: qwen2.5-coder:7b failed basic control cases (division by zero, false positive ignoring an explicit contract); qwen3:8b scored 4/4 on the same evaluation. Reasoning model (thinking) — generous max_tokens for the same reason as Kimi (see rmv-code-review), to avoid truncating content mid-thought. Slower (~15-20min across the 4-case eval), acceptable for a Verify/judgment-day role, not the hot path.
+    profiles: {}          # ES/EN: executor: sintetiza veredictos con herramientas / synthesizes verdicts with tools
   rmv-documentation:
     provider: ollama              # ES: redacción de docs, tolera lentitud local / EN: doc writing, tolerates local latency
     model: qwen2.5-coder:7b
     execution_mode: llm-pure
     params:
       temperature: 0.3           # ES: redacción con algo de fluidez natural / EN: writing with some natural fluency
+    profiles:               # ES/EN: redacta docs tecnicos y ejecutivos / writes technical and executive docs
+      fast: { provider: kimi, model: kimi-k2.7-code, params: { temperature: 1, max_tokens: 16000 } }
   rmv-release:
     provider: claude
     model: claude-haiku-4-5-20251001
     execution_mode: llm-pure
     params:
       temperature: 0.1           # ES: changelog/versionado determinista / EN: deterministic changelog/versioning
+    profiles: {}          # ES/EN: ya en Claude haiku: remoto y barato en ambos perfiles / already on Claude haiku: remote and cheap in both profiles
   rmv-uat:
     provider: claude              # ES: levanta la app por herramientas (debe ser Claude) / EN: launches the app via tools (must be Claude)
     model: claude-sonnet-5
     execution_mode: executor      # ES: levanta la app / EN: launches the app
     params:
       temperature: 0.2           # ES: smoke test reproducible / EN: reproducible smoke test
+    profiles: {}          # ES/EN: executor: levanta la app / launches the app
   rmv-uxui:
     provider: claude              # ES: define puntos críticos de UI/UX (LLM puro) / EN: defines critical UI/UX points (pure LLM)
     model: claude-sonnet-5
     execution_mode: executor
     params:
       temperature: 0.4           # ES: explora flujos/estados de UI antes de fijar el diseño / EN: explores UI flows/states before locking the design
+    profiles: {}          # ES/EN: executor: lee el repo / reads the repo
   rmv-wireframe:
     provider: claude              # ES: escribe HTML self-contained vía FS (debe ser Claude) / EN: writes self-contained HTML via FS (must be Claude)
     model: claude-sonnet-5
     execution_mode: executor      # ES: escribe el archivo .html vía FS / EN: writes the .html file via FS
     params:
       temperature: 0.3           # ES: maquetación con algo de libertad visual / EN: layout with some visual freedom
+    profiles: {}          # ES/EN: executor: escribe HTML via FS / writes HTML via FS
   rmv-data:
     provider: ollama              # ES: fronterizo a probar; diseño de reportes/KPIs / EN: borderline, to validate; report/KPI design
     model: qwen2.5-coder:7b
     execution_mode: llm-pure
     params:
       temperature: 0.3           # ES: diseño de reportes/KPIs con algo de exploración / EN: report/KPI design with some exploration
+    profiles:               # ES/EN: disena reportes y KPIs / designs reports and KPIs
+      fast: { provider: kimi, model: kimi-k2.7-code, params: { temperature: 1, max_tokens: 16000 } }

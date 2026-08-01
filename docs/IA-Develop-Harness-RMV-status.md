@@ -137,6 +137,61 @@ Modelos Ollama instalados que **caben**: `qwen3:8b` (5.2 GB), `qwen2.5-coder:7b`
 `qwen3:4b` (2.5 GB). `gemma4:12b` (7.6 GB) queda al filo. Todo lo demás del catálogo
 (`qwen2.5:14b-q4` 9 GB, `gemma4:latest` 9.6 GB, `gemma4:26b` 17 GB, `qwen3.6` 23 GB) desborda.
 
+### 3.2 Evaluación de modelos candidatos — 2026-08-01
+
+> **Evaluador:** Claude (Opus 5), actuando como `rmv-orchestrator` en esta sesión.
+> Evaluación diseñada, ejecutada y analizada por mí a pedido explícito del usuario.
+> **Propuesta, no aplicada** — el ajuste de binding es decisión del humano.
+
+**Caso de prueba.** Real, no sintético: el Spec del slice S01 de HRN-15 (esquema del log JSONL),
+el mismo que `qwen2.5-coder:7b` reprobó en el gate. Tres puntos de diseño con respuesta
+objetivamente correcta o incorrecta, más una restricción de privacidad.
+
+**Condiciones.** VRAM libre 7.9 GB, sin modelos residentes, prompt idéntico para los tres.
+
+| Criterio | `unsloth/gemma-4-12B-it-qat` UD-Q4_K_XL (6.9 GB) | `yuxinlu1/gemma-4-12B-coder-fable5` Q4_K_M (7.4 GB) | `qwen2.5-coder:7b` (4.7 GB, binding actual) |
+|---|---|---|---|
+| Completó | ❌ timeout >10 min | ✅ 4m 16s | ✅ ~2 min |
+| Punto A (`attempt`) | ✅ `attempt_number` + justificación de por qué la clave compuesta falla | ❌ propuso `slice_id + fase`, que es **el problema, no la solución**; su esquema no tiene campo de intento | ❌ diluido a "¿qué campos adicionales?" |
+| Punto B (filtrado) | ✅ `is_sdd` booleano, evita comparar nombres de skills | ⚠️ `fase: 'external'` **o** nulo — dos valores para lo mismo, ambiguo como filtro | ❌ `fase: "audit"` para `rmv-audit` y `rmv-improve`: la etiqueta colisiona con la skill que filtra |
+| Punto C (tokens) | ✅ `null` en executor, justificado por integridad de tipo | ⚠️ `-1` como centinela; funciona pero mezcla dominio con valor | ❌ criterios contradictorios |
+| Privacidad | ✅ campo sanitizado en el esquema | ✅ criterio con patrones API_KEY/PASSWORD/SECRET | ❌ ausente |
+| Contradicciones internas | 0 | 0 | **Sí** — cruzó `Agent tool` con `llm-pure`, combinación inexistente |
+
+**Medición de huella real (corrección al método).** La primera pasada evaluó calidad y peso en
+disco, pero **no** la huella del modelo cargado ni el reparto CPU/GPU. Ese dato cambia el
+veredicto y es el que hay que medir:
+
+| Modelo | Disco | **Cargado** | CPU/GPU | Resultado en el caso real |
+|---|---|---|---|---|
+| `qwen2.5-coder:7b` (actual) | 4.7 GB | **~5.5 GB** | **0% / 100%** | Completa; calidad insuficiente |
+| `unsloth/gemma-4-12B-it-qat` UD-Q4_K_XL | 6.9 GB | **8.0 GB** | 25% / 75% | Calidad ✅, cortado a 10 min |
+| `yuxinlu1/gemma-4-12B-coder` Q4_K_M | 7.4 GB | ~8 GB | — | 4m16s; falló punto A |
+| `bartowski/codegemma-7b` Q5_K_M | 6.1 GB | **10.0 GB** | 43% / 57% | **0 bytes en 10 min** |
+
+**El peso en disco NO predice la huella.** `codegemma-7b` es el más liviano en disco (6.1 GB) y
+el más pesado cargado (10.0 GB): Q5 engorda los tensores y su KV cache no baja de `num_ctx`
+8192. En esta GPU, **ningún modelo por encima de ~5.5 GB cargado corre enteramente en VRAM**.
+
+**Conclusión.**
+
+- **`unsloth/gemma-4-12B-it-qat` (UD-Q4_K_XL) — mejor calidad, viable con castigo.** Único que
+  resolvió los tres puntos sin contradicciones. Pero corre con **25% en CPU** de forma
+  estructural: la lentitud no es circunstancial, es que no cabe. Requiere `timeout_ms` alto y
+  `num_ctx` acotado en el binding (sin `num_ctx` explícito, Ollama toma 262144 por defecto y la
+  huella sube a 9.0 GB con 56% en CPU, provocando `fetch failed` al cargar).
+- **`yuxinlu1/...coder-fable5` — no apto para `rmv-requirements`.** Falló el punto A: repitió el
+  problema (`slice_id + fase`) como si fuera la solución. Candidato a evaluar para
+  `rmv-developer` con un caso de implementación — no probado para ese rol.
+- **`bartowski/codegemma-7b` Q5_K_M — descartado.** No produjo salida en 10 minutos sobre el caso
+  real. Huella de 10 GB, la peor de los cuatro.
+- **Hallazgo transversal:** el modelo *instruct* superó al *coder* en trabajo de especificación.
+  Los roles de razonamiento (requirements, backlog, testing, data) no quieren modelos afinados a
+  código. Refuerza H-04.
+- **Criterio de selección corregido:** filtrar por **huella cargado ≤ ~5.5 GB** (medida con
+  `ollama ps`, no estimada), no por peso en disco. Para 8 GB de VRAM eso significa, en la
+  práctica, modelos de 7–8B en Q4.
+
 ---
 
 ## 4. Servidores MCP
