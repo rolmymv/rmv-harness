@@ -22,7 +22,7 @@ Tres capas:
 
 1. **Orquestación** — `rmv-orchestrator` (Claude Opus). Coordina, **no** ejecuta trabajo pesado.
    Actúa como *memory broker*: los subagentes nunca leen el store.
-2. **Agentes especialistas** — 21 roles, cada uno con su skill y su binding de modelo.
+2. **Agentes especialistas** — 20 roles, cada uno con su skill y su binding de modelo.
 3. **Ruteo de modelos** — `rmv.config/rmv.models.yaml` + servidor MCP `rmv-model-router`
    + adaptadores por proveedor.
 
@@ -108,7 +108,7 @@ defaults:
 
 ## 3. Proveedores y estado de salud
 
-Verificado con `rmv_health` el 2026-08-01:
+Verificado con `rmv_health` el 2026-08-02:
 
 | Proveedor | Tipo | API key | Alcanzable |
 |---|---|---|---|
@@ -120,6 +120,13 @@ Verificado con `rmv_health` el 2026-08-01:
 
 Los roles `provider: claude` con `execution_mode: executor` **no** usan la API key: corren
 por el `Agent` tool nativo. La key solo haría falta para un rol Claude en `llm-pure`.
+
+> ⚠️ **"Alcanzable" no es "funciona".** `rmv_health` solo confirma que el endpoint responde:
+> **no** valida los parámetros del binding ni los tiempos de generación reales. En esta misma
+> sesión reportó `kimi` como alcanzable mientras **toda** invocación larga moría a los 303s por
+> el bug del adaptador (H-09). Un smoke test corto tampoco sirve para validar un fix de timeout:
+> termina muy por debajo del umbral y pasa siempre. La única verificación que cuenta es invocar
+> el **adaptador real** con el **binding real** y una generación representativa del caso de uso.
 
 ### 3.1 Hardware local (límite real de los modelos Ollama)
 
@@ -284,7 +291,8 @@ gestionan en `.mcp.json`.
 | **H-04** | 🔴 Alta | **`qwen2.5-coder:7b` es binding de 8 roles, varios marcados *"fronterizo a probar"*** | Severidad elevada de Media a Alta el 2026-08-02 por evidencia acumulada. (1) Como **autor**: reprobó el gate de Spec en HRN-15 (criterios de aceptación contradictorios, cruce de dimensiones acopladas). (2) Como **revisor**: ver H-07. (3) Había fallado casos de control en `judge_b`. Afecta a `rmv-backlog`, `rmv-requirements`, `rmv-testing`, `rmv-data`, `rmv-documentation`, `rmv-release`, `rmv-qa`, `rmv-developer`. Nota: `rmv-requirements` ya migró a `gemma-4-12B` y su intento 3 resolvió 3 de 4 puntos abiertos — precedente de que el binding, no el rol, era el techo. |
 | **H-07** | 🔴 Alta | **Un rol de gate corriendo en modelo insuficiente produce un gate incoherente, que es peor que no tener gate** | Detectado el 2026-08-02 en el gate de Spec de HRN-15 S01, con `rmv-qa` en `qwen2.5-coder:7b`. La revisión emitió `REJECTED` pero con razonamiento no confiable: (a) su único hallazgo "bloqueante" (CA-6 sin RF que lo respalde) es **falso** — CA-6 sí mapea a RNF-1; (b) usó la sección "no bloqueantes" para listar cuatro criterios que en realidad **aprobaba**, invirtiendo el significado de la sección; (c) **se autocontradice**: la tabla de cobertura afirma "PUNTO A → CA-4" y dos líneas después declara que el punto A no tiene criterio asociado. Acertó en el fondo (C y D sin cobertura de CA) por camino equivocado. **Por qué es estructural y no un caso de H-04:** un gate es el mecanismo que autoriza el avance; si su veredicto no es auditable, el harness pierde justamente la garantía que los gates existen para dar, y un `REJECTED` correcto por azar no es distinguible de uno incorrecto. Contraste en la misma corrida: `rmv-security` (kimi-k2.7-code) sobre el mismo Spec produjo hallazgos trazables y encontró lo que nadie más vio — que el campo `resultado` persiste la salida cruda del modelo y puede regurgitar los mismos secretos que el punto D decidió excluir del `prompt`. Mitigación propuesta: los roles que actúan como gate (`rmv-qa`, `rmv-code-review`, `rmv-security`, jueces de `rmv-judgment-day`) exigen binding con capacidad de revisión demostrada; `rmv-qa` es el candidato inmediato a re-binding. |
 | **H-05** | 🟡 Baja | **`IA-Develop-Harness-Plan.docx` desactualizado** | Export de junio, dos versiones menores atrás. Queda como documento histórico. |
-| **H-06** | 🔴 Alta | **No existe mecanismo de sincronización entre las dos copias del harness** | El harness vive en `~/.claude/rmv/` (la que **ejecuta**) y en el repo (la **versionada**), sin symlink, script de deploy ni verificación automática. El drift es silencioso y bidireccional: H-01 mostró que **cada copia tenía cambios que la otra no**, y que copiar en un solo sentido habría destruido trabajo (HRN-13). No hay regla escrita que exija la sincronización — solo un registro de memoria que documenta el problema. Mitigación propuesta: script de sync con diff previo obligatorio, o symlink. Candidato natural a hallazgo de `rmv-improve`. |
+| **H-06** | 🔴 Alta | **No existe mecanismo de sincronización entre las dos copias del harness** | El harness vive en `~/.claude/rmv/` (la que **ejecuta**) y en el repo (la **versionada**), sin symlink, script de deploy ni verificación automática. El drift es silencioso y bidireccional: H-01 mostró que **cada copia tenía cambios que la otra no**, y que copiar en un solo sentido habría destruido trabajo (HRN-13). No hay regla escrita que exija la sincronización — solo un registro de memoria que documenta el problema. **Estado al 2026-08-02: las dos copias están idénticas** en `rmv.config/`, `rmv.router/` (excluyendo `node_modules`) y `tools/`, tras una sincronización **manual** con diff previo archivo por archivo. Lo que se movió: `rmv.router/package.json` (el global no tenía `engines: node >=22.0.0`, se llevó del repo al global); `tools/validate-skills.mjs` (faltaba en el global, se copió del repo); `rmv.config/rmv.ports.yaml` (registro central de puertos por proyecto que existía **solo** en el global y sin versionar — se llevó al repo y se versionó en el commit `f512c02`, por decisión explícita del usuario). Además se borraron dos residuos: `rmv.router/test-out.txt` en el global (salida de una corrida de tests) y la carpeta vacía `docs/sdd/HRN-15-observability` en el repo (resto de un intento previo, sin trackear — no confundir con `hrn-15-observabilidad`, que es la real y sí está versionada). **El hallazgo sigue ABIERTO:** sincronizar una vez a mano no es un mecanismo; sin symlink, script ni verificación automática el drift vuelve a ser posible desde el próximo cambio. Mitigación propuesta: script de sync con diff previo obligatorio, o symlink. Candidato natural a hallazgo de `rmv-improve`. |
+| **H-09** | ✅ **Cerrado** | **El adaptador `openai-compatible` moría a los 303s en toda generación larga** | Detectado y resuelto el 2026-08-02. Síntoma: `TypeError: fetch failed` opaco, sin status HTTP, siempre a los ~303 segundos, con cualquier rol ruteado a Kimi. **Causa raíz:** `UND_ERR_HEADERS_TIMEOUT` de undici — un límite de 300s sobre el tiempo hasta el **primer byte de cabeceras**, independiente del `AbortSignal.timeout` que el adaptador ya usaba y que **no puede subirlo**. `kimi-k2.7-code` razona en `reasoning_content` sin emitir nada, así que toda generación de más de 5 minutos se cortaba. **Fix:** cambiar la petición a `stream: true` y consumir el stream SSE; con streaming el servidor manda cabeceras de inmediato (2.2s medido) y el límite deja de aplicar. No requirió dependencias nuevas. **Verificación de extremo a extremo** contra el endpoint real, con adaptador y binding reales: completó en **311.2s con 27.067 caracteres** y `finish_reason: stop`, superando el umbral donde antes moría siempre. Suite del router **53 → 67 tests**. Commit `ef6b473`. **Lección de método:** el diagnóstico costó tres reinicios de Claude Code por hipótesis afirmadas sin reproducir — se atribuyó el fallo al proceso MCP con código viejo, al `temperature` del YAML y al tamaño del prompt; las tres eran falsas. La causa real apareció al primer intento en cuanto se reprodujo invocando el adaptador real con el binding real, en vez de razonar sobre el código. **Reproducir antes de diagnosticar.** |
 | **H-08** | ✅ **Mitigado** | **Los artefactos SDD no se estaban persistiendo, y se perdió trabajo real** | Los cinco primeros intentos del Spec de S01 vivieron solo en el contexto de la conversación y se perdieron: no existía `docs/sdd/hrn-15-*/` ni entrada de HRN-15 en el backlog. Viola la regla hybrid del harness, que exige cada artefacto de fase en engram **Y** como `.md` versionable en `docs/sdd/`. Es especialmente grave porque es exactamente la pérdida que HRN-15 existe para prevenir. **Mitigado el 2026-08-02**: el Spec y el threat model quedaron persistidos y versionados, y HRN-15 quedó registrado en el backlog. Queda como recordatorio de que el artefacto se escribe a disco **antes** de considerarse producido. |
 
 ---
@@ -357,13 +365,12 @@ Decisiones de diseño que quedaron fijadas:
 Decisiones abiertas: binding de `rmv-requirements` y de `rmv-documentation` (ambas dependen
 de la evaluación de modelos nuevos en curso).
 
-### 8.1 Bug del router — Kimi truncaba con `fetch failed` en respuestas largas
+### 8.1 Bug del router — Kimi moría a los 303s en respuestas largas
 
-**Resuelto en el commit `ef6b473`.** Causa raíz: `UND_ERR_HEADERS_TIMEOUT` de undici — un
-límite de 300s sobre el tiempo hasta el primer byte de **cabeceras**, independiente del
-`AbortSignal.timeout` y que este no puede subir. Se arregló cambiando el adaptador a
-`stream: true` y consumiendo el stream SSE: con streaming el servidor manda cabeceras de
-inmediato (2.2s medido) y el límite deja de aplicar.
+**Resuelto en el commit `ef6b473`** (detalle completo y lección de método en §6, hallazgo
+H-09). Causa raíz: `UND_ERR_HEADERS_TIMEOUT` de undici — un límite de 300s sobre el tiempo
+hasta el primer byte de **cabeceras**, independiente del `AbortSignal.timeout` y que este no
+puede subir. Se arregló cambiando el adaptador a `stream: true` y consumiendo el stream SSE.
 
 Verificado de extremo a extremo contra el endpoint real: completó en 311.2s con 27.067
 caracteres y `finish_reason: stop`, superando los 303s donde antes moría siempre. Suite del
@@ -372,6 +379,23 @@ router 53 → 67 tests.
 **Nota para no repetir el error de validación:** `rmv_health` reporta "reachable" y eso **no**
 prueba que una invocación real funcione — no valida parámetros ni tiempos de generación. Y un
 smoke test corto tampoco prueba un fix de timeout, porque termina muy por debajo del umbral.
+Ver la advertencia de §3.
+
+### 8.2 Estado operativo del harness
+
+**Copias sincronizadas.** Al 2026-08-02 las dos copias del harness (`~/.claude/rmv/` y el
+repo) están **idénticas** en `rmv.config/`, `rmv.router/` (excluyendo `node_modules`) y
+`tools/`, tras una sincronización manual con diff previo. El mecanismo automático sigue sin
+existir — ver H-06, que permanece abierto.
+
+> ⏳ **Pendiente operativo: hay que reiniciar Claude Code.** El proceso MCP del router carga el
+> código una sola vez, al arrancar. Hasta que se reinicie, `rmv_invoke` **sigue ejecutando el
+> adaptador viejo en memoria** y las generaciones largas por Kimi siguen muriendo a los 303s,
+> aunque el fix ya esté en disco, commiteado y verificado.
+>
+> Contexto útil para no confundirse: la **configuración** (`rmv.models.yaml`) se relee en cada
+> invocación, así que un cambio de binding aplica al instante. El **código** del router
+> (`adapters/`, `config.mjs`) **no** — ese exige reinicio.
 
 ---
 
