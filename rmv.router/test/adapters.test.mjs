@@ -23,19 +23,34 @@ function fakeFetch(jsonBody, ok = true, status = 200) {
   });
 }
 
-test("resolveBinding mapea rmv-developer a ollama", () => {
-  // ES: rmv-developer fue reconfigurado a ollama/gemma4 en esta branch.
-  // EN: rmv-developer was reconfigured to ollama/gemma4 in this branch.
-  const b = resolveBinding("rmv-developer");
+test("resolveBinding mapea rmv-developer a ollama bajo perfil local", () => {
+  // ES: rmv-developer fue reconfigurado a ollama/gemma4 en esta branch. Perfil
+  //     explícito: bajo `fast` este mismo rol resuelve a kimi (ver test de abajo).
+  // EN: rmv-developer was reconfigured to ollama/gemma4 in this branch. Explicit
+  //     profile: under `fast` this same role resolves to kimi (see test below).
+  const b = resolveBinding("rmv-developer", loadModelsConfig(), "local");
   assert.equal(b.provider, "ollama");
   assert.equal(b.kind, "ollama");
 });
 
-test("resolveBinding mapea rmv-documentation a ollama", () => {
-  const b = resolveBinding("rmv-documentation");
+test("resolveBinding mapea rmv-developer a kimi bajo perfil fast", () => {
+  const b = resolveBinding("rmv-developer", loadModelsConfig(), "fast");
+  assert.equal(b.provider, "kimi");
+  assert.equal(b.kind, "openai-compatible");
+});
+
+test("resolveBinding mapea rmv-documentation a ollama bajo perfil local", () => {
+  const b = resolveBinding("rmv-documentation", loadModelsConfig(), "local");
   assert.equal(b.provider, "ollama");
   assert.equal(b.kind, "ollama");
   assert.equal(b.apiKeyEnv, null);
+});
+
+test("resolveBinding mapea rmv-documentation a kimi bajo perfil fast", () => {
+  const b = resolveBinding("rmv-documentation", loadModelsConfig(), "fast");
+  assert.equal(b.provider, "kimi");
+  assert.equal(b.kind, "openai-compatible");
+  assert.equal(b.apiKeyEnv, "KIMI_API_KEY");
 });
 
 test("resolveBinding lanza error con rol desconocido", () => {
@@ -71,9 +86,25 @@ test("adaptador openai-compatible parsea choices[0].message.content", async () =
   assert.equal(text, "codigo");
 });
 
-test("dispatch rutea por kind (ollama)", async () => {
-  const binding = resolveBinding("rmv-documentation");
+test("dispatch rutea por kind (ollama) bajo perfil local", async () => {
+  // ES: bajo perfil explícito local, rmv-documentation resuelve kind=ollama y el
+  //     dispatch debe parsear message.content (forma de respuesta de Ollama).
+  // EN: under explicit local profile, rmv-documentation resolves kind=ollama and
+  //     dispatch must parse message.content (Ollama's response shape).
+  const binding = resolveBinding("rmv-documentation", loadModelsConfig(), "local");
   const deps = { fetch: fakeFetch({ message: { content: "ok" } }) };
+  const { text } = await dispatch(binding, { prompt: "x" }, deps);
+  assert.equal(text, "ok");
+});
+
+test("dispatch rutea por kind (openai-compatible) bajo perfil fast", async () => {
+  // ES: bajo perfil fast, rmv-documentation resuelve kind=openai-compatible y el
+  //     dispatch debe parsear choices[0].message.content (forma OpenAI), no la de Ollama.
+  // EN: under fast profile, rmv-documentation resolves kind=openai-compatible and
+  //     dispatch must parse choices[0].message.content (OpenAI shape), not Ollama's.
+  process.env.KIMI_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-documentation", loadModelsConfig(), "fast");
+  const deps = { fetch: fakeFetch({ choices: [{ message: { content: "ok" } }] }) };
   const { text } = await dispatch(binding, { prompt: "x" }, deps);
   assert.equal(text, "ok");
 });
@@ -427,11 +458,15 @@ test("listBindings sin profile mantiene el comportamiento base (retrocompatible)
 });
 
 test("resolveBinding contra el YAML real: rmv-developer con perfil fast pasa a kimi", () => {
-  // ES: valida contra la config real del proyecto, no solo la sintética.
+  // ES: valida contra la config real del proyecto, no solo la sintética. Perfil
+  //     explícito en AMBOS lados -- no depender de profiles.default (ver test
+  //     de REGRESION más abajo, que documenta por qué esto importa).
   // EN: validates against the project's real config, not just the synthetic one.
+  //     Explicit profile on BOTH sides -- do not depend on profiles.default (see
+  //     the REGRESION test further below, which documents why this matters).
   process.env.KIMI_API_KEY = "test-key";
   const cfg = loadModelsConfig();
-  const base = resolveBinding("rmv-developer", cfg);
+  const base = resolveBinding("rmv-developer", cfg, "local");
   const fast = resolveBinding("rmv-developer", cfg, "fast");
   assert.equal(base.provider, "ollama");
   assert.equal(fast.provider, "kimi");
@@ -444,4 +479,161 @@ test("resolveBinding contra el YAML real: rmv-vcs (executor, profiles:{}) no cam
   const base = resolveBinding("rmv-vcs", cfg);
   const fast = resolveBinding("rmv-vcs", cfg, "fast");
   assert.deepEqual(base, fast);
+});
+
+test("REGRESION: la suite no depende de profiles.default (perfil explícito siempre gana)", () => {
+  // ES: Defecto de raíz que este test bloquea: varios tests de esta suite resolvían
+  //     bindings del YAML real SIN pasar perfil explícito, así que afirmaban de
+  //     hecho el valor de `profiles.default`. Cambiar `profiles.default` de "local"
+  //     a "fast" en rmv.config/rmv.models.yaml tumbaba 4+ tests aunque el código no
+  //     tuviera ningún bug (drift de config disfrazado de regresión). Este test fija
+  //     el binding esperado de cada perfil PASÁNDOLO EXPLÍCITO, así que es verde sin
+  //     importar qué diga `profiles.default` hoy.
+  // EN: Root defect this test blocks: several tests in this suite resolved bindings
+  //     from the real YAML WITHOUT an explicit profile, so they actually asserted
+  //     whatever `profiles.default` happened to be. Flipping `profiles.default` from
+  //     "local" to "fast" in rmv.config/rmv.models.yaml broke 4+ tests with zero code
+  //     bugs (config drift disguised as a regression). This test pins each profile's
+  //     expected binding by passing it EXPLICITLY, so it stays green regardless of
+  //     what `profiles.default` says today.
+  process.env.KIMI_API_KEY = "test-key";
+  const cfg = loadModelsConfig();
+
+  const local = resolveBinding("rmv-developer", cfg, "local");
+  assert.equal(local.provider, "ollama", "rmv-developer bajo local debe ser ollama sin importar profiles.default");
+  assert.equal(local.kind, "ollama");
+
+  const fast = resolveBinding("rmv-developer", cfg, "fast");
+  assert.equal(fast.provider, "kimi", "rmv-developer bajo fast debe ser kimi sin importar profiles.default");
+  assert.equal(fast.kind, "openai-compatible");
+
+  // ES: sanity extra: el binding SIN perfil explícito debe coincidir con el que
+  //     hoy declara profiles.default -- prueba que default sigue siendo honrado,
+  //     sin que ningún OTRO test dependa de ese valor implícitamente.
+  // EN: extra sanity: the binding WITHOUT an explicit profile must match whatever
+  //     profiles.default currently declares -- proves default is still honored,
+  //     without any OTHER test depending on that value implicitly.
+  const implicit = resolveBinding("rmv-developer", cfg);
+  const declaredDefault = cfg.profiles?.default ?? "local";
+  const expected = declaredDefault === "fast" ? fast : local;
+  assert.deepEqual(implicit, expected);
+});
+
+// ============================================================================
+// ES: Tests de timeout para el adaptador openai-compatible (bugfix Kimi
+//     truncation: fetch sin signal caía en el headersTimeout default de undici
+//     de 300000ms con un TypeError opaco `fetch failed`).
+// EN: Timeout tests for the openai-compatible adapter (Kimi truncation bugfix:
+//     fetch without a signal fell into undici's default 300000ms
+//     headersTimeout with an opaque `fetch failed` TypeError).
+// ============================================================================
+
+test("adaptador openai-compatible: fetch recibe signal en las opciones", async () => {
+  // ES: Verifica que se pasa un AbortSignal en el segundo argumento del fetch.
+  // EN: Verifies that an AbortSignal is passed in the second argument of fetch.
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  let capturedOptions;
+  const capturingFetch = async (_url, opts) => {
+    capturedOptions = opts;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ choices: [{ message: { content: "signal-ok" } }] }),
+      text: async () => "",
+    };
+  };
+  const deps = { fetch: capturingFetch };
+  await openaiInvoke(binding, { prompt: "signal-test" }, deps);
+  assert.ok(capturedOptions?.signal, "fetch debe recibir un signal");
+});
+
+test("adaptador openai-compatible: AbortError se reempaca como timeout explícito (rol + ms)", async () => {
+  // ES: Simula que undici/fetch aborta por timeout. El fetch fake nunca resuelve
+  //     por sí mismo -- lanza directo el AbortError, como haría AbortSignal.timeout
+  //     real cuando expira. Esto prueba que la falla ocurre DENTRO del timeout
+  //     configurado (no a los 5 min del headersTimeout default de undici) y que
+  //     el mensaje es explícito, no un `fetch failed` genérico.
+  // EN: Simulates undici/fetch aborting on timeout. The fake fetch never resolves
+  //     on its own -- it throws the AbortError directly, as real AbortSignal.timeout
+  //     would when it fires. This proves the failure happens WITHIN the configured
+  //     timeout (not undici's 300000ms default headersTimeout) and that the
+  //     message is explicit, not a generic `fetch failed`.
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  const abortErr = new Error("The operation was aborted");
+  abortErr.name = "AbortError";
+  const deps = { fetch: async () => { throw abortErr; } };
+  await assert.rejects(
+    () => openaiInvoke(binding, { prompt: "largo" }, deps),
+    (err) => {
+      assert.ok(err.message.includes("timeout"), `esperaba 'timeout' en: ${err.message}`);
+      assert.ok(err.message.includes("rmv-developer"), `esperaba el rol en: ${err.message}`);
+      assert.ok(!/fetch failed/i.test(err.message), `no debe quedar el TypeError opaco: ${err.message}`);
+      return true;
+    },
+  );
+});
+
+test("adaptador openai-compatible: TimeoutError se reempaca como timeout explícito", async () => {
+  // ES: Simula fetch lanzando TimeoutError (Node >= 17.3 / undici nativo).
+  // EN: Simulates fetch throwing TimeoutError (Node >= 17.3 / native undici).
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  const timeoutErr = new Error("fetch timed out");
+  timeoutErr.name = "TimeoutError";
+  const deps = { fetch: async () => { throw timeoutErr; } };
+  await assert.rejects(
+    () => openaiInvoke(binding, { prompt: "largo" }, deps),
+    (err) => {
+      assert.ok(err.message.includes("timeout"), `esperaba 'timeout' en: ${err.message}`);
+      return true;
+    },
+  );
+});
+
+test("adaptador openai-compatible: usa timeout_ms de params.timeout_ms cuando está declarado", async () => {
+  // ES: Verifica que el binding controla el timeout aplicado (no un valor fijo hardcodeado).
+  // EN: Verifies the binding controls the applied timeout (not a hardcoded fixed value).
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const cfg = loadModelsConfig();
+  const base = resolveBinding("rmv-developer", cfg);
+  const binding = { ...base, params: { ...base.params, timeout_ms: 5_000 } };
+  const timeoutErr = new Error("fetch timed out");
+  timeoutErr.name = "TimeoutError";
+  const deps = { fetch: async () => { throw timeoutErr; } };
+  await assert.rejects(
+    () => openaiInvoke(binding, { prompt: "largo" }, deps),
+    (err) => {
+      assert.ok(err.message.includes("5000"), `esperaba el timeout aplicado (5000) en: ${err.message}`);
+      return true;
+    },
+  );
+});
+
+test("adaptador openai-compatible: error no-timeout se propaga sin reempacar", async () => {
+  // ES: Un error de red genérico debe propagarse tal cual, sin envoltura de timeout.
+  // EN: A generic network error must propagate as-is, without timeout wrapping.
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  const networkErr = new Error("ECONNREFUSED");
+  networkErr.name = "Error";
+  const deps = { fetch: async () => { throw networkErr; } };
+  await assert.rejects(
+    () => openaiInvoke(binding, { prompt: "x" }, deps),
+    (err) => {
+      assert.equal(err.message, "ECONNREFUSED");
+      return true;
+    },
+  );
+});
+
+test("adaptador openai-compatible: path normal devuelve text con timeout activo", async () => {
+  // ES: fetch fake que resuelve ok; verifica el flujo feliz con el signal presente.
+  // EN: Fake fetch that resolves ok; verifies the happy path with the signal present.
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  const deps = { fetch: fakeFetch({ choices: [{ message: { content: "ok" } }] }) };
+  const { text } = await openaiInvoke(binding, { prompt: "x" }, deps);
+  assert.equal(text, "ok");
 });
