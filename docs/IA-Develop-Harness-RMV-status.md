@@ -281,7 +281,8 @@ gestionan en `.mcp.json`.
 | **H-01** | ✅ **Cerrado** | **Divergencia entre las dos copias de `rmv.models.yaml` y `HARNESS.md`** | Resuelto por merge bidireccional el 2026-08-01. El global aportó los bindings correctos (`rmv-security`→kimi con `temperature: 1` y `max_tokens: 16000`; `executor` en architect, cloud-architect, debugging, devops, uxui). El repo aportó `HARNESS.md` con HRN-13 aplicado (Figma retirado, `rmv-wireframe` en su lugar) — **el global todavía tenía Figma y habría revertido HRN-13**. `rmv-release` se fijó en `claude-haiku-4-5-20251001` por decisión del usuario. Verificado: los tres archivos (`rmv.models.yaml`, `rmv.memory-map.yaml`, `HARNESS.md`) idénticos en ambas copias, y `rmv_list_models` confirma el estado en vivo. |
 | **H-02** | 🔴 Alta | **`CLAUDE.md` documenta el despacho por `provider`** | Contradice a `rmv.models.yaml` y a la skill `rmv-orchestrator`, que despachan por `execution_mode`. |
 | **H-03** | 🟠 Media | **`rmv-harness-audit` no está versionada** | Existe y corre desde `~/.claude/skills/`, pero nunca entró al repo. Si se pierde `~/.claude`, se pierde la skill. Trae `assets/run-audit-headless.ps1` y `register-task.ps1`. |
-| **H-04** | 🟠 Media | **`qwen2.5-coder:7b` es binding de 8 roles, varios marcados *"fronterizo a probar"*** | Evidencia empírica de insuficiencia: reprobó el gate de Spec en HRN-15 (criterios de aceptación contradictorios, cruce de dimensiones acopladas) y había fallado casos de control en `judge_b`. Afecta a `rmv-backlog`, `rmv-requirements`, `rmv-testing`, `rmv-data`, `rmv-documentation`, `rmv-release`, `rmv-qa`, `rmv-developer`. |
+| **H-04** | 🔴 Alta | **`qwen2.5-coder:7b` es binding de 8 roles, varios marcados *"fronterizo a probar"*** | Severidad elevada de Media a Alta el 2026-08-02 por evidencia acumulada. (1) Como **autor**: reprobó el gate de Spec en HRN-15 (criterios de aceptación contradictorios, cruce de dimensiones acopladas). (2) Como **revisor**: ver H-07. (3) Había fallado casos de control en `judge_b`. Afecta a `rmv-backlog`, `rmv-requirements`, `rmv-testing`, `rmv-data`, `rmv-documentation`, `rmv-release`, `rmv-qa`, `rmv-developer`. Nota: `rmv-requirements` ya migró a `gemma-4-12B` y su intento 3 resolvió 3 de 4 puntos abiertos — precedente de que el binding, no el rol, era el techo. |
+| **H-07** | 🔴 Alta | **Un rol de gate corriendo en modelo insuficiente produce un gate incoherente, que es peor que no tener gate** | Detectado el 2026-08-02 en el gate de Spec de HRN-15 S01, con `rmv-qa` en `qwen2.5-coder:7b`. La revisión emitió `REJECTED` pero con razonamiento no confiable: (a) su único hallazgo "bloqueante" (CA-6 sin RF que lo respalde) es **falso** — CA-6 sí mapea a RNF-1; (b) usó la sección "no bloqueantes" para listar cuatro criterios que en realidad **aprobaba**, invirtiendo el significado de la sección; (c) **se autocontradice**: la tabla de cobertura afirma "PUNTO A → CA-4" y dos líneas después declara que el punto A no tiene criterio asociado. Acertó en el fondo (C y D sin cobertura de CA) por camino equivocado. **Por qué es estructural y no un caso de H-04:** un gate es el mecanismo que autoriza el avance; si su veredicto no es auditable, el harness pierde justamente la garantía que los gates existen para dar, y un `REJECTED` correcto por azar no es distinguible de uno incorrecto. Contraste en la misma corrida: `rmv-security` (kimi-k2.7-code) sobre el mismo Spec produjo hallazgos trazables y encontró lo que nadie más vio — que el campo `resultado` persiste la salida cruda del modelo y puede regurgitar los mismos secretos que el punto D decidió excluir del `prompt`. Mitigación propuesta: los roles que actúan como gate (`rmv-qa`, `rmv-code-review`, `rmv-security`, jueces de `rmv-judgment-day`) exigen binding con capacidad de revisión demostrada; `rmv-qa` es el candidato inmediato a re-binding. |
 | **H-05** | 🟡 Baja | **`IA-Develop-Harness-Plan.docx` desactualizado** | Export de junio, dos versiones menores atrás. Queda como documento histórico. |
 | **H-06** | 🔴 Alta | **No existe mecanismo de sincronización entre las dos copias del harness** | El harness vive en `~/.claude/rmv/` (la que **ejecuta**) y en el repo (la **versionada**), sin symlink, script de deploy ni verificación automática. El drift es silencioso y bidireccional: H-01 mostró que **cada copia tenía cambios que la otra no**, y que copiar en un solo sentido habría destruido trabajo (HRN-13). No hay regla escrita que exija la sincronización — solo un registro de memoria que documenta el problema. Mitigación propuesta: script de sync con diff previo obligatorio, o symlink. Candidato natural a hallazgo de `rmv-improve`. |
 
@@ -303,8 +304,28 @@ card por slice; los artefactos se persisten por slice bajo `docs/sdd/`.
 
 ## 8. Trabajo en curso
 
-**HRN-15 — Observabilidad y auto-mejora del harness.** Charter aprobado, partición validada,
-gate de Spec **rechazado** (ver H-04).
+**HRN-15 — Observabilidad y auto-mejora del harness.** Charter aprobado, partición validada
+(S01 = log + instrumentación; S02 = `rmv-audit` + `rmv-improve`, depende de S01).
+
+Gate de Spec de S01 al 2026-08-02: **CHANGES-REQUESTED**. Intento 3 del Spec, ya con
+`rmv-requirements` en `gemma-4-12B`, resolvió los puntos **B** (`fase: "SYSTEM"` + `slice_id:
+"NONE"`, sin colisión con el dominio del ciclo) y **C** (`null` vs entero, con `0` reservado a
+conteo real). Bloqueantes abiertos:
+
+1. **Punto A sin resolver.** Ofrece dos opciones ("consultar el log O recibirlo del router") en
+   vez de una decisión, y ante escrituras concurrentes responde que el orden lo da el
+   `timestamp` — lo cual elude la pregunta: si dos escrituras toman el mismo `attempt`, la
+   tupla sigue sin ser única.
+2. **Punto D sin mecanismo de enforce ni CA.** "Persistir solo la instrucción" es un principio;
+   se rompe en la primera skill que concatene contexto dinámico.
+3. **Campo `resultado` nunca analizado desde privacidad** (hallazgo de `rmv-security`).
+   Persiste la salida cruda del modelo, que puede regurgitar los secretos que el punto D
+   excluyó del `prompt`.
+4. **Sin path, permisos, `.gitignore` ni política de retención** del archivo de log.
+
+Verificado en esta corrida: el reinicio del MCP surtió efecto — `ollama ps` reporta
+`CONTEXT 16384` y 27% CPU, así que el router reenvía `num_ctx` correctamente. Cierra el bloqueo
+que dejó muerto el intento 2 con `fetch failed`.
 
 | Slice | Contenido | Estado |
 |---|---|---|
