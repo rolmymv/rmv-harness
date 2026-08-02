@@ -637,3 +637,315 @@ test("adaptador openai-compatible: path normal devuelve text con timeout activo"
   const { text } = await openaiInvoke(binding, { prompt: "x" }, deps);
   assert.equal(text, "ok");
 });
+
+// ============================================================================
+// ES: Tests de streaming SSE para el adaptador openai-compatible.
+//     Causa raíz: undici tiene un `headersTimeout` (default 300000ms) INDEPENDIENTE
+//     y ANTERIOR al AbortSignal; mide cuánto tarda el primer byte de CABECERAS.
+//     kimi-k2.7-code razona en `reasoning_content` sin emitir nada, así que con
+//     `stream:false` las cabeceras llegaban a >303s y undici cortaba con un
+//     `TypeError: fetch failed` (UND_ERR_HEADERS_TIMEOUT). Un AbortSignal NO puede
+//     subir headersTimeout. Con `stream:true` el servidor manda cabeceras de
+//     inmediato (medido: 2.2s contra >303s), así que headersTimeout deja de aplicar.
+// EN: SSE streaming tests for the openai-compatible adapter.
+//     Root cause: undici has a `headersTimeout` (default 300000ms) INDEPENDENT of
+//     and PRIOR to the AbortSignal; it measures time-to-first-header-byte.
+//     kimi-k2.7-code reasons into `reasoning_content` emitting nothing, so with
+//     `stream:false` headers arrived at >303s and undici killed the connection with
+//     `TypeError: fetch failed` (UND_ERR_HEADERS_TIMEOUT). An AbortSignal CANNOT
+//     raise headersTimeout. With `stream:true` the server sends headers immediately
+//     (measured: 2.2s vs >303s), so headersTimeout no longer applies.
+// ============================================================================
+
+// ES: Fabrica una respuesta fetch fake cuyo `body` es un async iterable de
+//     Uint8Array, igual que el body real de un fetch con streaming. `chunks` son
+//     strings crudos: los tests controlan EXACTAMENTE dónde se parte cada chunk.
+// EN: Builds a fake fetch response whose `body` is an async iterable of Uint8Array,
+//     just like a real streaming fetch body. `chunks` are raw strings: tests control
+//     EXACTLY where each chunk is split.
+function fakeStreamFetch(chunks, ok = true, status = 200) {
+  const encoder = new TextEncoder();
+  return async () => ({
+    ok,
+    status,
+    text: async () => chunks.join(""),
+    body: {
+      async *[Symbol.asyncIterator]() {
+        for (const c of chunks) yield encoder.encode(c);
+      },
+    },
+  });
+}
+
+// ES: Atajo para armar una línea SSE de delta con contenido.
+// EN: Shortcut to build an SSE delta line with content.
+function sseDelta(content, finishReason = null) {
+  return `data: ${JSON.stringify({ choices: [{ delta: { content }, finish_reason: finishReason }] })}\n\n`;
+}
+
+test("adaptador openai-compatible: el body enviado incluye stream:true", async () => {
+  // ES: Es la esencia del fix. Sin `stream:true` el servidor retiene las cabeceras
+  //     mientras razona y undici mata la conexión por headersTimeout.
+  // EN: This is the core of the fix. Without `stream:true` the server withholds
+  //     headers while reasoning and undici kills the connection via headersTimeout.
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  let capturedBody;
+  const deps = {
+    fetch: async (_url, opts) => {
+      capturedBody = JSON.parse(opts.body);
+      return fakeStreamFetch([sseDelta("x"), "data: [DONE]\n\n"])();
+    },
+  };
+  await openaiInvoke(binding, { prompt: "x" }, deps);
+  assert.equal(capturedBody.stream, true, "el body debe pedir stream:true");
+});
+
+test("adaptador openai-compatible: stream SSE bien formado concatena el texto", async () => {
+  // ES: Varios deltas se acumulan en orden hasta formar el texto final.
+  // EN: Multiple deltas accumulate in order to form the final text.
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  const deps = {
+    fetch: fakeStreamFetch([
+      sseDelta("Hola"),
+      sseDelta(" "),
+      sseDelta("mundo"),
+      `data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: "stop" }] })}\n\n`,
+      "data: [DONE]\n\n",
+    ]),
+  };
+  const { text, raw } = await openaiInvoke(binding, { prompt: "x" }, deps);
+  assert.equal(text, "Hola mundo");
+  // ES: `raw` debe conservar la forma no-stream para no romper consumidores.
+  // EN: `raw` must keep the non-stream shape so consumers don't break.
+  assert.equal(raw.choices[0].message.content, "Hola mundo");
+  assert.equal(raw.choices[0].finish_reason, "stop");
+});
+
+test("adaptador openai-compatible: chunks partidos a mitad de línea data: se reensamblan", async () => {
+  // ES: El caso que más rompe implementaciones de SSE: la red parte los chunks en
+  //     cualquier byte, incluso a mitad de un JSON. Hay que bufferear hasta el \n.
+  // EN: The case that breaks most SSE implementations: the network splits chunks at
+  //     any byte, even mid-JSON. Must buffer until the newline.
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  const full = sseDelta("primero") + sseDelta("segundo") + "data: [DONE]\n\n";
+  // ES: Partimos en 7 pedazos arbitrarios, ninguno alineado a línea.
+  // EN: Split into 7 arbitrary pieces, none aligned to a line boundary.
+  const chunks = [];
+  const size = Math.ceil(full.length / 7);
+  for (let i = 0; i < full.length; i += size) chunks.push(full.slice(i, i + size));
+  const deps = { fetch: fakeStreamFetch(chunks) };
+  const { text } = await openaiInvoke(binding, { prompt: "x" }, deps);
+  assert.equal(text, "primerosegundo");
+});
+
+test("adaptador openai-compatible: data: [DONE] termina el consumo e ignora lo posterior", async () => {
+  // ES: Todo lo que venga después de [DONE] no debe sumarse al texto.
+  // EN: Anything after [DONE] must not be appended to the text.
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  const deps = {
+    fetch: fakeStreamFetch([sseDelta("bueno"), "data: [DONE]\n\n", sseDelta("basura")]),
+  };
+  const { text } = await openaiInvoke(binding, { prompt: "x" }, deps);
+  assert.equal(text, "bueno");
+});
+
+test("adaptador openai-compatible: líneas vacías, keep-alives y JSON inválido no rompen el parseo", async () => {
+  // ES: Comentarios SSE (`: ping`), líneas en blanco, un `data:` no parseable y un
+  //     delta sin `content` deben ignorarse sin lanzar.
+  // EN: SSE comments (`: ping`), blank lines, an unparseable `data:` and a delta
+  //     with no `content` must be ignored without throwing.
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  const deps = {
+    fetch: fakeStreamFetch([
+      "\n",
+      ": ping\n\n",
+      sseDelta("a"),
+      "data: {esto no es json}\n\n",
+      `data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: "pensando" } }] })}\n\n`,
+      "\n\n",
+      sseDelta("b"),
+      "data: [DONE]\n\n",
+    ]),
+  };
+  const { text } = await openaiInvoke(binding, { prompt: "x" }, deps);
+  assert.equal(text, "ab");
+});
+
+test("adaptador openai-compatible: finish_reason length con contenido vacío lanza error de truncado", async () => {
+  // ES: El modelo agotó max_tokens razonando y nunca emitió content. Debe fallar
+  //     explícito, no devolver "" en silencio.
+  // EN: The model exhausted max_tokens reasoning and never emitted content. Must
+  //     fail explicitly instead of silently returning "".
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  const deps = {
+    fetch: fakeStreamFetch([
+      `data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: "..." } }] })}\n\n`,
+      `data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: "length" }] })}\n\n`,
+      "data: [DONE]\n\n",
+    ]),
+  };
+  await assert.rejects(
+    () => openaiInvoke(binding, { prompt: "x" }, deps),
+    (err) => {
+      assert.ok(/truncada por max_tokens/.test(err.message), `mensaje inesperado: ${err.message}`);
+      assert.ok(/finish_reason=length/.test(err.message), `mensaje inesperado: ${err.message}`);
+      return true;
+    },
+  );
+});
+
+test("adaptador openai-compatible: finish_reason length CON contenido no lanza", async () => {
+  // ES: Truncado pero con texto útil: se devuelve lo que haya, no se pierde trabajo.
+  // EN: Truncated but with useful text: return what we got, don't discard work.
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  const deps = {
+    fetch: fakeStreamFetch([sseDelta("parcial", "length"), "data: [DONE]\n\n"]),
+  };
+  const { text } = await openaiInvoke(binding, { prompt: "x" }, deps);
+  assert.equal(text, "parcial");
+});
+
+test("adaptador openai-compatible: HTTP no-ok en modo stream conserva el mensaje de error", async () => {
+  // ES: El error HTTP se detecta ANTES de tocar el body del stream.
+  // EN: The HTTP error is detected BEFORE touching the stream body.
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  const deps = { fetch: fakeStreamFetch(['{"error":"boom"}'], false, 500) };
+  await assert.rejects(
+    () => openaiInvoke(binding, { prompt: "x" }, deps),
+    (err) => {
+      assert.ok(err.message.includes("RMV/openai-compatible: HTTP 500 ->"), err.message);
+      return true;
+    },
+  );
+});
+
+test("adaptador openai-compatible: timeout se sigue reempacando en modo stream", async () => {
+  // ES: El AbortSignal sigue siendo el techo TOTAL de la petición aunque ahora
+  //     headersTimeout no aplique.
+  // EN: The AbortSignal remains the TOTAL request ceiling even though headersTimeout
+  //     no longer applies.
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  const timeoutErr = new Error("fetch timed out");
+  timeoutErr.name = "TimeoutError";
+  const deps = { fetch: async () => { throw timeoutErr; } };
+  await assert.rejects(
+    () => openaiInvoke(binding, { prompt: "x" }, deps),
+    (err) => {
+      assert.ok(err.message.includes("timeout"), err.message);
+      assert.ok(!/fetch failed/i.test(err.message), err.message);
+      return true;
+    },
+  );
+});
+
+test("adaptador openai-compatible: un abort a MITAD del stream también se reempaca como timeout", async () => {
+  // ES: Con streaming el signal puede disparar mientras se consume el body, no solo
+  //     durante el fetch. Ese error también debe salir como timeout explícito.
+  // EN: With streaming the signal can fire while consuming the body, not just during
+  //     the fetch. That error must also surface as an explicit timeout.
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  const encoder = new TextEncoder();
+  const deps = {
+    fetch: async () => ({
+      ok: true,
+      status: 200,
+      text: async () => "",
+      body: {
+        async *[Symbol.asyncIterator]() {
+          yield encoder.encode(sseDelta("mitad"));
+          const abortErr = new Error("The operation was aborted");
+          abortErr.name = "AbortError";
+          throw abortErr;
+        },
+      },
+    }),
+  };
+  await assert.rejects(
+    () => openaiInvoke(binding, { prompt: "x" }, deps),
+    (err) => {
+      assert.ok(err.message.includes("timeout"), err.message);
+      return true;
+    },
+  );
+});
+
+test("adaptador openai-compatible: un carácter multibyte partido entre dos chunks no se corrompe", async () => {
+  // ES: La red parte por BYTE, no por carácter. Un emoji o una tilde puede quedar
+  //     a caballo entre dos Uint8Array; por eso el decoder usa { stream: true }.
+  //     Acá partimos los bytes en el MEDIO de un carácter multibyte a propósito.
+  // EN: The network splits by BYTE, not by character. An emoji or accent can straddle
+  //     two Uint8Arrays; that is why the decoder uses { stream: true }. Here we split
+  //     the bytes in the MIDDLE of a multibyte character on purpose.
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  const full = sseDelta("café ☕ ñandú") + "data: [DONE]\n\n";
+  const bytes = new TextEncoder().encode(full);
+  const cut = Math.floor(bytes.length / 2);
+  const deps = async () => ({
+    ok: true,
+    status: 200,
+    text: async () => full,
+    body: {
+      async *[Symbol.asyncIterator]() {
+        yield bytes.slice(0, cut);
+        yield bytes.slice(cut);
+      },
+    },
+  });
+  const { text } = await openaiInvoke(binding, { prompt: "x" }, { fetch: deps });
+  assert.equal(text, "café ☕ ñandú");
+});
+
+test("adaptador openai-compatible: stream que corta sin [DONE] ni \\n final no pierde la última línea", async () => {
+  // ES: Un proveedor puede cerrar la conexión sin mandar [DONE] y sin newline final.
+  //     Esa última línea vive solo en el buffer: si no se drena al cerrar, se pierde.
+  // EN: A provider may close the connection without [DONE] and without a trailing
+  //     newline. That last line lives only in the buffer: if it isn't drained on
+  //     close, it is lost.
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  const last = `data: ${JSON.stringify({ choices: [{ delta: { content: "final" }, finish_reason: "stop" }] })}`;
+  const deps = { fetch: fakeStreamFetch([sseDelta("uno-"), last]) };
+  const { text, raw } = await openaiInvoke(binding, { prompt: "x" }, deps);
+  assert.equal(text, "uno-final");
+  assert.equal(raw.choices[0].finish_reason, "stop");
+});
+
+test("adaptador openai-compatible: respuesta sin body streameable cae al parseo JSON no-stream", async () => {
+  // ES: Compatibilidad: un proveedor (o un test) que ignore `stream:true` y devuelva
+  //     un JSON único debe seguir funcionando. Degradar, no romper.
+  // EN: Compatibility: a provider (or a test) that ignores `stream:true` and returns
+  //     a single JSON must keep working. Degrade, don't break.
+  process.env.DEEPSEEK_API_KEY = "test-key";
+  const binding = resolveBinding("rmv-developer");
+  const deps = { fetch: fakeFetch({ choices: [{ message: { content: "no-stream" } }] }) };
+  const { text } = await openaiInvoke(binding, { prompt: "x" }, deps);
+  assert.equal(text, "no-stream");
+});
+
+test("adaptador openai-compatible: falta la API key y falla antes de hacer fetch", async () => {
+  // ES: El mensaje de API key faltante no cambia con el fix de streaming.
+  // EN: The missing-API-key message does not change with the streaming fix.
+  const binding = { ...resolveBinding("rmv-developer"), apiKeyEnv: "RMV_KEY_QUE_NO_EXISTE" };
+  let called = false;
+  const deps = { fetch: async () => { called = true; } };
+  await assert.rejects(
+    () => openaiInvoke(binding, { prompt: "x" }, deps),
+    (err) => {
+      assert.ok(err.message.includes("RMV_KEY_QUE_NO_EXISTE"), err.message);
+      assert.ok(/falta API key|missing API key/.test(err.message), err.message);
+      return true;
+    },
+  );
+  assert.equal(called, false, "no debe hacer fetch sin API key");
+});
