@@ -245,6 +245,42 @@ FUERA, con los documentos del Client Approval Pack como insumo.
 
 ---
 
+## HRN-15 — Observabilidad y auto-mejora del harness `[IN PROGRESS]` ★★★
+
+**Prioridad**: cierra el punto ciego de trazabilidad del harness. En cuatro ocasiones, agentes
+delegados reportaron causas raíz FALSAS con alta confianza (ej. atribuir tests rojos a un commit
+no relacionado); las cuatro se detectaron verificando, no confiando, y hoy no queda rastro de esos
+episodios en ningún artefacto.
+
+Tres piezas, particionadas en dos slices:
+
+### S01 — Log de ejecución JSONL append-only `[IN PROGRESS]`
+
+Log único que escriben TODAS las skills, más la instrumentación que lo alimenta. Es el artefacto
+que captura los episodios de causa raíz falsa para que dejen de perderse.
+
+**Criterios de aceptación**:
+- Campos mínimos no negociables por línea: `timestamp`, `tokens`, `prompt`, `resultado`, `fase`, `slice_id`
+- Registros cortos y específicos, sin palabras innecesarias
+- Contador `attempt` resuelto con read-then-append bajo lock exclusivo, apoyado en sidecar de
+  contadores (`rmv-execution.counters.json`) que saca la lectura del log de 50 MiB de la sección
+  crítica; el log sigue siendo la única fuente de verdad, el sidecar es índice derivado y reconstruible
+- Lock con `{pid, acquired_at, host}`, liveness validado con `Get-Process`/`tasklist` (Windows,
+  nunca señales POSIX); proceso vivo → lock válido sin importar su antigüedad
+- Rotación determinista por tamaño (≥50 MiB) o antigüedad (>30 días de la primera línea), siempre
+  por movimiento del archivo completo; el archivo activo nunca se poda línea a línea
+- ACL vía `icacls` (Windows/NTFS), nunca `chmod` ni modos POSIX
+- Reutiliza la clave `execution_mode` ya declarada en `rmv.models.yaml`; ninguna clave nueva
+
+### S02 — Skills de auditoría y mejora `[BACKLOG]` — depende de S01
+
+Dos skills fuera del ciclo SDD que consumen el log de S01:
+- `rmv-audit`: audita el ciclo SDD ejecutado, corre post-Release.
+- `rmv-improve`: audita y mejora el HARNESS mismo, cadencia semanal, PROPONE pero NUNCA APLICA;
+  absorbe la actual `rmv-harness-audit`.
+
+---
+
 ## Ledger
 
 | Fecha | Evento |
@@ -264,3 +300,5 @@ FUERA, con los documentos del Client Approval Pack como insumo.
 | 2026-07-17 | HRN-13 iniciado: retiro total de Figma (MCP + skill `rmv-figma` + `FIGMA_API_KEY`). Nueva skill `rmv-wireframe` (executor) genera wireframes HTML self-contained desde el `ux-spec` + `frontend-design`, enlazados desde `solution.md`. Gate de validación de cliente sigue bloqueante; cambia solo el medio (Figma → HTML). SDD: Explore + diseño consolidado (Propose+Spec+Design+Tasks) en `docs/sdd/hrn-13-wireframe-html/`. |
 | 2026-07-17 | HRN-13 DONE: mergeado en PR #15. Figma fuera del harness; wireframes = HTML self-contained. |
 | 2026-07-18 | HRN-14 iniciado: retiro total de Notion (MCP + superficie `notion-doc.mjs` + render + reference + `NOTION_TOKEN`). Gate de doble aprobación colapsado a UNA firma (Tech Lead vía PR de GitHub), fail-closed preservado. Aprobación del cliente eliminada del harness (la gestiona el PM afuera). HRN-12 marcado SUPERSEDED. Tests 33→25 sin regresión de seguridad. SDD: Explore + diseño consolidado en `docs/sdd/hrn-14-retire-notion/`. Gate rmv-security sobre `state.mjs`. |
+| 2026-08-02 | HRN-15 iniciado: observabilidad y auto-mejora del harness. Motivación: cuatro episodios documentados de causa raíz falsa reportada con alta confianza por agentes delegados, sin rastro en ningún artefacto. Particionado en S01 (log de ejecución JSONL append-only que escriben todas las skills) y S02 (skills `rmv-audit` y `rmv-improve`, fuera del ciclo SDD, dependientes de S01). SDD en `docs/sdd/hrn-15-observabilidad/`. |
+| 2026-08-02 | HRN-15 S01: Spec APROBADO por el gate de `rmv-security` tras tres rondas de rework. Contenido: 9 RF, 7 RNF, 28 CA, 19 amenazas STRIDE (3 CRITICAL, 6 HIGH, 9 MEDIUM, 1 LOW; 18 OPEN + 1 ACCEPTED); ningún CRITICAL/HIGH con fase límite Spec. Hallazgo abierto no bloqueante H-010 (LOW, fase límite Design): `RNF-4.5` designa dos operaciones distintas, defecto de rotulación a corregir en Design. Artefactos: `s01-spec.md`, `threat-model.md`. Próximo paso: fase Design de S01. |

@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | **Versión del harness** | v0.3.0 |
-| **Fecha de corte** | 2026-08-01 |
+| **Fecha de corte** | 2026-08-02 |
 | **Skills instaladas** | 22 versionadas + 1 huérfana |
 | **Roles con binding** | 20 |
 | **Proveedores activos** | Claude, Ollama, Kimi |
@@ -285,6 +285,7 @@ gestionan en `.mcp.json`.
 | **H-07** | 🔴 Alta | **Un rol de gate corriendo en modelo insuficiente produce un gate incoherente, que es peor que no tener gate** | Detectado el 2026-08-02 en el gate de Spec de HRN-15 S01, con `rmv-qa` en `qwen2.5-coder:7b`. La revisión emitió `REJECTED` pero con razonamiento no confiable: (a) su único hallazgo "bloqueante" (CA-6 sin RF que lo respalde) es **falso** — CA-6 sí mapea a RNF-1; (b) usó la sección "no bloqueantes" para listar cuatro criterios que en realidad **aprobaba**, invirtiendo el significado de la sección; (c) **se autocontradice**: la tabla de cobertura afirma "PUNTO A → CA-4" y dos líneas después declara que el punto A no tiene criterio asociado. Acertó en el fondo (C y D sin cobertura de CA) por camino equivocado. **Por qué es estructural y no un caso de H-04:** un gate es el mecanismo que autoriza el avance; si su veredicto no es auditable, el harness pierde justamente la garantía que los gates existen para dar, y un `REJECTED` correcto por azar no es distinguible de uno incorrecto. Contraste en la misma corrida: `rmv-security` (kimi-k2.7-code) sobre el mismo Spec produjo hallazgos trazables y encontró lo que nadie más vio — que el campo `resultado` persiste la salida cruda del modelo y puede regurgitar los mismos secretos que el punto D decidió excluir del `prompt`. Mitigación propuesta: los roles que actúan como gate (`rmv-qa`, `rmv-code-review`, `rmv-security`, jueces de `rmv-judgment-day`) exigen binding con capacidad de revisión demostrada; `rmv-qa` es el candidato inmediato a re-binding. |
 | **H-05** | 🟡 Baja | **`IA-Develop-Harness-Plan.docx` desactualizado** | Export de junio, dos versiones menores atrás. Queda como documento histórico. |
 | **H-06** | 🔴 Alta | **No existe mecanismo de sincronización entre las dos copias del harness** | El harness vive en `~/.claude/rmv/` (la que **ejecuta**) y en el repo (la **versionada**), sin symlink, script de deploy ni verificación automática. El drift es silencioso y bidireccional: H-01 mostró que **cada copia tenía cambios que la otra no**, y que copiar en un solo sentido habría destruido trabajo (HRN-13). No hay regla escrita que exija la sincronización — solo un registro de memoria que documenta el problema. Mitigación propuesta: script de sync con diff previo obligatorio, o symlink. Candidato natural a hallazgo de `rmv-improve`. |
+| **H-08** | ✅ **Mitigado** | **Los artefactos SDD no se estaban persistiendo, y se perdió trabajo real** | Los cinco primeros intentos del Spec de S01 vivieron solo en el contexto de la conversación y se perdieron: no existía `docs/sdd/hrn-15-*/` ni entrada de HRN-15 en el backlog. Viola la regla hybrid del harness, que exige cada artefacto de fase en engram **Y** como `.md` versionable en `docs/sdd/`. Es especialmente grave porque es exactamente la pérdida que HRN-15 existe para prevenir. **Mitigado el 2026-08-02**: el Spec y el threat model quedaron persistidos y versionados, y HRN-15 quedó registrado en el backlog. Queda como recordatorio de que el artefacto se escribe a disco **antes** de considerarse producido. |
 
 ---
 
@@ -307,33 +308,70 @@ card por slice; los artefactos se persisten por slice bajo `docs/sdd/`.
 **HRN-15 — Observabilidad y auto-mejora del harness.** Charter aprobado, partición validada
 (S01 = log + instrumentación; S02 = `rmv-audit` + `rmv-improve`, depende de S01).
 
-Gate de Spec de S01 al 2026-08-02: **CHANGES-REQUESTED**. Intento 3 del Spec, ya con
-`rmv-requirements` en `gemma-4-12B`, resolvió los puntos **B** (`fase: "SYSTEM"` + `slice_id:
-"NONE"`, sin colisión con el dominio del ciclo) y **C** (`null` vs entero, con `0` reservado a
-conteo real). Bloqueantes abiertos:
+**El Spec de S01 está APROBADO** por el gate de `rmv-security`, tras tres rondas de rework en
+la misma sesión. Artefactos persistidos en `docs/sdd/hrn-15-observabilidad/`: `s01-spec.md` y
+`threat-model.md` (artefacto propio, extraído del Spec por exigencia de las reglas duras).
 
-1. **Punto A sin resolver.** Ofrece dos opciones ("consultar el log O recibirlo del router") en
-   vez de una decisión, y ante escrituras concurrentes responde que el orden lo da el
-   `timestamp` — lo cual elude la pregunta: si dos escrituras toman el mismo `attempt`, la
-   tupla sigue sin ser única.
-2. **Punto D sin mecanismo de enforce ni CA.** "Persistir solo la instrucción" es un principio;
-   se rompe en la primera skill que concatene contexto dinámico.
-3. **Campo `resultado` nunca analizado desde privacidad** (hallazgo de `rmv-security`).
-   Persiste la salida cruda del modelo, que puede regurgitar los secretos que el punto D
-   excluyó del `prompt`.
-4. **Sin path, permisos, `.gitignore` ni política de retención** del archivo de log.
+Contenido: 9 RF, 7 RNF, 28 CA, 19 amenazas STRIDE (3 CRITICAL, 6 HIGH, 9 MEDIUM, 1 LOW; 18 OPEN
++ 1 ACCEPTED). Ningún CRITICAL ni HIGH con fase límite Spec — por eso el gate aprobó.
 
-Verificado en esta corrida: el reinicio del MCP surtió efecto — `ollama ps` reporta
-`CONTEXT 16384` y 27% CPU, así que el router reenvía `num_ctx` correctamente. Cierra el bloqueo
-que dejó muerto el intento 2 con `fetch failed`.
+Recorrido de los tres reworks (útil como registro):
+
+- **Ronda 1** cerró: modelo de amenazas STRIDE con registro de hallazgos, secret-scan en
+  pre-commit que **rechaza** el commit, purga de supuestos Unix (la plataforma es
+  Windows/NTFS), contador `attempt` persistente, rotación determinista, redacción de 6
+  categorías, definición formal de "Instrucción de Tarea", append-only con CA que lo verifica.
+- **Ronda 2** cerró: H-005 (el lock se auto-saboteaba: era un archivo vacío cuyo `mtime` no se
+  refresca mientras el propietario trabaja, y la sección crítica leía 50 MiB; un propietario
+  vivo pero lento perdía su lock y se rompía la unicidad de `attempt`), H-004 (contradicción
+  entre retención de 30 días y rotación solo por tamaño), H-003 (clave `role_kind` redundante
+  con el `execution_mode` que el YAML ya declara), H-002 (vocabulario de estados).
+- **Ronda 3** cerró: H-007 (RF-8.4 afirmaba una cobertura que RF-8.6 no daba — un sidecar
+  atrasado no disparaba reconstrucción y producía `attempt` duplicado), H-008 (la poda del
+  sidecar borraba la corrida en curso), H-006 (la guarda de 300s contra PID reciclado no tenía
+  CA que la verificara).
+- **Ronda 4** cerró: H-009 (si el proceso moría dentro de la rotación, la reconstrucción
+  partía de un activo vacío y reiniciaba `attempt` en 1).
+
+Decisiones de diseño que quedaron fijadas:
+
+- Sidecar de contadores (`rmv-execution.counters.json`) que saca la lectura del log de 50 MiB
+  de la sección crítica. El log sigue siendo la única fuente de verdad; el sidecar es índice
+  derivado y reconstruible, anclado por `log_size` para detectar desincronización.
+- El lock lleva `{pid, acquired_at, host}` dentro y valida liveness con
+  `Get-Process`/`tasklist`, nunca con señales POSIX. Regla dura: proceso vivo → lock válido sin
+  importar su antigüedad.
+- Rotación con dos disparadores obligatorios (tamaño ≥50 MiB, antigüedad >30 días de la
+  primera línea), siempre por movimiento del archivo completo.
+
+**Hallazgo abierto no bloqueante:** H-010 (LOW, fase límite Design) — el identificador
+`RNF-4.5` designa dos operaciones distintas. Defecto de rotulación, no de contenido normativo.
+
+**Próximo paso:** fase Design de S01.
 
 | Slice | Contenido | Estado |
 |---|---|---|
-| S01 | Log de ejecución JSONL + instrumentación de las 22 skills | Spec rechazado |
+| S01 | Log de ejecución JSONL + instrumentación de las 22 skills | Spec aprobado |
 | S02 | Skills `rmv-audit` (audita el ciclo SDD) + `rmv-improve` (audita el harness, absorbe `rmv-harness-audit`) | Bloqueado por S01 |
 
 Decisiones abiertas: binding de `rmv-requirements` y de `rmv-documentation` (ambas dependen
 de la evaluación de modelos nuevos en curso).
+
+### 8.1 Bug del router — Kimi truncaba con `fetch failed` en respuestas largas
+
+**Resuelto en el commit `ef6b473`.** Causa raíz: `UND_ERR_HEADERS_TIMEOUT` de undici — un
+límite de 300s sobre el tiempo hasta el primer byte de **cabeceras**, independiente del
+`AbortSignal.timeout` y que este no puede subir. Se arregló cambiando el adaptador a
+`stream: true` y consumiendo el stream SSE: con streaming el servidor manda cabeceras de
+inmediato (2.2s medido) y el límite deja de aplicar.
+
+Verificado de extremo a extremo contra el endpoint real: completó en 311.2s con 27.067
+caracteres y `finish_reason: stop`, superando los 303s donde antes moría siempre. Suite del
+router 53 → 67 tests.
+
+**Nota para no repetir el error de validación:** `rmv_health` reporta "reachable" y eso **no**
+prueba que una invocación real funcione — no valida parámetros ni tiempos de generación. Y un
+smoke test corto tampoco prueba un fix de timeout, porque termina muy por debajo del umbral.
 
 ---
 
