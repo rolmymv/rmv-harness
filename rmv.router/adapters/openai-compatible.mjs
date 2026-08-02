@@ -21,17 +21,43 @@ export async function invoke(binding, { system, prompt }, deps = {}) {
   const headers = { "content-type": "application/json" };
   if (apiKey) headers["authorization"] = `Bearer ${apiKey}`;
 
-  const res = await fetchFn(binding.endpoint, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({
-      model: binding.model,
-      messages,
-      temperature: binding.params.temperature ?? 0.2,
-      max_tokens: binding.params.max_tokens ?? 4096,
-      stream: false,
-    }),
-  });
+  // ES: Timeout configurable en ms; default 600s. Medido contra el endpoint real
+  //     de Kimi: generación legítima de 226.5s en 200 OK; sin signal, el fetch
+  //     de Node cae en el headersTimeout default de undici (300000ms) y falla
+  //     con un TypeError `fetch failed` opaco, indistinguible de un error de red.
+  // EN: Configurable timeout in ms; default 600s. Measured against the real Kimi
+  //     endpoint: legit 226.5s generation returning 200 OK; without a signal,
+  //     Node's fetch falls into undici's default headersTimeout (300000ms) and
+  //     fails with an opaque `fetch failed` TypeError, indistinguishable from a
+  //     network error.
+  const ms = binding.params?.timeout_ms ?? 600_000;
+
+  let res;
+  try {
+    res = await fetchFn(binding.endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model: binding.model,
+        messages,
+        temperature: binding.params.temperature ?? 0.2,
+        max_tokens: binding.params.max_tokens ?? 4096,
+        stream: false,
+      }),
+      // ES: AbortSignal.timeout cancela el fetch si el proveedor tarda más de `ms`.
+      // EN: AbortSignal.timeout cancels the fetch if the provider takes longer than `ms`.
+      signal: AbortSignal.timeout(ms),
+    });
+  } catch (err) {
+    // ES: AbortError (Node < 17.3) o TimeoutError (Node >= 17.3) indican que el signal disparó.
+    // EN: AbortError (Node < 17.3) or TimeoutError (Node >= 17.3) mean the signal fired.
+    if (err.name === "AbortError" || err.name === "TimeoutError") {
+      throw new Error(
+        `RMV/openai-compatible: timeout tras ${ms}ms para el rol ${binding.role ?? binding.model} en ${binding.endpoint}`,
+      );
+    }
+    throw err;
+  }
 
   if (!res.ok) {
     const body = await res.text();
