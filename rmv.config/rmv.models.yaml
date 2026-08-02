@@ -101,7 +101,7 @@ providers:
 #     in the project Charter and recorded in the execution log.
 # ============================================================================
 profiles:
-  default: local
+  default: fast
   available:
     local:
       description: "ES: Costo cero, sin límite de tiempo. / EN: Zero cost, no time pressure."
