@@ -1,0 +1,176 @@
+# ============================================================================
+# rmv.ports.yaml — REGISTRO CENTRAL DE PUERTOS POR PROYECTO (fuente de verdad)
+# ----------------------------------------------------------------------------
+# Problema que resuelve: varios proyectos asumian 8000 (backend) / 5173 (frontend)
+# por defecto -> colisiones al levantar dos a la vez y riesgo de apuntar al
+# proyecto equivocado. Este archivo asigna a CADA app un par de puertos UNICO y
+# persistente (backend + frontend, AUNQUE no use alguna capa), separado por
+# ESPACIO DE TRABAJO (laboral / personal). Humano y agente lo consultan siempre.
+#
+# REGLA DE ORO (obligatoria para el agente y el humano):
+#   1. ANTES de levantar/crear cualquier app -> consultar este registro y usar SU par.
+#   2. Al CREAR una app nueva -> reclamar el siguiente par libre del bloque de SU
+#      espacio, anotarla aqui (slug + ruta + puertos) y fijar esos puertos en la
+#      config (uvicorn --port / vite strictPort) para que arranque siempre en el
+#      suyo o falle claro (nunca "saltar" de puerto en silencio).
+#   3. NUNCA asumir 8000/5173 por defecto. Si un puerto choca, este archivo manda.
+#
+# RANGOS POR ESPACIO (no mezclar):
+#   LABORAL  -> backend 8000-8050   frontend 1300-1350
+#   PERSONAL -> backend 8100-8150   frontend 3300-3350
+#
+# OCUPADOS POR INFRAESTRUCTURA (NO asignar a apps):
+#   5173, 8000 -> Docker Desktop (com.docker.backend.exe) los expone. Por eso en
+#                 LABORAL la asignacion de backend EMPIEZA en 8001 (8000 = Docker).
+#   5173 cae fuera de ambos rangos de frontend; queda libre de conflicto.
+# ============================================================================
+
+rangos:
+  laboral:
+    backend:  { desde: 8001, hasta: 8050, nota: "8000 reservado por Docker Desktop; asignar desde 8001." }
+    frontend: { desde: 1300, hasta: 1350 }
+  personal:
+    backend:  { desde: 8100, hasta: 8150 }
+    frontend: { desde: 3300, hasta: 3350 }
+
+# ============================================================================
+# ESPACIO LABORAL
+#   raiz: C:/Users/Rolmy/OneDrive - Pyramid Consulting S.A.S/Documentos Pyramid/Products
+# ============================================================================
+laboral:
+  raiz: "C:/Users/Rolmy/OneDrive - Pyramid Consulting S.A.S/Documentos Pyramid/Products"
+  apps:
+
+    harness-marketing-pyramid:
+      descripcion: "Harness agentico de Marketing y generacion de demanda (Pyramid). Habeas Data."
+      ruta: "Products/LinkedIn Profile Scrapper"
+      backend: 8001
+      frontend: 1300
+      notas: "Redirect URIs Azure AD a registrar/confirmar: http://localhost:1300. CORS_ALLOW_ORIGINS=http://localhost:1300. uvicorn --port 8001; vite strictPort 1300."
+
+    fue-optimizer:
+      descripcion: "FUE Optimizer."
+      ruta: "Products/FUE Optimizer"
+      backend: 8002
+      frontend: 1301
+
+    ideation-tool:
+      descripcion: "Ideation Tool (Pyramid)."
+      ruta: "Products/Ideation Tool"
+      backend: 8003
+      frontend: 1302
+
+    # NOTA: "Assets" (Products/Assets) NO es una app (recursos compartidos) ->
+    # confirmado por el usuario 2026-06-26, sin puerto asignado.
+
+# ============================================================================
+# ESPACIO PERSONAL
+#   raiz: C:/Users/Rolmy/OneDrive/Proyectos Personales
+# ============================================================================
+personal:
+  raiz: "C:/Users/Rolmy/OneDrive/Proyectos Personales"
+  apps:
+
+    ai-agent-business-master-advisor:
+      ruta: "Proyectos Personales/AI Agent Business Master Advisor"
+      backend: 8100
+      frontend: 3300
+
+    dashboard-pyme-pbi:
+      ruta: "Proyectos Personales/Dashboard Pyme PBI"
+      backend: 8101
+      frontend: 3301
+
+    gmail-cleaner:
+      ruta: "Proyectos Personales/Gmail Cleaner"
+      backend: 8102
+      frontend: 3302
+
+    # NOTA: "Google Labs" (Proyectos Personales/Google Labs) NO es una app ->
+    # confirmado por el usuario 2026-06-26, sin puerto asignado. 8103/3303 LIBRES.
+
+    hr-pbi:
+      ruta: "Proyectos Personales/HR PBI"
+      backend: 8104
+      frontend: 3304
+
+    ia-develop-harness:
+      ruta: "Proyectos Personales/IA Develop Harness"
+      backend: 8105
+      frontend: 3305
+
+    it-hiring:
+      ruta: "Proyectos Personales/IT Hiring"
+      backend: 8106
+      frontend: 3306
+
+    jarvis-con-alexa:
+      ruta: "Proyectos Personales/Jarvis con Alexa"
+      backend: 8107
+      frontend: 3307
+
+    juego-empresarial:
+      ruta: "Proyectos Personales/Juego empresarial"
+      backend: 8108
+      frontend: 3308
+
+    linkedin-agent:
+      ruta: "Proyectos Personales/LinkedIn Agent"
+      backend: 8109
+      frontend: 3309
+
+    master-duel:
+      ruta: "Proyectos Personales/Master Duel"
+      backend: 8110
+      frontend: 3310
+
+    nutrimorita:
+      ruta: "Proyectos Personales/Nutrimorita"
+      backend: 8111
+      frontend: 3311
+
+    pixel-ia-office:
+      ruta: "Proyectos Personales/Pixel IA Office"
+      backend: 8112
+      frontend: 3312
+      notas: "Contiene sub-apps (hermes-dashboard, pixel-agents). Si necesitan puertos propios, asignar pares adicionales."
+
+    product-manager:
+      ruta: "Proyectos Personales/Product Manager"
+      backend: 8113
+      frontend: 3313
+
+    proyecto-shorts:
+      ruta: "Proyectos Personales/Proyecto Shorts"
+      backend: 8114
+      frontend: 3314
+
+    resume-sniper:
+      ruta: "Proyectos Personales/Resume Sniper"
+      backend: 8115
+      frontend: 3315
+
+    sap-presales:
+      ruta: "Proyectos Personales/SAP Presales"
+      backend: 8116
+      frontend: 3316
+
+    skill-creator:
+      ruta: "Proyectos Personales/Skill Creator"
+      backend: 8117
+      frontend: 3317
+
+    ia-digital-product-manager:
+      descripcion: "IADPM — AI Digital Product Manager. App web multi-agente que acompaña a un DPM en todo el ciclo de producto."
+      ruta: "Proyectos Personales/IA Digital Product Manager"
+      backend: 8118
+      frontend: 3318
+      notas: "uvicorn --port 8118; vite strictPort 3318. Docker Compose: db/ollama sin puerto al host (F-05)."
+
+# --- Notas de mantenimiento -------------------------------------------------
+# - Carpetas marcadas "confirmar" (Assets, Google Labs, Master Duel): asignadas
+#   por la regla "un par por carpeta"; el humano confirma si son apps reales o
+#   se liberan sus puertos.
+# - Pixel IA Office tiene sub-apps; asignar pares extra si arrancan por separado.
+# - Siguiente libre: laboral backend 8005 / frontend 1304; personal backend 8119
+#   / frontend 3319.
